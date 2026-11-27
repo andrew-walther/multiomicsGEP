@@ -150,6 +150,26 @@ save_exhibit("chapter_convergence", function() {
           scale_y_continuous(breaks = seq(0, 10, 2)))
 }, 8, 4.2)
 
+# Working interval coverage in the fixed-weight simulation ----
+# For the loading most correlated with the planted program, β* is the
+# training-data projection of the true risk onto the fitted score. The
+# interval spans the posterior mean plus or minus 1.96 posterior SDs.
+# Source: run_yfb_survival_weight_p2000.R and the November 4 findings.
+coverage <- subset(read.csv(file.path(s9_dir, "metrics.csv")), arm == "w1")
+coverage_sizes <- with(coverage, table(p, variance))
+stopifnot(nrow(coverage) == 60L, identical(dim(coverage_sizes), c(2L, 3L)),
+          all(coverage_sizes == 10L), !anyDuplicated(coverage[c("p", "variance", "seed")]),
+          !anyNA(coverage$beta_covered),
+          all(with(coverage, beta_covered == (abs(beta_match - beta_star) <= 1.96 * beta_sd_match))))
+coverage_counts <- with(coverage, xtabs(as.integer(beta_covered) ~ p + variance))
+stopifnot(all(coverage_counts["50", ] == c(1L, 2L, 3L)),
+          all(coverage_counts["2000", ] == 0L))
+coverage_cells <- matrix(sprintf("%d/%d", coverage_counts, coverage_sizes),
+                         nrow = nrow(coverage_counts))
+coverage_total <- sprintf("%d/%d", rowSums(coverage_counts), rowSums(coverage_sizes))
+save_table("chapter_beta_coverage", c("Genes", "0.25% share", "1% share", "5% share", "Overall"),
+           cbind(c("50", "2,000"), coverage_cells, coverage_total), rep(1, 5))
+
 # Calibration in two studies with the same simulation generator ----
 # Unit weight uses the fixed-weight study. Two-step values are from the
 # separate cross-validated-weight study (Chapter 4, Table tab:strength).
