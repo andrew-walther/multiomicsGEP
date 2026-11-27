@@ -1,246 +1,271 @@
 # Likely Committee Questions for Part III (SSBMF)
 
-Twenty questions a committee member is likely to ask about Chapter 4 at the oral prelim
-(2026-12-07). Use them to plan the slide deck: questions the main deck should answer before
-they are asked, and backup slides for the rest. They come from the round-5 committee review
-of the chapter, part (ii) of
-`bios-dissertation/prelim/full-draft/notes/human-writer-review/round5/ch4/committee-proposals.md`
-(2026-11-15).
+Author: Andrew Walther
 
-The suggested answers describe the chapter at multiomicsGEP commit 0bb0fc8f, before the
-round-5 edits. Check each answer against the current chapter before using it on a slide.
+These 21 questions prepare for the December 7, 2026 oral prelim. Questions
+Q-01 through Q-20 draw on the November 15 Chapter 4 committee review.
+Q-21 covers the separate November 4 interval-coverage study. The answers
+use the [current Chapter 4](../../paper/prelim/project3-ssbmf.qmd) and
+distinguish the rank-7 chapter simulation from the rank-5 November 19
+rerun shown in the [current Part III deck](ssbmf_talk.html).
 
-## Where Each Question Belongs in the Deck
+## Rehearsal index
 
-Format: **main** (answer on a main-deck slide before it is asked), **backup** (a backup slide
-ready to show) or **spoken** (answered aloud, no slide).
+Slide IDs are the deck menu labels. **Main** points to material already in
+the talk, **backup** points to an exhibit or technical note, and **spoken**
+marks details to give aloud.
 
-| Question | Deck section | Format |
-|---|---|---|
-| Q-01 What the joint model buys over two steps | 1. Introduction / 4. Discussion | main |
-| Q-02 Why not raise $w_S$ | 3. Results, simulation | main |
-| Q-03 Partial likelihood in a variational objective | 2. Methods | backup |
-| Q-04 $\mathbf{Y}$ used twice | 2. Methods | spoken |
-| Q-05 Measurement error and coefficient bias | 1. Introduction | backup |
-| Q-06 Positive training concordance difference | 3. Results, PDAC | spoken |
-| Q-07 Meaning of survival-active | 2. Methods | backup |
-| Q-08 Rank chosen with non-converged fits | 3. Results, PDAC | backup |
-| Q-09 Point-Laplace against nonnegative priors | 2. Methods | spoken |
-| Q-10 Validation standardization and missing genes | 3. Results, PDAC | spoken |
-| Q-11 One baseline hazard | 2. Methods | spoken |
-| Q-12 Other comparators | 3. Results, PDAC | spoken |
-| Q-13 Dropped Hessian term | 2. Methods | backup |
-| Q-14 Program 4 and exocrine content | 3. Results, PDAC | spoken |
-| Q-15 Methylation scale and priors | 4. Continuing work | spoken |
-| Q-16 What the joint expression and methylation model should show | 4. Continuing work | main |
-| Q-17 SafeBayes and Holmes-Walker | 4. Continuing work | backup |
-| Q-18 Risk-group cutpoint | 3. Results, PDAC | spoken |
-| Q-19 Other Bayesian survival-guided factor models | 1. Introduction | spoken |
-| Q-20 What the external concordance claim is | 3. Results, PDAC | main |
-| Q-21 Coverage of the coefficient intervals | 3. Results, simulation | backup |
+| Question | Where to answer |
+|---|---|
+| Q-01 What joint fitting adds | Main III.9, III.10, III.12 and III.13. Backup III-B2, III-B4, III-B8 and III-B16. |
+| Q-02 Why a larger fixed survival weight failed | Backup III-B2 and III-B3. |
+| Q-03 Cox partial likelihood in the objective | Main III.6 and backup III-B1. Explain the generalized Bayesian interpretation aloud. |
+| Q-04 Expression in both model terms | Main III.4 to III.6 and a spoken answer. |
+| Q-05 Loading uncertainty and coefficient attenuation | Backup III-B1, III-B5 and III-B14. |
+| Q-06 Training concordance difference | Backup III-B6. |
+| Q-07 Meaning of survival-active | Main III.10 and III.14. Explain the screening rule for the fitted programs aloud. |
+| Q-08 Rank choice and convergence | Backup III-B7. |
+| Q-09 Signed versus nonnegative priors | Main III.4 and backup III-B12. |
+| Q-10 Cohort scaling and missing genes | Backup III-B13 and spoken details on the missing-gene counts. |
+| Q-11 Shared baseline hazard | Main III.20 and backup III-B13. |
+| Q-12 Other comparators | Backup III-B9 and a spoken answer about comparisons still open. |
+| Q-13 Cox Hessian approximation | Backup III-B1. |
+| Q-14 Program 4 and exocrine expression | Main III.16 and backup III-B11. |
+| Q-15 Methylation scale and expression priors | Main III.18 and backup III-B15. Explain the scale and prior comparisons aloud. |
+| Q-16 What the joint expression and methylation model should show | Main III.17 and III.18. Backup III-B15. |
+| Q-17 SafeBayes and Holmes–Walker | Main III.20 and backup III-B3. Explain the distinction between calibration and stronger supervision aloud. |
+| Q-18 Risk-group cutpoint | Backup III-B10. |
+| Q-19 Other Bayesian survival-guided factor models | Spoken. |
+| Q-20 External concordance and comparators | Main III.13 and backup III-B8 and III-B9. |
+| Q-21 Coverage of coefficient intervals | Backup III-B14. |
 
-### Q-01. On these data the joint and two-step fits give the same programs and the same predictions. What does the Bayesian joint model buy you?
+### Q-01. What does the Bayesian joint model add when the two fits find nearly the same programs on PDAC?
 
-**Suggested answer.** On PDAC at $w_S=1$, only the coefficients differ: they are shrunk under the
-Normal prior, and Program 1's coefficient is set to zero (C-08). The programs are the EBMF
-programs (line 289, Appendix C.12). The case for the joint model rests on two things the chapter
-shows elsewhere. In simulation near the detection threshold, the joint fit recovered a program
-the two-step fit missed (5 of 10 against 0, concordance gain 0.156, Table `tab:strength` panel
-B). And the survival-share derivation explains why the PDAC data do not reach that regime: the
-share scales with $E[\beta_k^2]$, the real coefficients are at most 0.42, and the programs carry
-large variance shares. The proposal is that a data-driven weight will let survival act where the
-data support it. The posterior intervals are a second promised benefit and are not yet
-calibrated (C-01). Be direct that the current PDAC result is a tie with the two-step fit.
+**Suggested answer.** At $w_S=1$, the PDAC fits found nearly identical programs. The
+joint update incorporates loading uncertainty and shrinks the Cox coefficients, including
+setting Program 1's coefficient to zero. Equal-weight mean external concordance was 0.630
+for the joint fit and 0.631 for the two-step fit. The small median survival share of loading
+precision, about $10^{-6}$ across the full and fold fits, helps explain the agreement
+(Chapter 4, training cross-validation and external concordance).
+
+In the [November 19 rank-5 rerun](../../results/benchmark_sim/outputs/yfb_near_threshold_k5_2026-11-19/cell_summary.csv)
+shown in the talk, the joint fit recovered the planted program in 4 of 10 datasets versus
+none at the 0.05% planted share in the **very strong** survival setting. Mean validation
+concordance rose by 0.112. At that share in the setting closest to PDAC, neither fit recovered
+the program and the gain was 0.017. The submitted Chapter 4 used rank 7 and reports 5 of 10
+versus none and a gain of 0.156 in its strong-survival cell. The rank-7 result is in III-B4.
+The discussion asks how to give survival more influence when the observed data support it
+and how to calibrate coefficient uncertainty.
 
 ### Q-02. Survival supplies $10^{-6}$ of the loading precision. Why not just raise $w_S$ to $10^4$?
 
-**Suggested answer.** The approximation $\rho_{jk}\approx w_SE[\beta_k^2](D/n)/(\tau_jp^2v_k^2)$
-(Appendix C.2) says matching the balance at fixed variance share needs $w_S\propto p^2$. In the
-fixed-weight simulation with 2,000 genes, every fit at $w_S\ge40$ stopped at 300 sweeps without
-converging and lost the planted program in most cells (line 216). The cause is not identified.
-One hypothesis in the derivation (Sec. `sec:strengthen`) is that with $p>n$ the survival-only
-estimate can order the training times exactly, and a large weight lets the loadings follow it.
-The coefficients in those fits (17 to 26) were near the true values (9 to 26), so the failure was
-not runaway coefficients. The continuing work compares calibrated and normalized weights with the
-cross-validated one.
+**Suggested answer.** The approximation
+$\rho_{jk}\approx w_SE[\beta_k^2](D/n)/(\tau_jp^2v_k^2)$ describes the ratio of
+survival to expression precision for a loading. With the other terms fixed and the
+approximation's assumptions satisfied, matching that ratio would require
+$w_S\propto p^2$. It does not specify a stable weight for these data. In the fixed-weight
+simulation with 2,000 genes, every fit at $w_S\ge 40$ reached the 300-sweep limit, and
+recovery fell in most cells. The cause remains open. The block-weighted cross-validation
+procedure selected $w_S=1$ on the PDAC training data. Chapter 4 proposes comparing that
+approach with calibrated and normalized weights.
 
 ### Q-03. Is it legitimate to put a Cox partial likelihood in a Bayesian or variational objective?
 
-**Suggested answer.** Two justifications. Kalbfleisch (1978) and Sinha, Ibrahim and Chen (2003)
-show the partial likelihood is the limiting marginal posterior for the coefficients under a
-diffuse gamma-process prior on the baseline hazard. Bissiri, Holmes and Walker (2016, Sections 4
-and 5.1) treat the negative partial log-likelihood as a loss in a generalized Bayesian update and
-apply it to a genetic survival analysis. The variational objective is then the expected loss plus
-the KL divergence from the prior, restricted to the mean-field family (their Eq. 7). The fit also
-replaces the partial likelihood by a quadratic expansion at each sweep (line 103), so the
-objective actually maximized is a surrogate.
+**Suggested answer.** For a fixed weight, the objective has a generalized Bayesian
+interpretation. The loss combines the negative expression log-likelihood and the weighted
+negative Cox partial log-likelihood. The variational fit minimizes expected loss plus the
+KL divergence from the prior within the chosen variational family, using the approach of
+Bissiri, Holmes and Walker (2016). In computation, each sweep uses a quadratic approximation
+to the Cox term. The block-weighted variant also weights the coefficient KL term, which
+changes this interpretation for the coefficients (Chapter 4, Supervision Weight Tuning).
 
 ### Q-04. You use $\mathbf{Y}$ twice, as the outcome of the factorization and as the covariate in the Cox model. Is that a problem?
 
-**Suggested answer.** The joint density factors as $p(\mathbf Y\mid\mathbf L,\mathbf F,\boldsymbol\tau)\,p(\mathbf t,\boldsymbol\delta\mid\mathbf Y,\mathbf F,\boldsymbol\beta)$
-(derivation Eq. `eq:joint`). The survival model conditions on the observed expression, as any
-Cox model conditions on its covariates, and $\mathbf F$ appears in both factors. That shared
-parameter is how survival informs the loadings. No density for $\mathbf Y$ is counted twice. The
-alternative, $\boldsymbol\eta=\mathbf L\boldsymbol\beta$, conditions on the latent scores and gave
-nearly the same fit on these data (Appendix C.11).
+**Suggested answer.** The expression term models $\mathbf Y$ given the factors and
+noise precisions. The Cox term conditions on the observed $\mathbf Y$ and uses it to form
+the projection risk score. The model uses one expression density. The shared loadings
+$\mathbf F$ are how survival can inform the expression factorization. The alternative
+using $\mathbf L\boldsymbol\beta$ as the risk score produced nearly the same fit in
+PDAC (Chapter 4, Comparison of the Two Model Parameterizations).
 
 ### Q-05. Your Introduction says two-step pipelines ignore measurement error in the scores. Does your coefficient update correct the bias?
 
-**Suggested answer.** It accounts for loading uncertainty but does not de-attenuate. The update
-uses $E[z_{ik}^2]=\bar z_{ik}^2+\sum_jy_{ij}^2\operatorname{Var}(f_{jk})$ in the precision $A_{\beta_k}$,
-which adds a ridge-type penalty and shrinks the coefficient toward zero. Classical
-measurement-error corrections such as regression calibration move a naive estimate away from
-zero. Here the score used for prediction is $\mathbf Y E[\mathbf F]$ and the error is in the
-loadings, closer to a Berkson structure. In simulation the joint coefficients were more
-attenuated than the two-step coefficients (slopes 1.45 to 3.23 against 0.96 to 1.16), and their
-intervals rarely covered the truth (C-01). The honest summary is that the update propagates
-uncertainty into the coefficient's posterior and that its calibration is still open.
+**Suggested answer.** The coefficient update carries loading uncertainty through
+$E[z_{ik}^2]=\bar z_{ik}^2+\sum_jy_{ij}^2\operatorname{Var}(f_{jk})$. That extra term
+in the working precision adds shrinkage toward zero. In the 2,000-gene fixed-weight
+simulation, the $w_S=1$ joint calibration slopes ranged from 1.45 to 3.23 across the
+three variance cells. The matched two-step slopes from the cross-validated-weight
+study, which used the same generator, ranged from 0.96 to 1.16. Slopes above one mean
+the fitted risks are too close together. The separate coverage check in III-B14
+shows the resulting uncertainty still needs calibration (see Q-21).
 
 ### Q-06. Why is the training concordance difference positive (0.004) if the programs are identical?
 
-**Suggested answer.** Concordance depends on the relative weights of the program scores. The
-joint update shrinks each coefficient by the factor $1-s_k^2/x_k^2$, which differs by program.
-Against the two-step Cox coefficients on the same scores, the joint coefficients are 0 against
-0.070 for Program 1, 0.101 against 0.147 for Program 3, and 0.209 and 0.231 against 0.247 and
-0.272 for Programs 4 and 5, with Program 2 nearly unchanged ($-0.372$ against $-0.388$)
-(`k5_working_2026-11-12/joint_vs_twostep_check.txt`). The difference is within one SE and
-disappears externally ($-0.001$).
+**Suggested answer.** Concordance depends on the relative weights of the program
+scores. The joint update shrinks coefficients by different amounts. For example, it set
+Program 1's coefficient to zero, compared with about 0.070 in the two-step Cox fit, and
+changed Program 2 much less, from about $-0.388$ to $-0.372$. When we count all pairs
+within each validation fold, the mean fold difference is 0.004 with SE 0.004. Over the
+five external series, the equal-weight difference is $-0.001$. The fold result is
+consistent with similar discrimination (Chapter 4, training cross-validation table
+and saved [joint versus two-step comparison](../../results/benchmark_sim/outputs/k5_working_2026-11-12/joint_vs_twostep_check.txt)).
 
-### Q-07. What does "survival-active" mean statistically? Is 1.96 a 95% credible interval?
+### Q-07. What does "survival-active" mean statistically? Does the cutoff give a calibrated 95% credible interval?
 
-**Suggested answer.** With the Normal prior refit from one pseudo-observation, the ratio
-$E[\beta_k]/\mathrm{SD}(\beta_k)$ equals $\sqrt{x_k^2/s_k^2-1}$, so the rule is a threshold of 2.20
-on the working Wald ratio (C-08). It ignores uncertainty in the estimated prior variance and the
-mean-field independence of $\beta_k$ from the loadings. It is a screening label. The main-program
-rule adds fold stability and contribution to the risk score (Appendix C.6), and only Program 2
-passes it.
+**Suggested answer.** A program is survival-active when the absolute posterior mean
+is at least 1.96 posterior SDs from zero. Under the fitted Normal prior, this is equivalent
+to requiring $|x_k/s_k|\ge\sqrt{1+1.96^2}\approx2.20$ for the coefficient
+pseudo-observation $x_k$ and its working SE $s_k$. The label screens programs using a plug-in
+prior variance and a mean-field approximation. Its interval coverage is a separate question.
+Only Program 2 also met the main-program thresholds for coefficient size, signed risk-variance
+share and stability across training folds (Chapter 4, Model Specification and Prior Distributions and
+Rules for Risk Groups and Program Classification).
 
 ### Q-08. The rank was chosen with fits that did not converge. Do you trust $K=5$?
 
-**Suggested answer.** At $K=5$ all five fold fits converged in the first partition and all 25 in
-the four repeats. Non-convergence grows with $K$ (0 of 5 at $K=12$), and those fits are included
-in the curve. The one-SE rule picked $K=5$ on a plateau from 5 to 12 (0.649 to 0.666), and four of
-five partitions picked 5 on their own (Appendix C.9). $K=5$ and $K=7$ predict equally well. The
-cost of the choice is that Programs 3 and 4 sit near the activity threshold and change label
-between ranks (line 664). Rank under a stronger weight is in Continuing Work.
+**Suggested answer.** Rank 5 converged in all 25 fold fits across the original and
+four repeat partitions. Rank 12 converged in none of the five folds in the original
+partition. The rank curve includes the capped fits. The one-SE rule selected rank 5 on
+the plateau from 5 to 12, and four of the five partitions selected 5 separately. Rank 5
+was 0.003 below rank 7 in within-cohort training concordance, with paired SE 0.007.
+The activity labels for Programs 3 and 4 change between ranks 5 and 7. Rank selection
+under a stronger weight remains open (Chapter 4, Choice of Gene Set, Input Scaling,
+Number of Programs and Supervision Weight).
 
 ### Q-09. Why point-Laplace priors that give signed contrasts instead of a nonnegative factorization like DeSurv?
 
-**Suggested answer.** The point-exponential prior on nonnegative input lowered training
-concordance in every input setup (0.573 to 0.635 against 0.658 at rank 7, 0.519 against 0.655
-at rank 5) and at most one of five folds converged. On the divided-by-SD and rank inputs its
-programs tracked cohort membership (correlation 0.998 to 1.000, Table `tab:lf-prior-real`). The
-cost is interpretation: each program contrasts two poles (line 493).
+**Suggested answer.** A point-Laplace prior lets positive and negative gene weights
+define a contrast. In the 273-patient training comparison, the nonnegative
+point-exponential alternatives gave concordance from 0.573 to 0.635 against 0.658
+for the rank-7 point-Laplace reference. At rank 5, the comparison was 0.519
+against 0.655. At most one of five folds converged under the nonnegative
+specifications. These comparisons change the input scaling as well as the prior
+because the point-exponential model requires nonnegative inputs (Chapter 4,
+Priors on the Scores and Loadings).
 
 ### Q-10. Each validation cohort is standardized with its own mean and SD, and missing genes are set to zero. How does that affect the scores?
 
-**Suggested answer.** Within-cohort standardization removes platform and batch location and scale
-differences, which is necessary across RNA-seq and arrays. Concordance within a series is
-unaffected by a shift and nearly unaffected by a common scale. The calibration slope depends on
-the scale, which is one reason slopes vary from 0.35 to 1.85. A missing gene contributes zero to
-every patient's projection, which lowers the score's variance in that series. Have the per-series
-count of missing genes ready (from the external scoring inputs). It is not in the chapter.
+**Suggested answer.** We apply the same within-cohort standardization rule used to
+prepare the training cohorts. It aligns each gene's location and scale to its own
+series. A missing gene is assigned a standardized value of zero and thus contributes
+zero to the projection. A common shift or positive rescaling of an entire risk score
+preserves its concordance. Gene-by-gene scaling and zero-filling can change how the
+individual genes contribute and can affect rankings as well as calibration. The saved
+[external scoring table](../../results/benchmark_sim/outputs/k5_working_2026-11-12/s12/external_cindex.csv)
+reports 30 missing genes in Dijk, 71 in Moffitt, 13 in PACA-AU array, 27 in PACA-AU
+RNA-seq and 82 in Puleo.
 
 ### Q-11. Why one baseline hazard for TCGA-PAAD and CPTAC?
 
-**Suggested answer.** Stated as a limitation (line 497). The fit stratified by cohort is the first
-open priority in PROJECT_STATUS.qmd. The cohort-strata variant appears only in the
-point-exponential comparison (Table `tab:lf-prior-real`). Concordance is evaluated within cohort,
-which is unaffected by a cohort-level baseline difference.
+**Suggested answer.** The reported fit pools TCGA-PAAD and CPTAC and assumes the same
+training baseline hazard in both. Evaluating the scores using within-series pairs
+keeps between-series pairs out of the concordance estimate. It leaves the training
+assumption in place. The chapter describes an extension that stratifies the Cox
+partial likelihood by training cohort and uses a separate Breslow baseline estimate
+when computing each cohort's score and curvature (Chapter 4, Limitations and
+Future Work).
 
 ### Q-12. Why not compare with supervised principal components, Cox partial least squares, or a two-step fit with a ridge Cox model?
 
-**Suggested answer.** The comparators were chosen as the two-step pipeline the method replaces,
-the most closely related supervised factorization (DeSurv), a strong gene-level baseline
-(elastic net, which selected the ridge penalty) and a clinical classifier (PurIST). On these data
-the joint-minus-two-step difference comes entirely from coefficient shrinkage, and a ridge Cox
-two-step would likely match the joint fit. That comparison and supervised principal components
-[@Bair2004] are reasonable additions. Neither was run.
+**Suggested answer.** We compared with the matched two-step EBMF and Cox pipeline,
+DeSurv, elastic-net Cox on the expression genes and PurIST. The gene-level elastic
+net selected pure ridge. The rank-matched two-step fit used unpenalized Cox, and
+the additional higher-rank two-step fits also used unpenalized Cox. A ridge Cox
+fit on the same program scores would help test how much of the close PDAC comparison
+comes from shrinkage. It, supervised principal components and Cox partial least
+squares are outside the reported comparisons (Chapter 4, Comparison Methods and
+Evaluation).
 
 ### Q-13. You drop part of the Hessian diagonal. Is that accurate in your strong-signal simulations?
 
-**Suggested answer.** The omitted term, $-\hat\theta_i^2\sum_{s\le t_i}d(s)/\hat S(s)^2$, is small
-when risk sets are large and the risks are similar. With a true linear predictor SD of 9 to 26,
-risk sets late in follow-up are dominated by few patients, and the term may not be small.
-Overstated weights $W_{ii}$ strengthen the ridge-type term in the coefficient update and could add
-to the attenuation. This has not been checked. A direct test is to refit a few strong-survival
-datasets with the exact diagonal.
+**Suggested answer.** The omitted term is
+$-\hat\theta_i^2\sum_{s\le t_i}d(s)/\hat S(s)^2$ in the exact diagonal of the negative
+Hessian. The approximation is better when each individual's relative contribution
+to the risk-set sum is small. With very strong simulated survival, a few individuals
+may dominate some risk sets. Omitting the term overstates the diagonal before the
+weight floor and could contribute to the shrinkage. A refit with the exact diagonal
+would test the size of that contribution in this setting (Chapter 4, Expansion of
+the Cox Partial Likelihood).
 
 ### Q-14. Program 4's acinar pole is adverse, but Young (2026) found exocrine content contributed little to survival. How do you read Program 4?
 
-**Suggested answer.** Program 4 contrasts acinar enzyme genes with B-cell and interferon genes
-(Table `tab:programs`, line 434). A higher score means more acinar and less immune expression.
-The adverse direction is likely carried by the immune pole: lower B-cell and interferon
-expression is a common poor-prognosis signal in PDAC, and Program 4 correlates negatively with
-the Bailey immunogenic signature. Acinar content mostly reflects normal pancreas in the sample.
-The label describes genes, not tumor biology (line 434). Program 4 is survival-active but not a
-main program (three of five folds).
+**Suggested answer.** Program 4 contrasts acinar enzyme genes with immune genes.
+Its positive pole had a positive fitted survival coefficient, and its scores were
+negatively correlated with the Bailey immunogenic signature. The program combines
+the two poles in one score, which leaves their separate survival associations
+unidentified by this comparison. It was survival-active in three of five training
+folds and fell short of the stability threshold for a main program. Only Program 2
+met that threshold (Chapter 4, Prognostic Programs and Rules for Risk Groups and
+Program Classification).
 
 ### Q-15. Methylation was modeled as beta values. Why not M-values? And why does point-exponential expression beat point-Laplace on the 144 patients?
 
-**Suggested answer.** Beta values were filtered to sites with mean between 0.1 and 0.9, where the
-variance is less dependent on the mean. M-values (Du et al. 2010, BMC Bioinformatics 11:587) are
-the usual choice for Gaussian models and are worth checking in the joint model. On the second
-point: on 144 TCGA patients the point-exponential expression fit gave 0.620 against 0.582 for
-point-Laplace, opposite to the 273-patient result. The 144-patient comparison has about half the
-events, one cohort, and SEs of 0.03 to 0.045. The main prior choice rests on the 273-patient
-comparison with both cohorts and the simulation.
+**Suggested answer.** The preliminary analysis used methylated fractions and screened
+sites to a mean fraction between 0.1 and 0.9 before ranking them by variance. M-values
+are an alternative scale to compare in a sensitivity analysis. On the 144 matched TCGA
+patients, with 75 deaths, expression concordance was 0.620 for point-exponential and 0.582
+for point-Laplace. The main choice was based on the broader 273-patient expression analysis,
+where the comparison favored point-Laplace, and on simulation. Keep the two training
+populations separate when interpreting the prior comparisons (Chapter 4, Preliminary Results
+for Methylation and the Joint Model).
 
 ### Q-16. What will the joint expression and methylation model show if it works?
 
-**Suggested answer.** Mainly interpretation, not prediction (line 200, D10): which genes and CpG
-sites load together, whether methylation adds programs the expression fit lacks, and whether the
-joint fit recovers the immune methylation program seen at 100,000 sites ($R^2$ 0.06 on the five
-expression programs, line 452). The current fit is dominated by methylation (29% to 97% of
-shared-score precision), and the proposed fixes are weighting methylation only in the score
-update or summarizing CpG sites by region (line 206).
+**Suggested answer.** The first goal is to distinguish programs shared by expression and
+methylation from programs specific to one data type. In the preliminary separate-prior
+joint fit, methylation supplied 29% to 97% of shared-score reconstruction precision, including
+more than 80% in three of five programs. These are precision contributions. Held-out
+concordance was lower than for expression alone in the matched training comparison. The
+immune-associated methylation program, largely unexplained by the expression scores at
+100,000 sites ($R^2=0.06$), gives an example to look for in a more balanced model.
+The chapter proposes weighting methylation only in the score update or summarizing
+CpG sites by region (Chapter 4, Extension of SSBMF to Several Data Modalities).
 
-### Q-17. SafeBayes and Holmes-Walker calibrate for robustness and usually give weights near or below 1. How would they solve a problem that needs $w_S$ near $10^4$?
+### Q-17. What could SafeBayes and Holmes–Walker add when the model needs stronger supervision?
 
-**Suggested answer.** They would not by themselves. They target the right amount of posterior
-uncertainty when the model is misspecified, and SafeBayes never exceeds 1. The point of including
-them is the coefficient calibration problem (C-01, C-23), where a calibrated power on the partial
-likelihood could correct overconfident or underconfident intervals. Moving the loadings is a
-separate problem that the normalized-loss approach (DeSurv-style) and the cross-validated weight
-address. The comparison in Continuing Work keeps the two goals separate.
+**Suggested answer.** The proposed calibration methods address uncertainty under
+misspecification. SafeBayes chooses a power between zero and one. Holmes–Walker matches
+an expected information gain and can give a power above one. Applying either approach to
+a Cox partial likelihood still needs development. A separate aim is to give survival
+enough influence to change the loadings. The chapter proposes comparing cross-validated
+weights and normalized losses for that aim (Chapter 4, Supervision Weight Tuning).
 
 ### Q-18. The risk-group cutpoint maximizes the log-rank statistic. Is the high-risk group at the 20% boundary?
 
-**Suggested answer.** The joint cutpoint of 0.618 training SD put 59 of 273 training patients
-(21.6%) in the high-risk group, just above the 20% minimum (`prompt7_desurv_style/cutpoints.csv`).
-It was chosen on out-of-fold scores and applied unchanged externally, which keeps the external
-hazard ratios honest even though maximally selected statistics (Lausen and Schumacher 1992,
-Biometrics 48:73) overstate the training contrast. External HRs: 1.69 (1.34 to 2.14) pooled.
+**Suggested answer.** The joint cutpoint was 0.618 training SD and put 59 of 273
+training patients, or 21.6%, in the high-risk group. That is above the 20% minimum.
+It was chosen on out-of-fold training scores and applied unchanged to each external
+series. The pooled external high-versus-low hazard ratio was 1.69 (95% CI 1.34 to 2.14)
+(Chapter 4, Risk Groups and the
+[saved cutpoints](../../results/benchmark_sim/outputs/k5_working_2026-11-12/prompt7_desurv_style/cutpoints.csv)).
 
-### Q-19. Are there really no Bayesian outcome-guided factor models for survival?
+### Q-19. How does this model differ from earlier Bayesian outcome-guided factor models?
 
-**Suggested answer.** The chapter's claim is narrower: no empirical Bayes factorization that fits
-several programs with their Cox associations and reports posterior uncertainty (line 55). Bayesian
-sparse factor regression with survival outcomes exists in earlier work by West and colleagues on
-gene expression, and integrative Bayesian models such as BIP (Chekouo and Safo 2023, Biostatistics
-24:124) are framed for general clinical outcomes. Line 53 cites recent supervised Bayesian
-factorizations for continuous, binary, ordinal and categorical outcomes. If pressed, concede that
-the novelty is the empirical Bayes priors, the projection risk score and the survival-share
-analysis, not survival supervision in a Bayesian factor model in general. Andrew should check
-whether BIP supports survival outcomes before the defense.
+**Suggested answer.** The chapter's novelty claim concerns the combination of empirical
+Bayes priors, several jointly estimated molecular programs, Cox associations with
+posterior uncertainty, and the extension to expression and methylation with
+modality-specific loading priors. The projection risk score and the analysis of
+the survival contribution to loading precision are the model details we can explain.
+Keep the comparison with earlier work to that combination (Chapter 4, Background and
+Motivation).
 
-### Q-20. External concordance is 0.630 against 0.614 for DeSurv, with intervals that include zero. What is the claim?
+### Q-20. External concordance is 0.630 for SSBMF and 0.614 for DeSurv. What can the paired comparison support?
 
-**Suggested answer.** That SSBMF at rank 5 predicts as well as DeSurv, elastic-net Cox and PurIST
-trained on the same patients (all paired intervals include zero), and better than larger-rank
-EBMF with unpenalized Cox (differences 0.055 and 0.049, intervals excluding zero). The claim is
-comparable prediction with interpretable programs and a single fixed score, not superiority.
-DeSurv's slopes stay below 1 (0.45 to 0.67) and SSBMF's range from 0.35 to 1.85.
+**Suggested answer.** For those five external series, every paired concordance interval comparing the rank-5
+joint model with the rank-matched two-step model, DeSurv, elastic-net Cox or PurIST
+included zero. That supports describing the observed performance as similar, with
+uncertainty about the differences. The two unpenalized Cox fits at EBMF ranks 15 and 40
+had lower concordance by 0.055 and 0.049, respectively, with intervals excluding zero.
+That result concerns those higher-rank comparators (Chapter 4, Concordance in Five External PDAC Cohorts).
 
 ### Q-21. Do the posterior intervals for the coefficients cover the true effects?
 
-**Suggested answer.** Not yet. The Discussion names interval coverage as part of the open problem, and it is not yet planned work. In the
-fixed-weight simulation at $w_S=1$ the 95% interval for the planted coefficient contained the
-true value in none of the 30 fits with 2,000 genes and in 6 of the 30 with 50 genes, because the
-posterior means were shrunk to less than half the true value
-(`docs/findings/2026-11-04-survival-weight-p2000-findings.md`, "Per-weight curves"). The cause is
-the coefficient update: each coefficient's Normal prior variance is estimated from its single
-pseudo-observation, $\hat\sigma_k^2=\max(0,x_k^2-s_k^2)$, and the posterior SD ignores the
-uncertainty in that estimate. The strong-survival simulations are far stronger than the PDAC data
-(true-predictor SD 9 to 26 against coefficients of at most 0.42), and coverage was measured only
-at that strength.
+**Suggested answer.** In the separate November 4 fixed-weight simulation with strong
+survival, the nominal 95% interval at $w_S=1$ covered the projected true-risk coefficient
+in 0 of 30 fits with 2,000 genes and in 6 of 30 fits with 50 genes. The fitted means were
+shrunk substantially toward zero in the large-gene fits. Plug-in prior estimation and
+the variational approximation are relevant to calibration, but the coverage check does
+not isolate their contributions. The study measured coverage for this generator and
+weight outside the submitted chapter
+([November 4 study](../../docs/findings/2026-11-04-survival-weight-p2000-findings.md),
+III-B14).
