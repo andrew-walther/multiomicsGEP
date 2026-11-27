@@ -35,7 +35,11 @@ two_step <- subset(metrics, arm == "twostep")
 strength <- c("real_like", "realistic", "middle", "strong")
 oracle_c <- tapply(two_step$oracle_c, two_step$strength, mean)[strength]
 variance_share <- sort(unique(two_step$share))
-stopifnot(length(variance_share) == 3L, !anyNA(oracle_c))
+settings <- with(two_step, table(share, strength))
+datasets_per_setting <- unique(as.vector(settings))
+stopifnot(length(variance_share) == 3L, !anyNA(oracle_c),
+          all(settings > 0), length(datasets_per_setting) == 1L,
+          !anyDuplicated(two_step[c("share", "strength", "seed")]))
 share_label <- paste0(100 * variance_share, "%")
 message("Mean true-risk C by survival strength:")
 print(round(oracle_c, 3))
@@ -180,17 +184,17 @@ draw_simulation <- function() {
   process_box(50, 38.9, "Program 2", 25)
   process_box(79, 38.9, "Program 3 · prognostic", 25, blue_light)
 
-  text(62.5, 30.7, "true-risk C", font = 2, cex = 1.39)
-  text(13, 18, "Planted\nvariance share", font = 2, cex = 1.23)
-  columns <- seq(38, 87, length.out = length(strength))
-  rows <- seq(21.6, 11.7, length.out = length(variance_share))
-  text(columns, 26.9, sprintf("%.2f", oracle_c), cex = 1.34)
-  text(25.2, rows, share_label, cex = 1.28)
-  for (row in seq_along(rows)) {
-    rect(columns - 7.9, rows[row] - 2.43, columns + 7.9, rows[row] + 2.43,
-         col = blue_light, border = line, lwd = 1.25)
-    points(columns, rep(rows[row], length(columns)), pch = 16, col = blue, cex = 1.3)
-  }
+  segments(50, 15, 50, 30.3, col = line, lwd = 1.5)
+  text(25, 28.7, "How much expression variation?", font = 2, cex = 1.45)
+  text(25, 23.9, "Share explained by the prognostic program", cex = 1.05)
+  text(25, 18.9, paste(share_label, collapse = "  ·  "), cex = 1.36)
+
+  text(75, 28.7, "How strong is the survival association?", font = 2, cex = 1.45)
+  text(75, 23.9, "Concordance of the true simulated risk score", cex = 1.05)
+  text(75, 18.9, paste(sprintf("%.2f", oracle_c), collapse = "  ·  "), cex = 1.36)
+
+  text(50, 11.6, sprintf("Cross the two factors: %d settings, %d datasets per setting.",
+                         length(settings), datasets_per_setting), font = 2, cex = 1.19)
   text(50, 4, expression(paste(
     "Compare supervised fit (", w[S] == 1, ") with two-step fit (",
     w[S] == 0, " factorization, then Cox)."

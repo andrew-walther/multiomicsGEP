@@ -32,7 +32,11 @@ We use gene expression and survival data to estimate prognostic molecular progra
 
 ## Agenda {data-menu-title="Lab 02" data-footer-part=""}
 
-<div style="margin:3em auto;text-align:center">Motivation &amp; Background<br>Method<br>Results<br>Discussion<br>Q &amp; A</div>
+- Motivation & Background
+- Method
+- Results
+- Discussion
+- Q & A
 
 ::: {.notes}
 [0.25 min | running 0.50]
@@ -59,12 +63,13 @@ The usual two-step analysis estimates those scores from expression first, then u
 $$
 \begin{gathered}
 \mathbf{Y}=\mathbf{L}\mathbf{F}^{\mathsf T}+\mathbf{E},
-\qquad E_{ij}\sim\mathrm{N}(0,\tau_j^{-1}) \\
+\qquad E_{ij}\sim\mathrm{N}(0,\tau_j^{-1}) \\[0.75em]
 L_{ik}, F_{jk}:\quad \text{point-Laplace priors fitted by empirical Bayes}
 \end{gathered}
 $$
 
-<div style="text-align:center">$\mathbf{L}$ patient scores ($n\times K$) · $\mathbf{F}$ gene loadings ($p\times K$)</div>
+- **Patient scores** in $\mathbf{L}$ describe how strongly each program appears in a patient.
+- **Gene loadings** in $\mathbf{F}$ describe which genes contribute. The priors can shrink entries to zero.
 
 ::: {.notes}
 [1 min | running 3.00]
@@ -80,13 +85,15 @@ A point-Laplace prior combines a point mass at zero and a continuous Laplace dis
 
 $$
 \begin{gathered}
-\eta_i=\textstyle\sum_k z_{ik}\beta_k,\quad \mathbf{Z}=\mathbf{Y}\mathbf{F} \\
+\eta_i=\textstyle\sum_k z_{ik}\beta_k,\quad \mathbf{Z}=\mathbf{Y}\mathbf{F} \\[0.75em]
 \ell_{\mathrm{Cox}}(\boldsymbol\eta)=\sum_i\delta_i\left[\eta_i-
 \log\sum_{l:t_l\geq t_i} e^{\eta_l}\right]
 \end{gathered}
 $$
 
-<div style="text-align:center">New patient $\boldsymbol\eta_{\mathrm{new}}=\mathbf{Y}_{\mathrm{new}}\mathbf{F}\boldsymbol\beta$</div>
+- **Program scores.** Project each patient’s expression onto the gene loadings.
+- **Survival.** The Cox model relates those projected scores to time-to-event outcomes.
+- **New patient.** Apply the learned loadings and coefficients: $\boldsymbol\eta_{\mathrm{new}}=\mathbf{Y}_{\mathrm{new}}\mathbf{F}\boldsymbol\beta$.
 
 ::: {.notes}
 [1 min | running 4.00]
@@ -101,12 +108,14 @@ The survival model uses expression projected onto the loadings. For patient i, t
 $$
 \begin{aligned}
 \mathcal F={}&\underbrace{\mathbb E[\log p(\mathbf Y\mid\mathbf L,\mathbf F,\boldsymbol\tau)]}_{\text{expression}}
-+\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}\\
++\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}\\[0.85em]
 &-\underbrace{\sum_k[\mathrm{KL}(q_{l_k}\Vert g_{l_k})+\mathrm{KL}(q_{f_k}\Vert g_{f_k})+\mathrm{KL}(q_{\beta_k}\Vert g_{\beta_k})]}_{\text{priors}}.
 \end{aligned}
 $$
 
-<div style="text-align:center">$w_S=0$ for expression only. Main joint fit in pancreatic cancer uses $w_S=1$.</div>
+- **Expression term.** Rewards fits that explain the expression data.
+- **Survival term.** Rewards fits that agree with observed survival. $w_S$ controls its influence.
+- **Weight settings.** $w_S=0$ fits expression alone. The main pancreatic cancer joint fit uses $w_S=1$.
 
 ::: {.notes}
 [1.15 min | running 5.15]
@@ -140,7 +149,7 @@ The working Cox likelihood is a second-order expansion around the current risk s
 
 ## The simulation varies the prognostic program and its survival association {data-menu-title="Lab 08" data-footer-part="Results"}
 
-<img src="figures/schematic_simulation_design.png" alt="Three planted programs and twelve simulation settings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+<img src="figures/schematic_simulation_design.png" alt="Simulation design crossing expression variance share with strength of survival association" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
 
 ::: {.notes}
 [1.25 min | running 7.25]
@@ -226,9 +235,10 @@ The concordance panel shows how well the scores rank outcomes. The paired mean d
 
 ## Program 2 contrasts classical-like and basal-like expression {data-menu-title="Lab 14"}
 
-<img src="figures/chapter_program2.png" alt="Positive and negative gene loadings for Program 2" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+<img src="figures/chapter_program2.png" alt="Positive and negative gene loadings for Program 2" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:635px!important;object-fit:contain">
 
-Positive pole: lower hazard, $\beta=-0.37$ per SD. Negative pole: higher hazard.
+- **Positive pole.** Lower hazard, $\beta=-0.37$ per SD.
+- **Negative pole.** Higher hazard.
 
 ::: {.notes}
 [1 min | running 14.25]
@@ -278,7 +288,8 @@ The bars show how methylation and expression contribute to score reconstruction 
 
 ## Two proposed changes could balance the shared scores {data-menu-title="Lab 18"}
 
-<div style="margin:5em auto;text-align:center">Weight methylation only in the shared score update.<br>Summarize methylation sites by region.</div>
+- Weight methylation only in the shared score update.
+- Summarize methylation sites by region.
 
 ::: {.notes}
 [1 min | running 18.00]
@@ -290,7 +301,9 @@ We will test two more ways to balance the precision. The first weights methylati
 
 ## The next fits will address three questions {data-menu-title="Lab 19"}
 
-<div style="margin:5em auto;text-align:center">Select the survival weight from data.<br>Reassess rank at that weight.<br>Balance expression and methylation in the shared scores.</div>
+- Select the survival weight from data.
+- Reassess rank at that weight.
+- Balance expression and methylation in the shared scores.
 
 ::: {.notes}
 [0.75 min | running 18.75]
@@ -300,7 +313,8 @@ The joint expression fit matched the two-step fit on PDAC, and the simulation sh
 
 ## Q & A {data-menu-title="Lab 20" data-footer-part="Q & A"}
 
-<div style="margin:5em auto;text-align:center">How should we choose a survival weight that preserves calibration?<br>How should we balance the data types in the shared scores?</div>
+- How should we choose a survival weight that preserves calibration?
+- How should we balance the data types in the shared scores?
 
 ::: {.notes}
 [1 min | running 19.75]
