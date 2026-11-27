@@ -25,3 +25,18 @@ Committee and audience review of build commit `cefc538d`. Evidence uses build-so
 | III-B6 | The title equates different estimates, and the note lacks context for the paired result. | ssbmf_talk.qmd:263–270 and Chapter 4 lines 271–292 | Say similar concordance and describe coefficient shrinkage. | SHOULD | Applied |
 | III-B7 | The rank backup does not answer the convergence concern in Q-08. | ssbmf_talk.qmd:280 and Q&A preparation lines 118–125 | State convergence at the selected rank and inclusion of nonconverged higher-rank fits. | MUST | Applied |
 | III-B14 | The build omitted the scheduled interval coverage backup before its source was confirmed. | Build HTML and results/benchmark_sim/outputs/yfb_survival_weight_2026-11-04/grid/metrics.csv | Add a saved coverage exhibit for unit weight in the fixed-weight study, with the interval definition and Q-21. | MUST | Applied |
+
+## Rashid Lab
+
+Committee and audience review of build commit `93f919a1`. Evidence uses build-source line numbers.
+
+| Slide | Problem | Evidence | Proposed fix | Priority | Status |
+|---|---|---|---|---|---|
+| Lab 07 | The equation script omits the gradient and confuses the mean projection with its square. | Lab source lines 125–136 | Define the gradient, the diagonal curvature, and the squared mean plus variance. | SHOULD | Applied |
+| Lab 09 | The title can be read as a claim about observed data, and the script omits the comparable-pair restriction of C. | Lab source lines 155–162 | Scope the title to simulation and describe ranking among comparable pairs. | SHOULD | Applied |
+| Lab 12 | The exhibit gives no visible cue that the calibration summaries come from separate studies. | Lab source lines 197–204 and Chapter 4 lines 229 and 243–246 | Label the exhibit as separate simulations with the same generator. | MUST | Applied |
+| Lab 15 | The plot shows all five full-fit programs. The alt text and notes say it shows only active programs, and the range uses a different summary. | Lab source lines 243–248 and make_chapter_exhibits.R lines 253–258 | Describe the five plotted medians over genes and separately report the range of within-fit active-program medians. | MUST | Applied |
+| Lab 17 | The title suggests a uniform precision imbalance. | Lab source lines 265–272 and Chapter 4 line 482 | Title the result using the three programs above 80% and identify the separate-prior full fit. | SHOULD | Applied |
+| Lab 19 | The title repeats the three items and brings the text beyond the approximate guide. | Slide 19 and lab source lines 289–291 | Shorten the title and preserve the three items. | SHOULD | Applied |
+| Lab 11 | The seven-program figure includes two supervision weights, but the script does not name which weight the comparison uses. | Lab source lines 187–192 and Chapter 4 figure | Identify the weight-one bars for the five versus zero comparison. | SHOULD | Applied |
+| Lab 16 | The notes omit that CpG screening and imputation preceded the fold split. | Lab source lines 253–262 and Chapter 4 lines 459–466 | State the screening and imputation timing and scope the result as descriptive. | SHOULD | Applied |

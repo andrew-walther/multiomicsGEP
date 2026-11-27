@@ -115,7 +115,7 @@ We fit the model by coordinate ascent on an evidence lower bound. The first term
 
 At zero weight the factorization uses expression alone. The main PDAC joint fit uses a weight of one. The survival term adds to the working precision for each loading. Its relative contribution can be greater for a program that explains little expression variance. The working coefficient update uses the loading second moment, which includes uncertainty in the loadings. We selected the working rank by training cross-validation.
 
-<!-- Sources: C4:91–95 (objective), C4:99–101 (comparator, survival share), C4:107 (Var(**F**) in the working update). Second-moment algebra and the Cox working approximation go to backup. Rank chosen by training cross-validation (C4:176) in speaker notes only. -->
+<!-- Sources: C4:91–95 (objective), C4:99–101 (comparator, survival share), C4:107 (Var(**F**) in the working update). Rank selection: C4:176. -->
 :::
 
 ## The Cox coefficient update uses loading uncertainty {data-menu-title="Lab 07"}
@@ -133,7 +133,7 @@ $$
 ::: {.notes}
 [0.85 min | running 6.00]
 
-The working Cox likelihood is a second-order expansion around the current risk score. W is a diagonal approximation to its negative Hessian. The update uses the squared projection plus its variance, and the variance comes from the estimated loadings. This differs from the plug-in Cox fit, which treats the scores as fixed. The approximation drops a term with squared risk-set denominators, which is relatively small for large risk sets.
+The working Cox likelihood is a second-order expansion around the current risk score. The vector g is the gradient at the current risk score, and W approximates the negative Hessian with a diagonal matrix. The loading second moment gives the squared mean projection plus its variance. The term with the sum over genes is that variance. This differs from the plug-in Cox fit, which treats the scores as fixed. The approximation drops a term with squared risk-set denominators, which is relatively small for large risk sets.
 
 <!-- Source: Chapter 4 lines 107 and 556–583. -->
 :::
@@ -152,14 +152,14 @@ Both methods start from five programs. The supervised model uses expression and 
 <!-- Sources: PB:96–145 (design, settings table, recovery rule), PLAN5 design section, SIM5 `metrics.csv` (measured true-risk C 0.689, 0.737, 0.861, 0.948). C4:117–119 for the generator and recovery rule. -->
 :::
 
-## Supervision helps most when survival is strongly associated with the program {data-menu-title="Lab 09"}
+## In simulation, supervision helps most with stronger survival associations {data-menu-title="Lab 09"}
 
 <img src="figures/near_threshold_gain.png" alt="Validation concordance differences and recovery by survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
 
 ::: {.notes}
 [2.25 min | running 9.50]
 
-Each point shows a paired change in validation concordance. A positive value means the supervised score orders survival times better on that dataset. The lines give the means across datasets at each share of expression variance. Follow the 0.05% line. In the strongest setting the supervised fit recovered the program in four of ten datasets, compared with zero for the two-step fit. Mean validation C rose by 0.112 at that share. Across all three shares, 29 of 30 datasets had higher validation C in the strongest setting.
+Each point shows a paired change in validation concordance. A positive value means the supervised score ranks observed survival times better among comparable pairs. The lines give the means across datasets at each share of expression variance. Follow the 0.05% line. In the strongest setting the supervised fit recovered the program in four of ten datasets, compared with zero for the two-step fit. Mean validation C rose by 0.112 at that share. Across all three shares, 29 of 30 datasets had higher validation C in the strongest setting.
 
 At a true-risk C of 0.86, the mean gain at the 0.05% share was 0.077. Across the two weakest settings the mean gains were 0.002 to 0.030. The cell medians of the loading-similarity summary were 0.978 to 0.999. In these two settings both fits missed the program at the 0.05% share and recovered the programs at the larger shares in eight to ten datasets out of ten. The largest gains occurred with stronger simulated associations than the 0.63 to 0.66 concordance of the fitted PDAC scores suggests. The true risk score in PDAC is unobserved.
 
@@ -189,19 +189,21 @@ The weaker settings show many dots near the diagonal and higher median loading c
 ::: {.notes}
 [0.75 min | running 11.25]
 
-The simulation in the submitted chapter started the fit with seven programs. At the smallest variance share and strongest survival setting the supervised method recovered the program in five datasets. The two-step fit recovered it in none. The mean paired gain in concordance was 0.156. Both simulation runs show larger differences at small variance shares and strong survival.
+The simulation in the submitted chapter started the fit with seven programs. At the smallest variance share and strongest survival setting, the blue bars for the weight-one fit show recovery in five datasets. The two-step fit recovered it in none. The gray bars show the separate weight-five fit. The mean paired gain in concordance was 0.156. Both simulation runs show larger differences at small variance shares and strong survival.
 
 <!-- Source: Chapter 4 lines 254–267. -->
 :::
 
 ## The supervised risk scores can have calibration slopes above one {data-menu-title="Lab 12"}
 
-<img src="figures/chapter_calibration.png" alt="Calibration at w_S = 1" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+<img src="figures/chapter_calibration.png" alt="Median calibration slopes in separate simulation studies" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:670px!important;object-fit:contain">
+
+Separate simulations with the same generator.
 
 ::: {.notes}
 [0.75 min | running 12.00]
 
-A calibration slope of one would mean that the risk score has the correct scale on the log hazard scale. A slope above one means the predicted differences in log hazard are smaller than the observed ones. The joint S-9 fits at unit weight gave median slopes of 1.45, 2.16, and 3.23 across the three variance shares. Two-step medians of 0.96 to 1.16 are from a separate study with the same generator. This is descriptive across studies. When we compare candidate weights we need to check calibration as well as recovery.
+A calibration slope of one would mean that the risk score has the correct scale on the log hazard scale. A slope above one means the predicted differences in log hazard are smaller than the observed ones. The joint fits in the fixed-weight study at unit weight gave median slopes of 1.45, 2.16, and 3.23 across the three variance shares. Two-step medians of 0.96 to 1.16 are from a separate study with the same generator. This is descriptive across studies. When we compare candidate weights we need to check calibration as well as recovery.
 
 <!-- Source: Chapter 4 lines 229 and 243–246. -->
 :::
@@ -240,12 +242,12 @@ Program 2 correlated at −0.68 with the Moffitt basal-like signature in trainin
 
 ## Survival contributes little loading precision in the PDAC fit {data-menu-title="Lab 15"}
 
-<img src="figures/chapter_pdac_precision.png" alt="Median survival share of loading precision for the active PDAC programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+<img src="figures/chapter_pdac_precision.png" alt="Median survival share of loading precision across genes for each of five PDAC programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
 
 ::: {.notes}
 [0.75 min | running 15.00]
 
-This displays the median over genes of the share of the loading update's precision that comes from survival for the active programs. A larger share means that survival has more influence relative to expression. In the PDAC full or fold fits the median among active programs ranged from 4.9 × 10⁻⁷ to 1.2 × 10⁻⁶. In the strong-survival simulation it ranged from 0.01 to 0.20. The share increases with the survival weight, squared coefficient and proportion of events. It tends to decrease with the number of genes and a program's expression variance share. The result explains why increasing the weight is a candidate to test. We would also need convergence and calibration.
+Each dot gives the median over genes of survival's share of loading precision for one of the five programs in the full fit. The axis is logarithmic. Separately, Chapter 4 summarizes the active programs within each full or fold fit. Those within-fit medians ranged from 4.9 × 10⁻⁷ to 1.2 × 10⁻⁶. In the strong-survival simulation it ranged from 0.01 to 0.20. The share increases with the survival weight, squared coefficient and proportion of events. It tends to decrease with the number of genes and a program's expression variance share. The result explains why increasing the weight is a candidate to test. We would also need convergence and calibration.
 
 <!-- Source: Chapter 4 lines 99–101, 219, 292, and 389. -->
 :::
@@ -257,19 +259,19 @@ This displays the median over genes of the share of the loading update's precisi
 ::: {.notes}
 [1 min | running 16.00]
 
-We fit the models on the same five folds of 144 matched patients from The Cancer Genome Atlas. In the table, expression alone had mean concordance 0.591. Methylation alone had 0.545. The joint fits gave 0.531 with separate loading priors and 0.536 with one pooled prior. Three expression fits reached the 300-sweep limit. The expression reference for this table includes those fits. The comparison is preliminary, and it is specific to these folds and these feature sets.
+We fit the models on the same five folds of 144 matched patients from The Cancer Genome Atlas. In the table, expression alone had mean concordance 0.591. Methylation alone had 0.545. The joint fits gave 0.531 with separate loading priors and 0.536 with one pooled prior. Three expression fits reached the 300-sweep limit. The expression reference for this table includes those fits. We screened and imputed methylation sites once before splitting the folds. The comparison is descriptive for these folds and feature sets.
 
 <!-- Source: Chapter 4 lines 453–476. -->
 :::
 
-## Methylation contributes most of the shared score precision {data-menu-title="Lab 17"}
+## Methylation supplies over 80% of score precision in three programs {data-menu-title="Lab 17"}
 
 <img src="figures/chapter_methylation_precision.png" alt="Relative reconstruction precision from methylation and expression" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
 
 ::: {.notes}
 [1 min | running 17.00]
 
-The bars show the fraction of score reconstruction precision that comes from methylation and expression. Methylation contributed 29% to 97% across programs and more than 80% in three of the five programs. This is a measure of the score update, separate from variance explained or survival prediction. Both data types contribute through their feature counts, loadings, and noise precisions. Methylation has substantially more features in this fit. Reducing the weight of its whole likelihood removed its loadings before the precision shares balanced.
+The bars show how methylation and expression contribute to score reconstruction precision in the full fit with separate priors. Methylation contributed 29% to 97% across programs and more than 80% in three of the five programs. This is a measure of the score update, separate from variance explained or survival prediction. Both data types contribute through their feature counts, loadings, and noise precisions. Methylation has substantially more features in this fit. Reducing the weight of its whole likelihood removed its loadings before the precision shares balanced.
 
 <!-- Source: Chapter 4 lines 209 and 482. -->
 :::
@@ -286,7 +288,7 @@ We will test two more ways to balance the precision. The first weights methylati
 <!-- Source: Chapter 4 lines 202–209. -->
 :::
 
-## The next fits will test survival weights, rank, and balance {data-menu-title="Lab 19"}
+## The next fits will address three questions {data-menu-title="Lab 19"}
 
 <div style="margin:5em auto;text-align:center">Select the survival weight from data.<br>Reassess rank at that weight.<br>Balance expression and methylation in the shared scores.</div>
 
