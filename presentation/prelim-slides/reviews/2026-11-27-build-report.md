@@ -81,3 +81,33 @@ The lab deck uses its own copies of the referenced exhibit PDFs and PNGs and the
 | Lab 19 | 27 |
 | Lab 20 | 23 |
 | Lab 21 | 10 |
+
+### Review and polish
+
+Applied both MUST findings and all six SHOULD findings. The final calibration slide names its separate simulation studies. The precision slide now distinguishes the five plotted programs from the within-fit active-program summary in Chapter 4. The writing pass clarified the working Cox update, simulation concordance and recovery, the methylation cross-validation and precision results, and the discussion wording. No review findings remain open for the lab talk.
+
+Quarto rendered without warnings. The 1920 × 1080 check found no clipped text or missing exhibits. The deck retains 21 slides and the timing increments sum to 20.0 minutes. Word counts include titles and slide text. Axis labels and data annotations inside the exhibits are additional.
+
+| Slide | Final words |
+|---|---:|
+| Lab 01 | 27 |
+| Lab 02 | 10 |
+| Lab 03 | 8 |
+| Lab 04 | 21 |
+| Lab 05 | 16 |
+| Lab 06 | 21 |
+| Lab 07 | 7 |
+| Lab 08 | 10 |
+| Lab 09 | 9 |
+| Lab 10 | 9 |
+| Lab 11 | 7 |
+| Lab 12 | 16 |
+| Lab 13 | 24 |
+| Lab 14 | 19 |
+| Lab 15 | 9 |
+| Lab 16 | 9 |
+| Lab 17 | 10 |
+| Lab 18 | 21 |
+| Lab 19 | 26 |
+| Lab 20 | 24 |
+| Lab 21 | 10 |
