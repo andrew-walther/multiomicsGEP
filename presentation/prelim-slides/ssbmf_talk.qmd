@@ -202,12 +202,16 @@ The joint model gives expression and methylation common patient scores. In the p
 
 ## Summary and next steps {data-menu-title="III.11"}
 
-<div style="margin:4em auto;text-align:center">Simulation: recovery improves with strong survival signal.<br>PDAC: joint and two-step fits match.<br>Next: survival weight, rank, balance across data types.</div>
-
-<div style="text-align:center;font-size:0.75em">Survival-Supervised Bayesian Matrix Factorization for Prognostic Molecular Program Discovery in Pancreatic Cancer</div>
+::: {style="max-width: 1400px; margin: 2.4em auto 0; font-size: 1.12em;"}
+- Strong survival signals helped the joint fit recover the simulated low-variance program.
+- In pancreatic cancer, the joint and two-step fits found nearly the same programs and had similar external concordance.
+- Next, tune the survival weight, revisit the number of programs, and balance expression and methylation.
+:::
 
 ::: {.notes}
 [1.75 min | running 16.0]
+
+*Full project title: Survival-Supervised Bayesian Matrix Factorization for Prognostic Molecular Program Discovery in Pancreatic Cancer*
 
 In simulation, survival supervision improved recovery most for a program with a small expression-variance share and a strong survival association. In PDAC, the main joint fit at a weight of one had nearly the same programs and external concordance as the two-step fit.
 
