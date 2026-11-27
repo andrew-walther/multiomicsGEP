@@ -1273,22 +1273,23 @@ display:block!important;
 <div class="column" style="width:48%;">
 <h3 id="limitations">Limitations</h3>
 <ul>
-<li>One simulation generator.</li>
-<li>Shared baseline hazard across the training cohorts.</li>
-<li>Expression scores fitted without clinical covariates.</li>
+<li>Recovery was tested under one model for generating expression and survival data.</li>
+<li>At realistic survival signal strengths, the current joint fit yields nearly the same molecular programs as the two-step fit.</li>
+<li>The pancreatic cancer fit uses one baseline hazard for both training cohorts and omits clinical covariates.</li>
 </ul>
 </div><div class="column" style="width:48%;">
 <h3 id="continuing-work">Continuing work</h3>
 <ul>
-<li>Test how to choose the survival weight.</li>
-<li>Reassess the number of programs.</li>
-<li>Balance expression and methylation in the joint fit.</li>
+<li>Choose a survival weight that lets survival data change the estimated programs at realistic signal strengths.</li>
+<li>Extend single-modality SSBMF to fit multiple molecular data types with shared patient scores.</li>
+<li>Balance how much expression and methylation contribute to the shared scores.</li>
 </ul>
 </div></div>
 <aside class="notes">
 <p>[1.0 min | running 16.0]</p>
-<p>We studied one simulation generator. Most simulated settings used stronger survival associations than the fitted pancreatic cancer scores suggest. The clinical analysis used a shared baseline hazard for the training cohorts and fitted the expression scores without clinical covariates.</p>
-<p>Large fixed weights reached the sweep limit in the simulation with 2,000 genes. Cross-validation selected a survival weight of one in the pancreatic cancer training data. We are testing whether choosing the weight from the data can change the loadings when the data support a change. We will also reassess the number of programs and how to balance expression and methylation when they are fitted together.</p>
+<p>We tested recovery using one way of simulating gene expression and survival. Most simulated settings used stronger survival associations than the fitted pancreatic cancer scores suggest. In the more realistic simulations and in the patient data, the current joint fit produced nearly the same programs as the two-step fit. The pancreatic cancer fit also assumes one baseline hazard across training cohorts and uses expression without adjusting for clinical covariates.</p>
+<p>The first priority is to choose a survival weight that changes the estimated gene loadings where the data support it, while retaining predictive performance. Cross-validation selected a weight of one in the pancreatic cancer training data. We also want to extend the framework so molecular data types share patient scores while retaining their own loadings. In the preliminary joint fit, methylation contributed more to the shared scores than expression did for most programs. We will test ways to balance those contributions.</p>
+<p>If asked about model rank, it is the number of molecular programs allowed by the model. Once we select a weight that changes the loadings, we can repeat rank selection under that weight and check whether it retains prognostic programs that explain little expression variance.</p>
 <!-- Sources: C4:193–199 (weight tuning), C4:209 and C4:213 (balance, rank), C4:499–507 (limitations, future work). -->
 <style type="text/css">
 span.MJX_Assistive_MathML {
