@@ -25,37 +25,6 @@ QMD = HERE / 'ssbmf_talk.qmd'
 OUT = HERE / 'OUTLINE.md'
 MARK = '<!-- SLIDES (generated) -->'
 
-# Keys are each main slide's data-menu-title; backup slides are tagged technical.
-CARRY = {
-    'Title': 'talk-only',
-    'Outline': 'talk-only',
-    'PDAC': 'prelim',
-    'Two-step analysis': 'prelim',
-    'Existing methods': 'prelim',
-    'Aims': 'prelim',
-    'Notation': 'prelim',
-    'Joint model': 'prelim',
-    'Priors': 'prelim',
-    'Fitting': 'prelim',
-    'Prediction': 'prelim',
-    'Fitted vs finalized': 'prelim',
-    'Several data types': 'prelim',
-    'Simulation design': 'prelim',
-    'Simulation concordance': 'prelim',
-    'Starting rank': 'prelim',
-    'Planned simulation test': 'prelim',
-    'Application pipeline': 'prelim',
-    'External concordance': 'prelim',
-    'Risk groups': 'prelim',
-    'Subtype programs': 'prelim',
-    'Tissue programs': 'prelim',
-    'Planned results': 'prelim',
-    'Summary': 'prelim',
-    'Limitations': 'prelim',
-    'Remaining work': 'prelim',
-}
-
-
 def visible_text(block):
     """Strip notes, HTML tags, fenced-div markers and markdown emphasis from a slide body."""
     block = re.sub(r'::: \{\.notes\}.*?\n:::', '', block, flags=re.S)
@@ -73,51 +42,58 @@ def main():
     """Parse the deck into slides and rewrite the generated part of OUTLINE.md."""
     src = QMD.read_text()
     slides = re.split(r'(?m)^(?=## )', src)[1:]
-    entries, section, n_main, n_back, missing = [], None, 0, 0, []
+    entries, section, n_main, n_back = [], None, 0, 0
     for sl in slides:
         head = sl.split('\n', 1)[0]
-        title = re.sub(r'\s*\{.*\}\s*$', '', head[3:]).replace('Backup &middot; ', '').strip() or 'Title'
         menu = re.search(r'data-menu-title="([^"]+)"', head).group(1)
-        part = re.search(r'data-footer-part="([^"]*)"', head).group(1)
-        backup = menu.startswith('B:')
-        part = part or ('Introduction' if menu in ('Title', 'Outline') else 'Discussion')
-        if part != section:
-            section = part
-            if not backup:
-                n_sec = len([e for e in entries if e.startswith('\n## ')]) + 1
-            entries.append('\n## ' + ('Backup' if backup else f'{n_sec}. {part}') + '\n')
+        section_name = re.search(r'data-outline-section="([^"]+)"', head)
+        backup = menu == 'III Backup' or menu.startswith('III-B')
+        if menu == 'III Backup':
+            entries.append('\n## Backup\n')
+        title = re.sub(r'\s*\{.*\}\s*$', '', head[3:]).strip()
+        if menu == 'III.0':
+            title = 'Part III · SSBMF'
+        elif menu == 'III Backup':
+            title = 'Backup · Part III · SSBMF'
+        if not backup:
+            if not re.fullmatch(r'III\.\d+', menu):
+                raise ValueError(f'Unexpected slide menu label {menu!r}')
+            part = section_name.group(1) if section_name else 'Biology and motivation'
+            if part != section:
+                section = part
+                n_sec = sum(e.startswith('\n## ') for e in entries) + 1
+                entries.append(f'\n## {n_sec}. {section}\n')
         figs = re.findall(r'src="figures/([^"]+)"', sl)
         notes = re.search(r'::: \{\.notes\}\n(.*?)\n:::', sl, flags=re.S)
         notes = notes.group(1) if notes else ''
         tm = re.match(r'\[([\d.]+) min', notes.strip())
         body = re.sub(r'^\[[^\]]*\]\s*', '', notes.strip())
+        body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
         sents = [x[2:] if x.startswith('- ') else x for x in body.split('\n') if x.strip()]
         note = ' '.join(sents)  # full script, so outline.html shows what is said
         text = visible_text(sl.split('\n', 1)[1] if '\n' in sl else '')
         if len(text) > 420:
             text = text[:417].rsplit(' ', 1)[0] + ' …'
-        if backup:
+        if menu == 'III Backup':
+            label = 'Backup divider'
+        elif backup:
             n_back += 1
             label = f'B{n_back}'
         else:
             n_main += 1
             label = str(n_main)
-        tag = 'technical' if backup else CARRY.get(menu)
-        if tag is None:
-            missing.append(menu)
+        tag = 'technical' if backup else 'prelim'
         lines = [f'### {label}. {title}',
                  f'- Figure: {figs[0] if figs else "none"}',
                  f'- Slide text: {text or "(title or image only)"}',
                  f'- Notes: {note}']
         if tm:
             lines.append(f'- Time: {tm.group(1)}')
-        lines.append(f'- Carry-over: {tag or "UNTAGGED"}')
+        lines.append(f'- Carry-over: {tag}')
         entries.append('\n'.join(lines) + '\n')
     pre = OUT.read_text().split(MARK)[0].rstrip() + '\n\n' + MARK + '\n'
     OUT.write_text(pre + '\n'.join(entries))
     print(f'Wrote {OUT}: {n_main} main, {n_back} backup slides')
-    for m in missing:
-        print('WARNING: no carry-over tag for', m)
 
 
 if __name__ == '__main__':

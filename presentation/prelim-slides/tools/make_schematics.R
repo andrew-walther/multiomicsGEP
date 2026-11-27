@@ -1,10 +1,11 @@
 # ============================================================
 # Script: make_schematics.R
-# Purpose: Build the expression, fitting and simulation diagrams for Part III.
+# Purpose: Build the Part III biology, modeling and simulation diagrams.
 # Author: Andrew Walther
 # Created: 2026-11-27
 # Dependencies: base R and Cairo
 # Run from the repository root: Rscript presentation/prelim-slides/tools/make_schematics.R
+# Append --expanded-only to rebuild just the figures added for the expanded deck.
 # On macOS without XQuartz, append --base-devices to use PDF and Quartz PNG.
 # ============================================================
 
@@ -201,8 +202,197 @@ draw_simulation <- function() {
   )), cex = 1.28)
 }
 
+# Expanded Part III diagrams ----
+
+score_green <- "#277A6A"
+purple <- "#765995"
+# Colors of arbitrary tiles identify the matrix or assay. They do not encode estimates.
+
+#' Draw a compact schematic matrix centered at a coordinate.
+#' @param x,y Numeric coordinates of the matrix center.
+#' @param nr,nc Integer numbers of schematic rows and columns.
+#' @param color Character base color to mix with white.
+#' @param dx,dy Numeric tile spacing in canvas units.
+#' @return Invisibly, NULL. Draws only on the current device.
+#' @examples
+#' \dontrun{draw_matrix(10, 20, 4, 6, blue)}
+draw_matrix <- function(x, y, nr, nc, color, dx = 1.5, dy = 1.5) {
+  cells <- expand.grid(r = seq_len(nr), c = seq_len(nc))
+  left <- x + (cells$c - (nc + 1) / 2) * dx - dx / 2
+  bottom <- y + ((nr + 1) / 2 - cells$r) * dy - dy / 2
+  palette <- colorRampPalette(c("#FFFFFF", color))(6)
+  shade <- (3 * cells$r + 7 * cells$c + cells$r * cells$c) %% 5 + 2L
+  rect(left, bottom, left + dx, bottom + dy,
+       col = palette[shade], border = "white", lwd = 0.8)
+  invisible(NULL)
+}
+
+#' Illustrate one bulk measurement with three sources of RNA.
+#' @return Invisibly, NULL. Draws only on the current device.
+#' @examples
+#' \dontrun{save_schematic("schematic_bulk_expression", draw_bulk_expression)}
+draw_bulk_expression <- function() {
+  text(23, 42, "Pancreatic tumor sample", cex = 1.65, font = 2)
+  text(78, 42, "Bulk RNA measurement", cex = 1.65, font = 2)
+
+  # The symbols distinguish cell types. The number of symbols is illustrative.
+  polygon(c(4, 8, 18, 33, 43, 43, 35, 19, 8, 4),
+          c(26, 34, 37, 36, 29, 16, 11, 10, 13, 20),
+          col = "#F7F9FC", border = line, lwd = 2)
+  symbols(c(10, 15, 15, 20, 24, 25, 30, 31), c(23, 28, 19, 24, 30, 16, 25, 32),
+          circles = rep(1, 8), inches = 0.14, add = TRUE, bg = blue, fg = "white")
+  symbols(c(13, 20, 25, 35, 37), c(15, 32, 23, 18, 27),
+          squares = rep(1, 5), inches = 0.14, add = TRUE, bg = score_green, fg = "white")
+  points(c(10, 18, 29, 33, 39), c(30, 14, 20, 13, 22),
+         pch = 24, bg = purple, col = "white", cex = 3.1)
+  points(c(4.7, 4.7, 4.7), c(8, 4.9, 1.8), pch = c(21, 22, 24),
+         bg = c(blue, score_green, purple), col = "white", cex = 2.1)
+  text(7, c(8, 4.9, 1.8), c("Malignant epithelial cells", "Fibroblasts", "Immune cells"),
+       adj = 0, cex = 1.25)
+
+  arrows(45.5, 24, 57, 24, col = gray, lwd = 3, length = 0.12)
+  text(51.2, 27.3, "Pool RNA", cex = 1.25)
+  draw_matrix(78, 24, 1, 9, blue, dx = 4, dy = 5.5)
+  text(78, 31.3, "Genes", cex = 1.25, font = 2)
+  text(78, 15.8, "One row per tumor", cex = 1.42, font = 2)
+  text(78, 10.3, "RNA comes from all cell types", cex = 1.2, col = gray)
+}
+
+#' Illustrate how a signed gene program assigns a score to each patient.
+#' @return Invisibly, NULL. Draws only on the current device.
+#' @examples
+#' \dontrun{save_schematic("schematic_program_expanded", draw_program_expanded)}
+draw_program_expanded <- function() {
+  text(23, 42, "Gene loadings", cex = 1.66, font = 2)
+  text(23, 37.4, "Which genes define the program?", cex = 1.28)
+  text(74, 42, "Patient scores", cex = 1.66, font = 2)
+  text(74, 37.4, "Where does each tumor lie?", cex = 1.28)
+  segments(45, 4, 45, 34, col = line, lwd = 2)
+  # Bar lengths and patient positions are synthetic.
+  weights <- c(-13.4, -10.2, -7.8, 7, 10.7, 14.3)
+  y <- c(29, 25.5, 22, 16, 12.5, 9)
+  segments(27, 7, 27, 31.4, col = line, lwd = 2)
+  segments(27, y, 27 + weights, y, col = rep(c(orange, blue), each = 3), lwd = 12)
+  text(18.6, 32.4, "Basal-like genes", cex = 1.18, col = orange)
+  text(35.7, 19.3, "Classical-like genes", cex = 1.18, col = blue)
+  text(27, 3.9, "Zero loading", cex = 1.08, col = gray)
+
+  segments(55, 21, 94, 21, col = gray, lwd = 2)
+  segments(c(55, 74.5, 94), 20.3, c(55, 74.5, 94), 21.7, col = gray, lwd = 2)
+  positions <- c(57.8, 63.6, 69.2, 72.4, 76.8, 80.1, 89.7, 92.6)
+  points(positions, rep(21, length(positions)), pch = 21, cex = 2.4,
+         bg = ifelse(positions < 74.5, orange, blue), col = "white", lwd = 1.3)
+  text(55.5, 14.8, "More basal-like", cex = 1.27, col = orange, adj = 0)
+  text(94, 14.8, "More classical-like", cex = 1.27, col = blue, adj = 1)
+  text(74, 7.5, "One dot per tumor", cex = 1.25, col = gray)
+  text(74, 3.6, "Illustrative values", cex = 1.04, col = gray)
+}
+
+#' Compare the rank-matched two-step and joint fits using aligned inputs.
+#' @return Invisibly, NULL. Draws only on the current device.
+#' @examples
+#' \dontrun{save_schematic("schematic_matrix_workflow", draw_matrix_workflow)}
+draw_matrix_workflow <- function() {
+  rect(0.8, 24, 99.2, 44.5, col = "#F8FAFC", border = line)
+  rect(0.8, 0.5, 99.2, 22, col = "#F3F8FC", border = line)
+  text(3, c(41.2, 18.8), c("Two-step EBMF + Cox", "Joint SSBMF"),
+       cex = 1.55, font = 2, adj = 0)
+  for (y in c(34, 11.6)) {
+    draw_matrix(8.2, y, 4, 7, blue)
+    draw_matrix(29, y, 4, 3, score_green)
+    draw_matrix(42.5, y, 7, 3, blue, dy = 0.8)
+    draw_matrix(65, y, 4, 3, blue)
+    draw_matrix(89, y, 3, 1, orange)
+    text(c(8.2, 29, 42.5, 65, 89), y - 5.1,
+         expression("Expression Y", "Scores L", "Loadings F", "Projection YF",
+                    paste("Cox coefficients ", beta)),
+         cex = 1.21, font = 2)
+    arrows(c(14.7, 46, 69), y, c(24.7, 61, 86.2), y, col = gray, lwd = 2, length = 0.10)
+    text(35.75, y + 0.1, "and", cex = 1.10, col = gray)
+    text(77, y + 3.5, "Survival time and event", cex = 1.20, col = orange)
+    arrows(77, y + 2, 77, y + 0.2, col = orange, lwd = 2, length = 0.10)
+  }
+  text(50.3, 25.95, "Cox step uses fixed F", cex = 1.22, col = gray)
+  # The Cox projection depends on F, while L updates through reconstruction.
+  segments(77, 11.6, 77, 3.4, col = orange, lwd = 2, lty = 2)
+  segments(77, 3.4, 49.5, 3.4, col = orange, lwd = 2, lty = 2)
+  segments(49.5, 3.4, 49.5, 9.1, col = orange, lwd = 2, lty = 2)
+  arrows(49.5, 9.1, 45, 9.1, col = orange, lwd = 2, lty = 2, length = 0.10)
+  text(61.5, 2.0, "Survival can update F", col = orange, cex = 1.2, font = 2)
+}
+
+#' Draw the expression-variance and survival settings of the simulation.
+#' @return Invisibly, NULL. Draws only on the current device.
+#' @examples
+#' \dontrun{save_schematic("schematic_threshold_design", draw_threshold_design)}
+draw_threshold_design <- function() {
+  process_box(18, 40, "Program 1", 24)
+  process_box(44, 40, "Program 2", 24)
+  process_box(76.5, 40, "Program 3 predicts survival", 37, blue_light)
+
+  x <- c(5.8, 63, 88)
+  text(5.8, 32, "Share of expression variance from Program 3", cex = 1.4, font = 2, adj = 0)
+  text(93.5, 32, paste(share_label, collapse = "  ·  "), cex = 1.38, adj = 1, col = blue)
+  rect(4, 22, 96, 27.6, col = blue_light, border = NA)
+  text(x[1], 24.8, "Survival association", cex = 1.23, font = 2, adj = 0)
+  text(x[-1], 24.8, c("Hazard ratio per SD", "True-risk C"), cex = 1.23, font = 2)
+  y <- c(19.6, 15.4, 11.2, 7)
+  # Hazard ratio labels follow the November 20 notebook table. True-risk C
+  # values are calculated from the saved dataset-level metrics above.
+  for (i in seq_along(y)) {
+    if (i %% 2L == 1L) {
+      rect(4, y[i] - 2.1, 96, y[i] + 2.1, col = gray_light, border = NA)
+    }
+    text(x[1], y[i], c("Real-data-like", "Moderate", "Strong", "Very strong")[i],
+         cex = 1.24, adj = 0)
+    text(x[-1], y[i], c(c("About 2.2", "About 3", "About 12",
+                          "Hundreds to tens of thousands")[i], sprintf("%.2f", oracle_c[i])),
+         cex = 1.24)
+  }
+  segments(4, 4.8, 96, 4.8, col = line)
+  text(50, 2.0, sprintf("%d settings · %d simulated datasets per setting",
+       length(settings), datasets_per_setting), cex = 1.22, font = 2)
+}
+
+#' Show two matched modalities sharing scores but keeping separate loadings and priors.
+#' @return Invisibly, NULL. Draws only on the current device.
+#' @examples
+#' \dontrun{save_schematic("schematic_multimodal_extension", draw_multimodal_extension)}
+draw_multimodal_extension <- function() {
+  text(30, 42, "Reconstruction by modality", cex = 1.63, font = 2)
+  text(80, 42, "One Cox risk score", cex = 1.63, font = 2)
+  segments(61, 5, 61, 39, col = line, lwd = 2)
+  for (i in 1:2) {
+    y <- c(29, 13)[i]
+    assay_color <- c(blue, purple)[i]
+    draw_matrix(10, y, 4, c(6, 8)[i], assay_color, dx = 1.7, dy = 1.9)
+    draw_matrix(30, y, 4, 3, score_green, dx = 1.8, dy = 1.9)
+    draw_matrix(49, y, 3, c(6, 8)[i], assay_color, dx = 1.65, dy = 1.9)
+    text(20.3, y, expression(phantom(A) %~~% phantom(A)), cex = 1.79, font = 2)
+    text(38.7, y, "×", cex = 1.79, font = 2)
+    assay_labels <- expression(paste("Expression ", Y[1]), paste("Methylation ", Y[2]))
+    loading_labels <- expression(paste("Gene loadings ", F[1]^T), paste("CpG loadings ", F[2]^T))
+    text(10, y - 6.2, assay_labels[i], cex = 1.25, font = 2)
+    text(30, y - 6.2, "Same L", cex = 1.25, font = 2)
+    text(49, y - 6.2, loading_labels[i], cex = 1.25, font = 2)
+    text(49, y - 9.7, "Separate point-Laplace prior", cex = 1.06, col = gray)
+  }
+  process_box(80, 30, "Add the projections", 30, blue_light)
+  text(80, 23.4, expression(Z == Y[1] * F[1] + Y[2] * F[2]), cex = 1.63)
+  arrows(80, 20.5, 80, 16.8, col = orange, lwd = 2, length = 0.10)
+  process_box(80, 12.4, "Apply Cox coefficients", 30, orange_light)
+  text(80, 5.4, expression(eta == Z * beta), cex = 1.63)
+}
+
 # Export ----
 
-save_schematic("schematic_expression_program", draw_expression_program)
-save_schematic("schematic_two_step_vs_joint", draw_workflows)
-save_schematic("schematic_simulation_design", draw_simulation)
+if (!"--expanded-only" %in% commandArgs(trailingOnly = TRUE)) {
+  save_schematic("schematic_expression_program", draw_expression_program)
+  save_schematic("schematic_two_step_vs_joint", draw_workflows)
+  save_schematic("schematic_simulation_design", draw_simulation)
+}
+save_schematic("schematic_bulk_expression", draw_bulk_expression)
+save_schematic("schematic_program_expanded", draw_program_expanded)
+save_schematic("schematic_matrix_workflow", draw_matrix_workflow)
+save_schematic("schematic_threshold_design", draw_threshold_design)
+save_schematic("schematic_multimodal_extension", draw_multimodal_extension)

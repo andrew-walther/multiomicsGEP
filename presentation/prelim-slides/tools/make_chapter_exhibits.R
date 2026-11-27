@@ -3,7 +3,7 @@
 # Purpose: Export Part III exhibits from Chapter 4 and saved aggregate results.
 # Author: Andrew Walther
 # Created: 2026-11-27
-# Dependencies: ggplot2, scales, grid, Poppler (pdftoppm)
+# Dependencies: ggplot2, scales, grid, patchwork, Poppler (pdftoppm)
 # ============================================================
 #
 # From the repository root:
@@ -104,7 +104,8 @@ save_table <- function(stem, headers, rows, widths) {
 chapter_files <- c(
   chapter_external = "sup_external_c_k5.pdf",
   chapter_near_threshold_k7 = "sup_sim_near_threshold.pdf",
-  chapter_fixed_km = "sup_external_km_fixed_k5.pdf"
+  chapter_fixed_km = "sup_external_km_fixed_k5.pdf",
+  chapter_programs_heatmap = "sup_programs_heatmap_k5.pdf"
 )
 copied <- file.copy(file.path(chapter_fig_dir, chapter_files),
                     file.path(fig_dir, paste0(names(chapter_files), ".pdf")),
@@ -124,6 +125,87 @@ save_table("chapter_program2", c("Positive pole · Classical-like", "Negative po
 save_table("chapter_program4", c("Positive pole · Acinar", "Negative pole · Immune"),
            cbind(strsplit(program4$top_pos, ", ")[[1L]],
                  strsplit(program4$top_neg, ", ")[[1L]]), c(1, 1))
+
+# Expanded Program 2 display (Chapter 4, Appendix tab:gene-lists).
+# The appendix lists genes in rank order. Read the two Program 2 rows and
+# verify their first four genes against the saved main results table.
+chapter <- readLines("paper/prelim/project3-ssbmf.qmd", encoding = "UTF-8")
+gene_table <- grep("\\\\label\\{tab:gene-lists\\}", chapter)
+positive_row <- grep("^2 & Positive &", chapter)
+stopifnot(length(gene_table) == 1L, length(positive_row) == 1L,
+          gene_table < positive_row, grepl("^ +& Negative &", chapter[positive_row + 1L]))
+gene_rows <- strsplit(chapter[positive_row + 0:1], " & ", fixed = TRUE)
+gene_lists <- strsplit(sub(" \\\\\\\\\\$", "", vapply(gene_rows, `[[`, character(1), 3L)),
+                       ", ", fixed = TRUE)
+stopifnot(all(lengths(gene_lists) == 50L),
+          identical(head(gene_lists[[1L]], 4L), strsplit(program2$top_pos, ", ")[[1L]]),
+          identical(head(gene_lists[[2L]], 4L), strsplit(program2$top_neg, ", ")[[1L]]))
+save_exhibit("chapter_program2_expanded", function() {
+  grid::grid.newpage()
+  columns <- c(0.265, 0.735)
+  accents <- c("#B22254", blue)
+  grid::grid.rect(x = columns, y = 0.54, width = 0.43, height = 0.88,
+                  gp = grid::gpar(fill = c("#FCF5F7", "#EFF7FC"), col = NA))
+  grid::grid.rect(x = columns, y = 0.98, width = 0.43, height = 0.014,
+                  gp = grid::gpar(fill = accents, col = NA))
+  grid::grid.text(c("Classical-like", "Basal-like"), x = columns, y = 0.90,
+                  gp = grid::gpar(col = navy, fontsize = 26, fontface = "bold"))
+  grid::grid.text(c("Largest positive loadings", "Largest negative loadings"),
+                  x = columns, y = 0.815, gp = grid::gpar(col = accents, fontsize = 15))
+  for (pole in seq_along(columns)) {
+    grid::grid.text(head(gene_lists[[pole]], 8L), x = columns[pole],
+                    y = seq(0.716, 0.173, length.out = 8L),
+                    gp = grid::gpar(col = navy, fontsize = 19))
+  }
+}, 12, 6)
+
+# Chapter 4 rank-7 simulation (fig:sim-s14) on a slide-sized canvas.
+# Preserve the chapter panels and pair the two fits within each dataset.
+rank7_arms <- c(twostep = "Two-step", A1_w1 = "Joint, weight 1", A1_w5 = "Joint, weight 5")
+rank7 <- subset(read.csv(file.path(benchmark_dir, "yfb_near_threshold_2026-11-05/metrics.csv")),
+                arm %in% names(rank7_arms))
+rank7$strength_label <- factor(rank7$strength, levels = c("strong", "realistic"),
+                                labels = c("Strong survival", "Realistic survival"))
+rank7$share_label <- factor(rank7$share, levels = c(0.0005, 0.001, 0.002),
+                             labels = c("0.05%", "0.1%", "0.2%"))
+rank7$fit <- factor(rank7$arm, levels = names(rank7_arms), labels = rank7_arms)
+rank7_keys <- c("seed", "share_label", "strength_label")
+rank7_pair <- merge(subset(rank7, arm == "A1_w1")[c(rank7_keys, "c_validation")],
+                    subset(rank7, arm == "twostep")[c(rank7_keys, "c_validation")],
+                    by = rank7_keys, suffixes = c("_joint", "_two_step"))
+rank7_pair$gain <- rank7_pair$c_validation_joint - rank7_pair$c_validation_two_step
+stopifnot(nrow(rank7) == 180L, nrow(rank7_pair) == 60L, !anyDuplicated(rank7_pair[rank7_keys]),
+          all(table(rank7$fit, rank7$strength_label, rank7$share_label) == 10L),
+          all(is.finite(rank7_pair$gain)))
+rank7_recovery <- aggregate(recovered ~ share_label + strength_label + fit, rank7, sum)
+faint_strong <- subset(rank7_recovery, share_label == "0.05%" & strength_label == "Strong survival")
+stopifnot(identical(faint_strong$recovered, c(0L, 5L, 9L)),
+          round(mean(subset(rank7_pair, share_label == "0.05%" &
+                              strength_label == "Strong survival")$gain), 3) == 0.156)
+rank7_theme <- theme_minimal(base_size = 16) +
+  theme(text = element_text(colour = navy), panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold", colour = navy),
+        panel.spacing = grid::unit(1.2, "lines"), legend.position = "bottom")
+rank7_bars <- ggplot(rank7_recovery, aes(share_label, recovered, fill = fit)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.72) +
+  geom_text(aes(label = recovered), position = position_dodge(width = 0.8),
+            vjust = -0.3, colour = navy, size = 4.2) +
+  facet_wrap(~strength_label) +
+  scale_fill_manual(values = c("#9D5500", blue, "#718096"), name = NULL) +
+  scale_y_continuous(breaks = c(0, 5, 10), limits = c(0, 11.7)) +
+  labs(x = NULL, y = "Recovered (of 10)") +
+  rank7_theme
+rank7_gains <- ggplot(rank7_pair, aes(share_label, gain)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "#758497") +
+  geom_point(position = position_jitter(width = 0.14, height = 0, seed = 1),
+             size = 2.5, colour = blue, alpha = 0.67) +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 3.5, colour = navy) +
+  facet_wrap(~strength_label) +
+  labs(x = "Expression variance share of the planted program", y = "Joint (weight 1) − two-step C") +
+  rank7_theme + theme(strip.text = element_blank())
+rank7_plot <- patchwork::wrap_plots(rank7_bars, rank7_gains, ncol = 1, guides = "collect")
+rank7_plot <- rank7_plot & theme(legend.position = "bottom")
+save_exhibit("chapter_near_threshold_k7_expanded", function() print(rank7_plot), 12, 6.4)
 
 # Supervision-weight simulation (Chapter 4, Figure fig:sim-s9) ----
 s9_dir <- file.path(benchmark_dir, "yfb_survival_weight_2026-11-04", "grid")
@@ -219,6 +301,109 @@ two_step <- subset(external, model == "twostep")
 stopifnot(setequal(joint$cohort, names(cohort_names)), identical(joint$cohort, two_step$cohort))
 paired <- paired[match(joint$cohort, paired$cohort), ]
 stopifnot(!anyNA(paired$diff), nrow(donors) == 1L)
+
+# Cohort counts and assay platforms (Chapter 4, Table tab:cohorts).
+# Validate external profile counts against the saved held-out score summaries.
+training <- data.frame(series = c("TCGA-PAAD", "CPTAC"), platform = "RNA-seq",
+                       records = c(144L, 129L))
+validation <- data.frame(series = c("Dijk", "Moffitt", "PACA-AU", "PACA-AU", "Puleo"),
+                         platform = c("RNA-seq", "Microarray", "Microarray", "RNA-seq", "Microarray"),
+                         records = c(90L, 123L, 63L, 52L, 288L))
+validation_n <- joint$n[match(names(cohort_names), joint$cohort)]
+stopifnot(identical(validation_n, validation$records), sum(training$records) == 273L,
+          sum(validation$records) == 616L)
+save_exhibit("chapter_cohorts", function() {
+  grid::grid.newpage()
+  grid::grid.rect(x = c(0.258, 0.742), y = 0.54, width = 0.455, height = 0.79,
+                  gp = grid::gpar(fill = c("#EDF5FB", "#F2F5F8"), col = NA))
+  grid::grid.rect(x = c(0.258, 0.742), y = 0.937, width = 0.455, height = 0.018,
+                  gp = grid::gpar(fill = c(blue, navy), col = NA))
+  grid::grid.text(c("TRAINING", "HELD-OUT VALIDATION"), x = c(0.065, 0.55), y = 0.858, just = "left",
+                  gp = grid::gpar(col = navy, fontsize = 19, fontface = "bold"))
+  grid::grid.text(c("273 patients", "616 records from 568 donors"),
+                  x = c(0.065, 0.55), y = 0.735, just = "left",
+                  gp = grid::gpar(col = navy, fontsize = 23, fontface = "bold"))
+  groups <- list(training, validation)
+  for (i in seq_along(groups)) {
+    cohort <- groups[[i]]
+    left <- c(0.065, 0.55)[i]
+    rows <- 0.61 - 0.09 * (seq_len(nrow(cohort)) - 1)
+    grid::grid.text(cohort$series, x = left, y = rows, just = "left",
+                    gp = grid::gpar(col = navy, fontsize = 17))
+    grid::grid.text(cohort$platform, x = left + 0.18, y = rows, just = "left",
+                    gp = grid::gpar(col = navy, fontsize = 17))
+    grid::grid.text(cohort$records, x = left + 0.39, y = rows, just = "right",
+                    gp = grid::gpar(col = navy, fontsize = 17, fontface = "bold"))
+  }
+  grid::grid.segments(x0 = 0.065, x1 = 0.455, y0 = 0.423, y1 = 0.423,
+                      gp = grid::gpar(col = "#AABCCD"))
+  grid::grid.text(c("Select rank and weight by cross-validation", "Freeze the fits before external scoring"),
+                  x = 0.065, y = c(0.34, 0.255), just = "left",
+                  gp = grid::gpar(col = navy, fontsize = 15))
+  grid::grid.text("The two PACA-AU series share 47 donors.", x = 0.55, y = 0.075, just = "left",
+                  gp = grid::gpar(col = navy, fontsize = 15))
+}, 12, 5.8)
+
+# Main-slide plots use the same estimates as the chapter, at slide scale.
+stopifnot(all(external$lo < external$C & external$C < external$hi),
+          all(external$cal_se > 0),
+          identical(round(c(mean(joint$C), mean(two_step$C), donors$diff), 3), c(0.630, 0.631, -0.001)))
+external_labels <- data.frame(
+  series = factor(cohort_names[external$cohort], levels = rev(cohort_names)),
+  fit = factor(external$model, levels = c("w1", "twostep"), labels = c("Joint fit", "Two-step fit"))
+)
+external_plot_data <- rbind(
+  data.frame(external_labels, panel = "Concordance", estimate = external$C,
+             lower = external$lo, upper = external$hi),
+  data.frame(external_labels, panel = "Calibration slope", estimate = external$cal_slope,
+             lower = external$cal_slope - 1.96 * external$cal_se,
+             upper = external$cal_slope + 1.96 * external$cal_se)
+)
+external_panels <- c("Concordance", "Calibration slope")
+external_plot_data$panel <- factor(external_plot_data$panel, levels = external_panels)
+external_refs <- data.frame(panel = factor(external_panels, levels = external_panels),
+                            reference = c(0.5, 1))
+external_plot <- ggplot(external_plot_data, aes(estimate, series, colour = fit, shape = fit)) +
+  geom_vline(data = external_refs, aes(xintercept = reference), colour = "#758497",
+             linetype = "dashed") +
+  geom_errorbar(aes(xmin = lower, xmax = upper), width = 0.11, linewidth = 0.8,
+                position = position_dodge(width = 0.48), orientation = "y") +
+  geom_point(size = 3.8, position = position_dodge(width = 0.48)) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_colour_manual(values = c(blue, "#9D5500")) +
+  scale_shape_manual(values = c(16, 17)) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +
+  theme_minimal(base_size = 20) +
+  theme(text = element_text(colour = navy), panel.spacing = grid::unit(1.1, "lines"),
+        legend.position = "bottom", panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold", colour = navy))
+save_exhibit("chapter_external_expanded", function() print(external_plot), 12, 5.7)
+
+# Each row comes from a separate unadjusted external Cox regression.
+program_hr <- read.csv(file.path(rank5_dir, "prelim_ch4/external_program_direction.csv"))
+stopifnot(nrow(program_hr) == 15L, all(table(program_hr$cohort, program_hr$program) == 1L),
+          setequal(program_hr$cohort, names(cohort_names)), setequal(program_hr$program, c(2L, 4L, 5L)),
+          all(program_hr$lo > 0 & program_hr$lo < program_hr$hr & program_hr$hr < program_hr$hi),
+          all(program_hr$hr[program_hr$program == 2L] < 1),
+          sum(program_hr$hi[program_hr$program == 2L] < 1) == 3L)
+program_hr$series <- factor(cohort_names[program_hr$cohort], levels = rev(cohort_names))
+program_hr$program <- factor(program_hr$program, levels = c(2, 4, 5),
+                             labels = c("Program 2", "Program 4", "Program 5"))
+hr_plot <- ggplot(program_hr, aes(hr, series, colour = program)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "#758497") +
+  geom_errorbar(aes(xmin = lo, xmax = hi), width = 0.16, linewidth = 0.9, orientation = "y") +
+  geom_point(size = 4.2) +
+  facet_wrap(~program) +
+  scale_colour_manual(values = c(blue, navy, navy), guide = "none") +
+  scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2.5),
+                labels = c("0.5", "0.75", "1", "1.5", "2.5")) +
+  labs(x = "Unadjusted hazard ratio per cohort-specific SD (95% CI)", y = NULL) +
+  theme_minimal(base_size = 20) +
+  theme(text = element_text(colour = navy), panel.grid.minor = element_blank(),
+        panel.spacing = grid::unit(1, "lines"),
+        strip.text = element_text(face = "bold", colour = navy))
+save_exhibit("chapter_external_program_hr", function() print(hr_plot), 12, 6)
+
 save_table("chapter_external_table", c("Cohort", "Joint C", "Two-step C", "Difference (95% CI)"),
            rbind(cbind(unname(cohort_names[joint$cohort]), sprintf("%.3f", joint$C),
                        sprintf("%.3f", two_step$C), sprintf("%.3f (%.3f, %.3f)", abs(round(paired$diff, 3)) * sign(round(paired$diff, 3)),
@@ -252,10 +437,12 @@ save_table("chapter_priors", c("Prior and input", "Mean C", "Folds converged"),
 pdac <- read.csv(file.path(rank5_dir, "s15/programs_full_fit.csv"))
 stopifnot(nrow(pdac) == 5L, all(pdac$survival_precision_share > 0))
 pdac_plot <- ggplot(pdac, aes(survival_precision_share, factor(k))) +
-  geom_point(size = 3.5, colour = blue) +
+  geom_point(size = 4.4, colour = blue) +
   scale_x_log10(breaks = 10^seq(-15, -5, 2), labels = scales::label_log()) +
-  labs(x = "Median survival share of loading precision (log scale)", y = "Program")
-save_exhibit("chapter_pdac_precision", function() print(pdac_plot), 8, 4.1)
+  labs(x = "Median survival share of loading precision (log scale)", y = "Program") +
+  theme_minimal(base_size = 20) +
+  theme(text = element_text(colour = navy), panel.grid.minor = element_blank())
+save_exhibit("chapter_pdac_precision", function() print(pdac_plot), 11, 5.5)
 
 prec_file <- "results/multimodal_real/outputs/multimodal_tcga_comparison_2026-11-12/precision.csv"
 prec <- subset(read.csv(prec_file), arm == "joint_grouped" & fold == 0)

@@ -92,7 +92,7 @@ strong <- paired[paired$strength == "strong", ]
 cat("Positive paired gains in the strongest setting:", sum(strong$gain > 0),
     "of", nrow(strong), "\n")
 
-# Main exhibit ----
+# Paired concordance gains (backup) ----
 
 faintest <- cell[cell$share_lab == "0.05%", ]
 faintest$recovery_label <- sprintf("%d vs %d", faintest$rec_sup, faintest$rec_two)
@@ -140,25 +140,11 @@ gain_plot <- ggplot(paired, aes(setting, gain, colour = share_lab, shape = share
 
 # Paired concordance by dataset ----
 
-panel_labels <- c("Weakest", "Moderate", "Strong", "Strongest")
+panel_labels <- c("Real-data-like", "Moderate", "Strong", "Very strong")
 panel_levels <- sprintf("%s (true-risk C %.2f)", panel_labels, oracle)
 paired$panel <- factor(panel_levels[paired$setting], levels = panel_levels)
-cell$panel <- factor(panel_levels[cell$setting], levels = panel_levels)
-cell <- cell[order(cell$setting, cell$share_lab), ]
-table_labels <- sprintf("%-5s  %+6.3f   %d vs %-2d   %.3f",
-                        cell$share_lab, cell$gain, cell$rec_sup, cell$rec_two, cell$sim_mean)
-summary_labels <- vapply(
-  split(table_labels, cell$panel),
-  paste,
-  collapse = "\n",
-  FUN.VALUE = character(1)
-)
-scatter_tables <- data.frame(
-  panel = factor(names(summary_labels), levels = panel_levels),
-  label = paste0("Share   C gain   Recovered  Loading r\n", summary_labels)
-)
-# The diagonal compares the two fits on the same dataset. The corner summaries
-# report the median across datasets of the saved mean best loading correlations.
+
+# The diagonal compares the two fits on the same simulated dataset.
 limits <- c(0.46, 0.97)
 plot_range <- range(c(paired$c_validation.sup, paired$c_validation.two))
 stopifnot("Saved validation C falls outside scatter plot limits" =
@@ -168,14 +154,7 @@ scatter <- ggplot(
   aes(c_validation.two, c_validation.sup, colour = share_lab, shape = share_lab)
 ) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#52514e") +
-  annotate("rect", xmin = 0.65, xmax = 0.97, ymin = 0.467, ymax = 0.627,
-           fill = "#f8f8f7", colour = NA) +
   geom_point(size = 3.1, alpha = 0.85) +
-  geom_text(
-    data = scatter_tables, aes(x = 0.958, y = 0.475, label = label),
-    inherit.aes = FALSE, hjust = 1, vjust = 0, size = 4.0, family = "mono",
-    lineheight = 1.08, colour = "#141414", fontface = "bold"
-  ) +
   facet_wrap(~ panel, ncol = 2) +
   scale_colour_manual(values = share_colors, name = "Planted variance share") +
   scale_shape_manual(values = share_shapes, name = "Planted variance share") +
@@ -189,6 +168,26 @@ scatter <- ggplot(
     strip.text = element_text(face = "bold"),
     panel.spacing = grid::unit(18, "pt")
   )
+
+# Recovery in the same paired datasets ----
+# The printed counts are joint and two-step recoveries among the same ten runs.
+cell$setting_name <- factor(panel_labels[cell$setting], levels = panel_labels)
+cell$variance_share <- factor(cell$share_lab, levels = rev(levels(cell$share_lab)))
+cell$count_label <- sprintf("%d vs %d", cell$rec_sup, cell$rec_two)
+recovery <- ggplot(cell, aes(setting_name, variance_share)) +
+  geom_tile(aes(fill = rec_sup > rec_two), colour = "white", linewidth = 1.5) +
+  geom_text(aes(label = count_label), size = 7.2, colour = "#13294B", fontface = "bold") +
+  scale_fill_manual(values = c("FALSE" = "#F1F4F7", "TRUE" = "#D2E8F6"), guide = "none") +
+  scale_x_discrete(position = "top", expand = c(0, 0)) +
+  scale_y_discrete(expand = c(0, 0)) +
+  labs(x = NULL, y = "Planted expression variance share",
+       title = "Recoveries out of 10 datasets, joint vs two-step") +
+  plot_theme +
+  theme(panel.grid = element_blank(), axis.ticks = element_blank(),
+        axis.text = element_text(size = 17, colour = "#13294B"),
+        axis.title.y = element_text(size = 17, margin = margin(r = 16)),
+        plot.title = element_text(size = 20, margin = margin(b = 18)),
+        plot.margin = margin(22, 15, 18, 15))
 
 # Export for print and slides ----
 
@@ -216,7 +215,10 @@ for (extension in c("pdf", "png")) {
   gain_file <- file.path(out_dir, paste0("near_threshold_gain.", extension))
   scatter_file <- file.path(out_dir, paste0("near_threshold_paired_c.", extension))
   ggsave(gain_file, gain_plot, device = device, width = 11, height = 6, dpi = 190)
+  recovery_file <- file.path(out_dir, paste0("chapter_threshold_recovery.", extension))
   ggsave(scatter_file, scatter, device = device, width = 13.5, height = 7.5, dpi = 190)
-  stopifnot("Figure export failed" = all(file.size(c(gain_file, scatter_file)) > 0))
-  cat("Wrote", basename(gain_file), "and", basename(scatter_file), "\n")
+  ggsave(recovery_file, recovery, device = device, width = 12.5, height = 5.6, dpi = 190)
+  files <- c(gain_file, scatter_file, recovery_file)
+  stopifnot("Figure export failed" = all(file.size(files) > 0))
+  cat("Wrote", basename(files), "\n")
 }
