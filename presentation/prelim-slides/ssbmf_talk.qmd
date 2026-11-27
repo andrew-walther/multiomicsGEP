@@ -63,12 +63,13 @@ The lower row shows a joint fit. Young's 2026 dissertation proposes DeSurv, whic
 $$
 \begin{gathered}
 \mathbf{Y}=\mathbf{L}\mathbf{F}^{\mathsf T}+\mathbf{E},
-\qquad E_{ij}\sim\mathrm{N}(0,\tau_j^{-1}) \\
+\qquad E_{ij}\sim\mathrm{N}(0,\tau_j^{-1}) \\[0.75em]
 L_{ik}, F_{jk}:\quad \text{point-Laplace priors fitted by empirical Bayes}
 \end{gathered}
 $$
 
-<div style="text-align:center">$\mathbf{L}$ patient scores ($n\times K$) · $\mathbf{F}$ gene loadings ($p\times K$)</div>
+- **Patient scores** in $\mathbf{L}$ describe how strongly each program appears in a patient.
+- **Gene loadings** in $\mathbf{F}$ describe which genes contribute. The priors can shrink entries to zero.
 
 ::: {.notes}
 [1.0 min | running 4.0]
@@ -84,13 +85,15 @@ A point-Laplace prior combines a point mass at zero and a continuous Laplace dis
 
 $$
 \begin{gathered}
-\eta_i=\textstyle\sum_k z_{ik}\beta_k,\quad \mathbf{Z}=\mathbf{Y}\mathbf{F} \\
+\eta_i=\textstyle\sum_k z_{ik}\beta_k,\quad \mathbf{Z}=\mathbf{Y}\mathbf{F} \\[0.75em]
 \ell_{\mathrm{Cox}}(\boldsymbol\eta)=\sum_i\delta_i\left[\eta_i-
 \log\sum_{l:t_l\geq t_i} e^{\eta_l}\right]
 \end{gathered}
 $$
 
-<div style="text-align:center">New patient $\boldsymbol\eta_{\mathrm{new}}=\mathbf{Y}_{\mathrm{new}}\mathbf{F}\boldsymbol\beta$</div>
+- **Program scores.** Project each patient’s expression onto the gene loadings.
+- **Survival.** The Cox model relates those projected scores to time-to-event outcomes.
+- **New patient.** Apply the learned loadings and coefficients: $\boldsymbol\eta_{\mathrm{new}}=\mathbf{Y}_{\mathrm{new}}\mathbf{F}\boldsymbol\beta$.
 
 ::: {.notes}
 [1.0 min | running 5.0]
@@ -107,12 +110,14 @@ For a new patient, we apply the training loadings and coefficients to their expr
 $$
 \begin{aligned}
 \mathcal F={}&\underbrace{\mathbb E[\log p(\mathbf Y\mid\mathbf L,\mathbf F,\boldsymbol\tau)]}_{\text{expression}}
-+\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}\\
++\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}\\[0.85em]
 &-\underbrace{\sum_k[\mathrm{KL}(q_{l_k}\Vert g_{l_k})+\mathrm{KL}(q_{f_k}\Vert g_{f_k})+\mathrm{KL}(q_{\beta_k}\Vert g_{\beta_k})]}_{\text{priors}}.
 \end{aligned}
 $$
 
-<div style="text-align:center">$w_S=0$ for expression only. Main joint fit in pancreatic cancer uses $w_S=1$.</div>
+- **Expression term.** Rewards fits that explain the expression data.
+- **Survival term.** Rewards fits that agree with observed survival. $w_S$ controls its influence.
+- **Weight settings.** $w_S=0$ fits expression alone. The main pancreatic cancer joint fit uses $w_S=1$.
 
 ::: {.notes}
 [1.5 min | running 6.5]
@@ -124,9 +129,9 @@ At zero weight the factorization uses expression alone. The main PDAC joint fit 
 <!-- Sources: C4:91–95 (objective), C4:99–101 (comparator, survival share), C4:107 (Var(**F**) in the working update). Second-moment algebra and the Cox working approximation go to backup. Rank chosen by training cross-validation (C4:176) in speaker notes only. -->
 :::
 
-## The simulation varies the prognostic program and its survival association {data-menu-title="III.6"}
+## The simulation varies expression and survival signal strength {data-menu-title="III.6"}
 
-<img src="figures/schematic_simulation_design.png" alt="Three planted programs and twelve simulation settings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+<img src="figures/schematic_simulation_design.png" alt="Simulation design crossing expression variance share with strength of survival association" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
 
 ::: {.notes}
 [1.25 min | running 7.75]
@@ -172,9 +177,10 @@ The concordance panel shows how well the scores rank outcomes. The paired mean d
 
 ## Program 2 contrasts classical-like and basal-like expression {data-menu-title="III.9"}
 
-<img src="figures/chapter_program2.png" alt="Positive and negative gene loadings for Program 2" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+<img src="figures/chapter_program2.png" alt="Positive and negative gene loadings for Program 2" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:635px!important;object-fit:contain">
 
-Positive pole: lower hazard, $\beta=-0.37$ per SD. Negative pole: higher hazard.
+- **Positive pole.** Lower hazard, $\beta=-0.37$ per SD.
+- **Negative pole.** Higher hazard.
 
 ::: {.notes}
 [1.25 min | running 13.25]
@@ -186,18 +192,20 @@ Program 2 correlated at −0.68 with the Moffitt basal-like signature in trainin
 <!-- Sources: C4:389 and Table C4:402–406 (coefficients), C4:422–425 (enrichment), C4:444 (heatmap), C4:449 (signature correlations). Program 4 acinar pole to backup (Q-14). -->
 :::
 
-## Methylation alone predicts survival poorly {data-menu-title="III.10"}
+## Methylation dominated shared-score precision in three programs {data-menu-title="III.10"}
 
-<div style="margin:5em auto;text-align:center">Methylation alone adds an immune-like program and predicts survival poorly.<br>Joint expression and methylation model: continuing work.</div>
+<img src="figures/chapter_methylation_precision.png" alt="Methylation and expression contributions to shared-score reconstruction precision for five programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:650px!important;object-fit:contain">
+
+Preliminary joint fit. Methylation supplied over 80% of shared-score precision in three of five programs.
 
 ::: {.notes}
 [1.0 min | running 14.25]
 
-We also fitted the model to methylation alone in 144 matched patients from The Cancer Genome Atlas. Methylation shares its two strongest axes with expression and shows a recurring program enriched for immune signatures. Its cross-validated concordance was 0.50 to 0.55, compared with 0.582 for expression on the same patients.
+The bars show how expression and methylation contributed to the precision of the shared patient scores in a preliminary joint fit. Methylation contributed more than 80 percent in three of the five programs. This is a measure of the reconstruction of the patient scores. It is separate from survival prediction.
 
-The joint model gives expression and methylation common patient scores. In the preliminary fit, methylation contributed more than 80 percent of the reconstruction precision of the common scores in three of five programs. The joint fits had lower held-out concordance than expression alone in the matched TCGA cross-validation. We are testing how to balance the contributions of the two data types.
+Methylation alone had cross-validated concordance of 0.50 to 0.55, compared with 0.582 for expression on the same 144 patients from The Cancer Genome Atlas. Methylation also showed a recurring program enriched for immune signatures. The preliminary joint fits had lower held-out concordance than expression alone in matched cross-validation. We are testing how to balance the contributions of the two data types.
 
-<!-- Sources: C4:453–457 (methylation alone, 0.50–0.55 vs 0.582), C4:459–461, Table C4:473–476 and C4:482 (joint model, precision shares). Progress book 2026-11-13 section "Single-modality model fit with methylation data". -->
+<!-- Sources: C4:453–457 (methylation alone), C4:459–476 (joint comparison), and C4:482 (shared-score precision from the separate-prior joint fit). -->
 :::
 
 ## The joint fit helped most with strong simulated survival signals {data-menu-title="III.11"}
@@ -391,7 +399,9 @@ Use when asked Q-09. Table tab:lf-prior-real (C4:820–836) and the paragraph at
 
 ## Cohort preprocessing and the shared baseline hazard {data-menu-title="III-B13"}
 
-Standardize within each cohort.<br>Replace unavailable standardized gene values with zero.<br>Use a shared baseline hazard for both training cohorts.
+- Standardize expression within each cohort.
+- Replace unavailable standardized gene values with zero.
+- Use a shared baseline hazard for both training cohorts.
 
 ::: {.notes}
 [0.0 min | running 16.0]
