@@ -51,3 +51,33 @@ The final render had no warnings. At 1920 × 1080, all exhibit images loaded and
 | III.11 | 35 |
 
 Run Quarto from this directory to rebuild the deck. The exhibit scripts are in `tools/` and keep their PDF and PNG outputs in `figures/`. The chapter and the simulation result files are read-only inputs.
+
+## Rashid Lab build
+
+Built 21 slides with 20.0 minutes of notes. The opening includes the standalone title and requested agenda. The model retains the three equation slides and adds the working Cox update. The results include the simulation design, gain, paired scatter, seven-program replication, calibration, external pancreatic cancer validation, Program 2, and survival precision. The discussion covers matched methylation and expression comparisons, precision imbalance, weighting options, next steps, and the two lab questions. Acknowledgments name Dr. Liu, Dr. Rashid, and the Rashid Lab.
+
+The lab deck uses its own copies of the referenced exhibit PDFs and PNGs and the shared theme. The exhibit scripts live with their primary outputs in the Part III deck. Render `rashid_lab_talk.qmd` with RStudio Quarto from the lab directory. The HTML render reported no warnings, the 1920 × 1080 check found no clipped content or missing exhibits, and note increments match the outline's session blocks.
+
+| Slide | Words in title and slide text, excluding exhibit labels and display math |
+|---|---:|
+| Lab 01 | 25 |
+| Lab 02 | 6 |
+| Lab 03 | 8 |
+| Lab 04 | 21 |
+| Lab 05 | 16 |
+| Lab 06 | 21 |
+| Lab 07 | 7 |
+| Lab 08 | 10 |
+| Lab 09 | 11 |
+| Lab 10 | 9 |
+| Lab 11 | 7 |
+| Lab 12 | 10 |
+| Lab 13 | 24 |
+| Lab 14 | 19 |
+| Lab 15 | 9 |
+| Lab 16 | 9 |
+| Lab 17 | 8 |
+| Lab 18 | 20 |
+| Lab 19 | 27 |
+| Lab 20 | 23 |
+| Lab 21 | 10 |
