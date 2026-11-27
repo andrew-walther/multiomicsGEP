@@ -1,0 +1,317 @@
+---
+pagetitle: "When does survival change the molecular programs we estimate?"
+author: Andrew Walther
+format:
+  revealjs:
+    theme: [simple, theme/unc-gillings.css, theme/prelim-overrides.css]
+    slide-number: true
+    menu:
+      numbers: true
+    width: 1920
+    height: 1080
+    margin: 0.04
+    center: false
+    transition: fade
+    incremental: false
+    auto-stretch: false
+    embed-resources: true
+    html-math-method: mathjax
+    footer: "Andrew J Walther &middot; Rashid Lab &middot; December 3, 2026"
+    include-after-body: theme/footer-part.html
+---
+
+## When does survival change the molecular programs we estimate? {data-menu-title="Lab 01" data-footer-part=""}
+
+<div style="margin:5em auto;text-align:center">Andrew Walther<br>Department of Biostatistics, UNC Gillings School of Global Public Health<br>Rashid Lab · December 3, 2026</div>
+
+::: {.notes}
+[0.25 min | running 0.25]
+
+We use gene expression and survival data to estimate prognostic molecular programs in pancreatic cancer. Today we will focus on when survival supervision changes those programs.
+:::
+
+## Agenda {data-menu-title="Lab 02" data-footer-part=""}
+
+<div style="margin:3em auto;text-align:center">Motivation &amp; Background<br>Method<br>Results<br>Discussion<br>Q &amp; A</div>
+
+::: {.notes}
+[0.25 min | running 0.50]
+
+We will cover the model, the simulation and pancreatic cancer results, and the choices still open for the survival and methylation weights.
+:::
+
+## Can survival help us find prognostic expression programs? {data-menu-title="Lab 03" data-footer-part="Motivation & Background"}
+
+<img src="figures/schematic_expression_program.png" alt="Expression matrix, signed gene loadings and patient scores" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[1.5 min | running 2.00]
+
+Five-year relative survival for pancreatic cancer is 13.7% in SEER for diagnoses from 2016 to 2022. Most cases are pancreatic ductal adenocarcinoma, or PDAC. A bulk sample contains malignant and stromal cells. The rows of the picture are patients, and the columns are genes. A program is a set of genes that vary together, and each patient gets a continuous score.
+
+The usual two-step analysis estimates those scores from expression first, then uses them as predictors in a Cox model. A prognostic program can explain little expression variation, especially when variation in cell composition dominates. The survival step also treats the estimated scores as fixed. In a joint fit, survival can influence the estimated programs and the survival coefficients. We ask what it takes for that influence to change the programs. Young's 2026 dissertation studies a related approach, DeSurv, which adds a Cox loss to nonnegative matrix factorization.
+
+<!-- Sources: Chapter 4 lines 49–61 and dissertation literature review line 478. -->
+:::
+
+## The model estimates patient scores and gene loadings from expression {data-menu-title="Lab 04" data-footer-part="Method"}
+
+$$
+\begin{gathered}
+\mathbf{Y}=\mathbf{L}\mathbf{F}^{\mathsf T}+\mathbf{E},
+\qquad E_{ij}\sim\mathrm{N}(0,\tau_j^{-1}) \\
+L_{ik}, F_{jk}:\quad \text{point-Laplace priors fitted by empirical Bayes}
+\end{gathered}
+$$
+
+<div style="text-align:center">$\mathbf{L}$ patient scores ($n\times K$) · $\mathbf{F}$ gene loadings ($p\times K$)</div>
+
+::: {.notes}
+[1 min | running 3.00]
+
+The matrix Y contains standardized expression for n patients and p genes. L gives each patient's scores and F gives the gene loadings for each of the K programs. The noise precision τ_j is the inverse of the residual variance for gene j. Here τ_j refers to expression noise and β contains the Cox coefficients.
+
+A point-Laplace prior combines a point mass at zero and a continuous Laplace distribution. We estimate the mixing proportion and rate separately for each program. The prior can set some loadings to zero or remove a whole program. The remaining loadings can be positive or negative. A higher score indicates relatively higher expression at the positive pole and lower expression at the negative pole.
+
+<!-- Sources: C4:75–79 (model), C4:105 (priors). Prior comparisons go to backup (C4:787–839). -->
+:::
+
+## Survival enters through a Cox model on expression projected onto the loadings {data-menu-title="Lab 05"}
+
+$$
+\begin{gathered}
+\eta_i=\textstyle\sum_k z_{ik}\beta_k,\quad \mathbf{Z}=\mathbf{Y}\mathbf{F} \\
+\ell_{\mathrm{Cox}}(\boldsymbol\eta)=\sum_i\delta_i\left[\eta_i-
+\log\sum_{l:t_l\geq t_i} e^{\eta_l}\right]
+\end{gathered}
+$$
+
+<div style="text-align:center">New patient $\boldsymbol\eta_{\mathrm{new}}=\mathbf{Y}_{\mathrm{new}}\mathbf{F}\boldsymbol\beta$</div>
+
+::: {.notes}
+[1 min | running 4.00]
+
+The survival model uses expression projected onto the loadings. For patient i, t_i is the survival or censoring time, and δ_i marks a death. The projected score z_ik measures patient i's expression on program k. The reported β_k is the log hazard ratio per standard deviation of that score. The Cox partial likelihood compares a patient who dies with the patients still at risk at that time. Each coefficient has a Normal prior. We use training loadings and coefficients to score a new patient. Within a cohort we standardize expression and set missing genes to zero on that scale.
+
+<!-- Source: Chapter 4 lines 81–113. -->
+:::
+
+## The joint objective weights the Cox term {data-menu-title="Lab 06"}
+
+$$
+\begin{aligned}
+\mathcal F={}&\underbrace{\mathbb E[\log p(\mathbf Y\mid\mathbf L,\mathbf F,\boldsymbol\tau)]}_{\text{expression}}
++\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}\\
+&-\underbrace{\sum_k[\mathrm{KL}(q_{l_k}\Vert g_{l_k})+\mathrm{KL}(q_{f_k}\Vert g_{f_k})+\mathrm{KL}(q_{\beta_k}\Vert g_{\beta_k})]}_{\text{priors}}.
+\end{aligned}
+$$
+
+<div style="text-align:center">$w_S=0$ for expression only. Main joint fit in pancreatic cancer uses $w_S=1$.</div>
+
+::: {.notes}
+[1.15 min | running 5.15]
+
+We fit the model by coordinate ascent on an evidence lower bound. The first term evaluates how well the fit explains expression. The second is the expected Cox partial log-likelihood multiplied by the survival weight. The final terms use Kullback–Leibler divergence to measure how far the approximate posteriors are from their priors.
+
+At zero weight the factorization uses expression alone. The main PDAC joint fit uses a weight of one. The survival term adds to the working precision for each loading. Its relative contribution can be greater for a program that explains little expression variance. The working coefficient update uses the loading second moment, which includes uncertainty in the loadings. We selected the working rank by training cross-validation.
+
+<!-- Sources: C4:91–95 (objective), C4:99–101 (comparator, survival share), C4:107 (Var(**F**) in the working update). Second-moment algebra and the Cox working approximation go to backup. Rank chosen by training cross-validation (C4:176) in speaker notes only. -->
+:::
+
+## The Cox coefficient update uses loading uncertainty {data-menu-title="Lab 07"}
+
+$$
+\begin{gathered}
+\mathbb E[z_{ik}^2]=\bar z_{ik}^2+\sum_j y_{ij}^2\operatorname{Var}(f_{jk}) \\
+\ell(\boldsymbol\eta)\approx
+\ell(\boldsymbol\eta_0)+\mathbf g^{\mathsf T}(\boldsymbol\eta-\boldsymbol\eta_0)
+-\tfrac12(\boldsymbol\eta-\boldsymbol\eta_0)^{\mathsf T}\mathbf W
+(\boldsymbol\eta-\boldsymbol\eta_0)
+\end{gathered}
+$$
+
+::: {.notes}
+[0.85 min | running 6.00]
+
+The working Cox likelihood is a second-order expansion around the current risk score. W is a diagonal approximation to its negative Hessian. The update uses the squared projection plus its variance, and the variance comes from the estimated loadings. This differs from the plug-in Cox fit, which treats the scores as fixed. The approximation drops a term with squared risk-set denominators, which is relatively small for large risk sets.
+
+<!-- Source: Chapter 4 lines 107 and 556–583. -->
+:::
+
+## The simulation varies the prognostic program and its survival association {data-menu-title="Lab 08" data-footer-part="Results"}
+
+<img src="figures/schematic_simulation_design.png" alt="Three planted programs and twelve simulation settings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[1.25 min | running 7.25]
+
+Each simulated dataset has 400 training patients, 120 validation patients, and 2,000 genes. Two planted programs are unrelated to survival. The third is prognostic. We generate Weibull survival times with about 30% censoring. The rows of the grid give the prognostic program's shares of expression variance, 0.05%, 0.1%, and 0.2%. The columns vary how strongly the program is associated with survival. The displayed C is Harrell's concordance of the known simulated risk score, a benchmark for comparing the fitted scores.
+
+Both methods start from five programs. The supervised model uses expression and survival in one fit. The two-step model fits expression first and then estimates survival coefficients. Recovery requires an absolute loading correlation of at least 0.7 with the planted program, a coefficient at least 1.96 posterior standard deviations from zero, and the correct coefficient sign. There are ten datasets per cell.
+
+<!-- Sources: PB:96–145 (design, settings table, recovery rule), PLAN5 design section, SIM5 `metrics.csv` (measured true-risk C 0.689, 0.737, 0.861, 0.948). C4:117–119 for the generator and recovery rule. -->
+:::
+
+## Supervision helps most when survival is strongly associated with the program {data-menu-title="Lab 09"}
+
+<img src="figures/near_threshold_gain.png" alt="Validation concordance differences and recovery by survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[2.25 min | running 9.50]
+
+Each point shows a paired change in validation concordance. A positive value means the supervised score orders survival times better on that dataset. The lines give the means across datasets at each share of expression variance. Follow the 0.05% line. In the strongest setting the supervised fit recovered the program in four of ten datasets, compared with zero for the two-step fit. Mean validation C rose by 0.112 at that share. Across all three shares, 29 of 30 datasets had higher validation C in the strongest setting.
+
+At a true-risk C of 0.86, the mean gain at the 0.05% share was 0.077. Across the two weakest settings the mean gains were 0.002 to 0.030. The cell medians of the loading-similarity summary were 0.978 to 0.999. In these two settings both fits missed the program at the 0.05% share and recovered the programs at the larger shares in eight to ten datasets out of ten. The largest gains occurred with stronger simulated associations than the 0.63 to 0.66 concordance of the fitted PDAC scores suggests. The true risk score in PDAC is unobserved.
+
+We reran this simulation on November 19, 2026, after submitting the chapter. We started from five programs to match the PDAC analysis. The submitted chapter started from seven programs. It showed a gain of 0.156 and recovery in five datasets for the supervised fit and zero for the two-step fit at the strongest setting and the smallest share.
+
+<!-- Sources: Data: SIM5 `cell_summary.csv` rows 2–13 (gains 0.017, 0.030, 0.077, 0.112 at 0.05%; recovered 0 v 0, 0 v 0, 3 v 0, 4 v 0). 29 of 30 and loading correlations: PB:64–69, 94 (alt text), and recomputed from SIM5 `metrics.csv`. Chapter 4 K = 7 values: C4:256, C4:267. -->
+:::
+
+## At weaker survival settings, the fits have similar concordance {data-menu-title="Lab 10"}
+
+<img src="figures/near_threshold_paired_c.png" alt="Paired validation concordance and loading similarity by simulation setting" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[1 min | running 10.50]
+
+Each panel represents a different survival setting. Every dot represents the same held-out dataset under both methods. Dots above the diagonal favor the supervised fit. The small tables show mean concordance gain, the supervised and two-step recovery counts, and the cell median of the loading similarity statistic. That statistic starts with each supervised program's best absolute loading correlation with a two-step program and averages over programs.
+
+The weaker settings show many dots near the diagonal and higher median loading correlations. In the strongest setting the dots at the smallest expression-variance share tend to rise above the diagonal. These results compare performance within the simulated datasets. The true survival signal in the real data is unknown.
+
+<!-- Sources: November 20 progress chapter lines 64–145 and the saved K = 5 simulation metrics. -->
+:::
+
+## The seven-program simulation shows the same pattern {data-menu-title="Lab 11"}
+
+<img src="figures/chapter_near_threshold_k7.png" alt="Chapter 4's near-threshold simulation, starting from seven programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[0.75 min | running 11.25]
+
+The simulation in the submitted chapter started the fit with seven programs. At the smallest variance share and strongest survival setting the supervised method recovered the program in five datasets. The two-step fit recovered it in none. The mean paired gain in concordance was 0.156. Both simulation runs show larger differences at small variance shares and strong survival.
+
+<!-- Source: Chapter 4 lines 254–267. -->
+:::
+
+## The supervised risk scores can have calibration slopes above one {data-menu-title="Lab 12"}
+
+<img src="figures/chapter_calibration.png" alt="Calibration at w_S = 1" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[0.75 min | running 12.00]
+
+A calibration slope of one would mean that the risk score has the correct scale on the log hazard scale. A slope above one means the predicted differences in log hazard are smaller than the observed ones. The joint S-9 fits at unit weight gave median slopes of 1.45, 2.16, and 3.23 across the three variance shares. Two-step medians of 0.96 to 1.16 are from a separate study with the same generator. This is descriptive across studies. When we compare candidate weights we need to check calibration as well as recovery.
+
+<!-- Source: Chapter 4 lines 229 and 243–246. -->
+:::
+
+## The fits have similar external concordance in pancreatic cancer {data-menu-title="Lab 13"}
+
+<img src="figures/chapter_external.png" alt="External concordance and calibration from the joint and two-step fits" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+Mean external C: joint 0.630, two-step 0.631. Paired difference −0.001 (95% CI −0.010 to 0.008).
+
+::: {.notes}
+[1.25 min | running 13.25]
+
+We fixed the selected rank of five and the other modeling choices in two training cohorts with 273 patients and 139 deaths. The study used five-fold training cross-validation. We then scored the fixed fits in five external series, including two PACA-AU assays with shared donors.
+
+The concordance panel shows how well the scores rank outcomes. The paired mean difference was −0.001, with a 95% donor-bootstrap interval from −0.010 to 0.008. The other panel shows calibration slopes. A slope near one indicates that the fitted risk score has about the right scale. At a survival weight of one the median survival share of loading precision was near 10⁻⁶, and matched loading correlations exceeded 0.99999. The joint update shrank the Cox coefficients under a Normal prior. The fits gave essentially the same concordance. DeSurv and elastic-net Cox, trained on the same patients, had mean external concordances of 0.614 and 0.619. Their paired intervals included zero.
+
+<!-- Sources: C4:170, 174–178 (training, rank 5), C4:271 (training CV), C4:292 (survival share and programs matching), C4:298 and Table C4:310–320 (external), C4:350 and Table C4:363–367 (comparators), C4:340 (calibration). Fixed-cutpoint Kaplan-Meier (D:557) moves to backup (Q-18). -->
+:::
+
+## Program 2 contrasts classical-like and basal-like expression {data-menu-title="Lab 14"}
+
+<img src="figures/chapter_program2.png" alt="Positive and negative gene loadings for Program 2" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+Positive pole: lower hazard, $\beta=-0.37$ per SD. Negative pole: higher hazard.
+
+::: {.notes}
+[1 min | running 14.25]
+
+Program 2 was the only program that met the training stability rule for a main prognostic program. The display lists examples of the largest loadings at each pole. The positive pole was associated with lower hazard, with β = −0.37 per standard deviation. It was enriched for Bailey's aberrantly differentiated endocrine exocrine signature, with a normalized enrichment score of 3.56, and for classical tumor genes. The negative pole was enriched for epithelial-mesenchymal transition genes and the basal-like signature.
+
+Program 2 correlated at −0.68 with the Moffitt basal-like signature in training and from −0.74 to −0.69 in the external series. Programs 4 and 5 were survival-active in the full fit and in three and two of the five training folds, respectively. The joint and two-step fits found matching programs.
+
+<!-- Sources: C4:389 and Table C4:402–406 (coefficients), C4:422–425 (enrichment), C4:444 (heatmap), C4:449 (signature correlations). Program 4 acinar pole to backup (Q-14). -->
+:::
+
+## Survival contributes little loading precision in the PDAC fit {data-menu-title="Lab 15"}
+
+<img src="figures/chapter_pdac_precision.png" alt="Median survival share of loading precision for the active PDAC programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[0.75 min | running 15.00]
+
+This displays the median over genes of the share of the loading update's precision that comes from survival for the active programs. A larger share means that survival has more influence relative to expression. In the PDAC full or fold fits the median among active programs ranged from 4.9 × 10⁻⁷ to 1.2 × 10⁻⁶. In the strong-survival simulation it ranged from 0.01 to 0.20. The share increases with the survival weight, squared coefficient and proportion of events. It tends to decrease with the number of genes and a program's expression variance share. The result explains why increasing the weight is a candidate to test. We would also need convergence and calibration.
+
+<!-- Source: Chapter 4 lines 99–101, 219, 292, and 389. -->
+:::
+
+## Joint fits have lower concordance in matched TCGA cross-validation {data-menu-title="Lab 16" data-footer-part="Discussion"}
+
+<img src="figures/chapter_methylation_comparison.png" alt="Matched TCGA cross-validation for expression and methylation models" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[1 min | running 16.00]
+
+We fit the models on the same five folds of 144 matched patients from The Cancer Genome Atlas. In the table, expression alone had mean concordance 0.591. Methylation alone had 0.545. The joint fits gave 0.531 with separate loading priors and 0.536 with one pooled prior. Three expression fits reached the 300-sweep limit. The expression reference for this table includes those fits. The comparison is preliminary, and it is specific to these folds and these feature sets.
+
+<!-- Source: Chapter 4 lines 453–476. -->
+:::
+
+## Methylation contributes most of the shared score precision {data-menu-title="Lab 17"}
+
+<img src="figures/chapter_methylation_precision.png" alt="Relative reconstruction precision from methylation and expression" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+[1 min | running 17.00]
+
+The bars show the fraction of score reconstruction precision that comes from methylation and expression. Methylation contributed 29% to 97% across programs and more than 80% in three of the five programs. This is a measure of the score update, separate from variance explained or survival prediction. Both data types contribute through their feature counts, loadings, and noise precisions. Methylation has substantially more features in this fit. Reducing the weight of its whole likelihood removed its loadings before the precision shares balanced.
+
+<!-- Source: Chapter 4 lines 209 and 482. -->
+:::
+
+## Two proposed changes could balance the shared scores {data-menu-title="Lab 18"}
+
+<div style="margin:5em auto;text-align:center">Weight methylation only in the shared score update.<br>Summarize methylation sites by region.</div>
+
+::: {.notes}
+[1 min | running 18.00]
+
+We will test two more ways to balance the precision. The first weights methylation only in the shared score update. It keeps the methylation likelihood intact for learning the methylation-specific loadings. The other summarizes methylation sites by region, which can bring feature counts closer while representing each site in an aggregate. We will compare both options in simulation and check whether the resulting joint programs match programs from either data type alone.
+
+<!-- Source: Chapter 4 lines 202–209. -->
+:::
+
+## The next fits will test survival weights, rank, and balance {data-menu-title="Lab 19"}
+
+<div style="margin:5em auto;text-align:center">Select the survival weight from data.<br>Reassess rank at that weight.<br>Balance expression and methylation in the shared scores.</div>
+
+::: {.notes}
+[0.75 min | running 18.75]
+
+The joint expression fit matched the two-step fit on PDAC, and the simulation shows when a change is possible. The next step is to test survival weights against recovery, convergence, and calibration, then reassess rank at the selected weight. The multimodal extension is continuing work. We want to learn which expression and methylation signals describe the same underlying program.
+:::
+
+## Q & A {data-menu-title="Lab 20" data-footer-part="Q & A"}
+
+<div style="margin:5em auto;text-align:center">How should we choose a survival weight that preserves calibration?<br>How should we balance the data types in the shared scores?</div>
+
+::: {.notes}
+[1 min | running 19.75]
+
+Which criterion should select the survival weight when a program's loadings can change? We could optimize out-of-fold predictive loss and then verify calibration and recovery. For expression and methylation, how should we decide what a balanced score update should retain? The experiments will compare what the shared programs represent as well as how the scores predict survival.
+:::
+
+## Thank you {data-menu-title="Lab 21" data-footer-part=""}
+
+<div style="margin:5em auto;text-align:center">Dr. Liu · Dr. Rashid · Rashid Lab</div>
+
+::: {.notes}
+[0.25 min | running 20.00]
+
+Thank you to Dr. Liu, Dr. Rashid, and the Rashid Lab for their guidance and feedback.
+:::
