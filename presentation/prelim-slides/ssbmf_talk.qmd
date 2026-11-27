@@ -207,22 +207,46 @@ The joint model gives expression and methylation common patient scores. In the p
 - **Pancreatic cancer.** The joint and two-step fits found nearly the same programs and had similar external concordance.
 :::
 
-### Continuing work
-
-- Tune the survival weight, revisit the number of programs, and balance expression and methylation.
-
 ::: {.notes}
-[1.75 min | running 16.0]
+[0.75 min | running 15.0]
 
 *Full project title: Survival-Supervised Bayesian Matrix Factorization for Prognostic Molecular Program Discovery in Pancreatic Cancer*
 
-In simulation, survival supervision improved recovery most for a program with a small expression-variance share and a strong survival association. In PDAC, the main joint fit at a weight of one had nearly the same programs and external concordance as the two-step fit.
+In simulation, survival supervision improved recovery most for a program with a small expression-variance share and a strong survival association. In pancreatic cancer, the main joint fit at a weight of one had nearly the same programs and external concordance as the two-step fit. That comparison motivates the work on how much influence to give the survival data.
 
-Large fixed weights reached the sweep limit in the simulation with 2,000 genes. The rule that chose a weight by cross-validation selected one for the PDAC training data. We are testing a data-dependent weight that can change the loadings when supported by the data. We will then reassess the number of programs and how to balance expression and methylation.
+<!-- Sources: C4:490–494 (interpretation). -->
+:::
 
-We studied one simulation generator. In most settings the simulated survival association is stronger than the association suggested by the fitted PDAC scores. In PDAC we used a shared baseline hazard for the training cohorts and fitted the expression scores without clinical covariates.
+## Limitations and continuing work {data-menu-title="III.12"}
 
-<!-- Sources: C4:193–199 (weight tuning), C4:209 and C4:213 (balance, rank), C4:490–494 (interpretation), C4:499–507 (limitations, future work). Wording "w_S = 1 barely moves the loadings" per scope rule. -->
+:::: {.columns}
+
+::: {.column width="48%"}
+### Limitations
+
+- One simulation generator.
+- Shared baseline hazard across the training cohorts.
+- Expression scores fitted without clinical covariates.
+:::
+
+::: {.column width="48%"}
+### Continuing work
+
+- Test how to choose the survival weight.
+- Reassess the number of programs.
+- Balance expression and methylation in the joint fit.
+:::
+
+::::
+
+::: {.notes}
+[1.0 min | running 16.0]
+
+We studied one simulation generator. Most simulated settings used stronger survival associations than the fitted pancreatic cancer scores suggest. The clinical analysis used a shared baseline hazard for the training cohorts and fitted the expression scores without clinical covariates.
+
+Large fixed weights reached the sweep limit in the simulation with 2,000 genes. Cross-validation selected a survival weight of one in the pancreatic cancer training data. We are testing whether choosing the weight from the data can change the loadings when the data support a change. We will also reassess the number of programs and how to balance expression and methylation when they are fitted together.
+
+<!-- Sources: C4:193–199 (weight tuning), C4:209 and C4:213 (balance, rank), C4:499–507 (limitations, future work). -->
 :::
 
 ## {.section-divider .divider-carolina data-background-color="#4B9CD3" data-menu-title="III Backup" data-footer-part="Backup · Part III · SSBMF"}
