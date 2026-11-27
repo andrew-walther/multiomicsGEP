@@ -111,3 +111,39 @@ Quarto rendered without warnings. The 1920 × 1080 check found no clipped text o
 | Lab 19 | 26 |
 | Lab 20 | 24 |
 | Lab 21 | 10 |
+
+## Expanded Part III main deck
+
+The approved follow-up expands the main sequence from 13 to 21 slides and
+keeps the notes at 16.00 minutes. There are 38 slides including the backup
+divider and 16 backup slides. The November 19 rank-five scatterplots and
+recovery counts are in the main deck, the paired-gain line chart is in III-B16,
+and the submitted rank-seven simulation stays in III-B4 with a larger figure.
+The PDAC sequence introduces cohort roles before external scoring, then shows
+loading precision, Program 2 genes, the signed-loading heatmap and external
+hazard ratios. The proposed multimodal model precedes its preliminary result.
+
+### Review and polish
+
+| Finding | Disposition |
+|---|---|
+| III.10 stated a posterior SD threshold for both arms. The simulation runner uses Cox standard errors in the two-step arm. | Clarified both thresholds and defined correct direction after aligning the loadings. |
+| III.16 could read as though every Program 2 interval excluded one. | The title now states the direction of the estimates. Notes give the interval result, three excluding one and two including it. |
+| III.13 described the slide mean as part of the image and needed to distinguish external discrimination and calibration. | Edited the alt text and notes. The caption reports the equal-weight mean. Notes distinguish per-fit intervals from the paired donor bootstrap. |
+| III.15 retained a portrait heatmap with dense gene labels. | Preserved the saved rank-five heatmap at slide height and added a short reading guide beside it. The gene-by-gene discussion can use the separate Program 2 slide. |
+| III.20's original notes required about 149 words per minute. | Shortened the notes and kept the planned 0.80 minutes. The full main script is 1,779 words, about 111 words per minute before pauses. Rehearsal should check time needed to orient to the figures. |
+| III.3 and III.6 pointed to the external comparator section for how the two-step fit uses the projection. | Corrected those source references to the model and comparator definition. |
+
+The expanded exhibits read the saved simulation metrics, rank-five aggregate
+results and Chapter 4. The simulated gain and recovery counts are checked
+against all 12 saved cell summaries. The main slides label the simulation as
+post-submission in the notes. Chapter sources and results were read only. The
+plain-language pass covered the revised titles, on-screen text and speaker notes.
+
+Quarto rendered without warnings. The 1920 × 1080 browser pass verified that
+all 38 slides and their exhibits loaded with no flagged overflow. Full-size
+screen captures were used to inspect the model, figure and closing slides.
+The notes sum and each running total were checked, and the regenerated
+outline indexes 38 slides. The figure scripts used Quartz for vector output
+on this machine. A timed rehearsal and committee interpretation of the
+external evidence remain open for review.
