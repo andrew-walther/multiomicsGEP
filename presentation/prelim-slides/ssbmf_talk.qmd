@@ -200,13 +200,16 @@ The joint model gives expression and methylation common patient scores. In the p
 <!-- Sources: C4:453–457 (methylation alone, 0.50–0.55 vs 0.582), C4:459–461, Table C4:473–476 and C4:482 (joint model, precision shares). Progress book 2026-11-13 section "Single-modality model fit with methylation data". -->
 :::
 
-## Summary and next steps {data-menu-title="III.11"}
+## The joint fit helped most with strong simulated survival signals {data-menu-title="III.11"}
 
-::: {style="max-width: 1400px; margin: 2.4em auto 0; font-size: 1.12em;"}
-- Strong survival signals helped the joint fit recover the simulated low-variance program.
-- In pancreatic cancer, the joint and two-step fits found nearly the same programs and had similar external concordance.
-- Next, tune the survival weight, revisit the number of programs, and balance expression and methylation.
+::: {style="margin: 1.1em 0 1.2em; font-size: 1.04em;"}
+- **Simulation.** Joint fitting improved recovery of the low-variance program when survival signals were strong.
+- **Pancreatic cancer.** The joint and two-step fits found nearly the same programs and had similar external concordance.
 :::
+
+### Continuing work
+
+- Tune the survival weight, revisit the number of programs, and balance expression and methylation.
 
 ::: {.notes}
 [1.75 min | running 16.0]
