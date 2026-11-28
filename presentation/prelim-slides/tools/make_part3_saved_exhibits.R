@@ -54,13 +54,15 @@ p <- ggplot(long, aes(key, program, fill = w)) + geom_tile(colour = "white", lin
   facet_grid(. ~ block, scales = "free_x", space = "free_x") +
   scale_x_discrete(labels = labels) +
   scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", midpoint = 0,
-                       limits = c(-1, 1), name = "Loading / largest |loading|") +
-  labs(x = NULL, y = NULL, caption = "* Survival-active program; genes grouped by program of selection") +
+                       limits = c(-1, 1), name = "Scaled loading") +
+  labs(x = NULL, y = "Loadings in program",
+       title = "Genes chosen from program (3 largest positive, 3 largest negative loadings)",
+       caption = "* Survival-active program") +
   theme_minimal(base_size = 16) + theme(panel.grid = element_blank(),
-    axis.text.x = element_text(angle = 60, hjust = 1, size = 13, colour = "black"),
+    axis.text.x = element_text(angle = 60, hjust = 1, size = 16, colour = "black"),
     axis.text.y = element_text(size = 15, colour = "black"), strip.text = element_text(face = "bold"),
     legend.position = "bottom", legend.key.width = grid::unit(2.0, "in"), plot.caption = element_text(hjust = 0))
-ggsave(file.path(out, "chapter_programs_heatmap_landscape.png"), p, width = 15, height = 6.7, dpi = 190)
+ggsave(file.path(out, "rashid_programs_heatmap.png"), p, width = 15, height = 6.7, dpi = 190)
 
 # Saved fgsea estimates: selected signatures from the three active programs. ----
 enr <- read.csv(file.path(base, "prelim_ch4/programs_enrichment.csv"))

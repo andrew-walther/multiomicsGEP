@@ -139,3 +139,13 @@
 .reveal .spill-forms { display: flex; justify-content: space-around; }
 .reveal .spill-forms .grp { white-space: nowrap; }
 .reveal .spill-forms .grp .lab { margin-right: 0.45em; }
+
+.reveal .full-model-table table { width: 100%; }
+.reveal .take-home .math,
+.reveal .take-home mjx-container { color: white; }
+.reveal section[data-menu-title="Coordinate ascent"] .take-home,
+.reveal section[data-menu-title="Simulation calibration"] .take-home { margin-top: 1.4em; }
+.reveal section[data-menu-title="Take-home"] .cards,
+.reveal section[data-menu-title="Multimodal model"] .cards { margin-top: 1em; margin-bottom: 1em; }
+.reveal section[data-menu-title="B: Signature correlations"] table,
+.reveal section[data-menu-title="B: Program 4 and 5 poles"] table { margin-inline: auto; }
