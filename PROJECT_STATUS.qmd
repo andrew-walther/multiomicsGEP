@@ -19,6 +19,13 @@ execute:
   warning: false
 ---
 
+## December 3 Rashid Lab slides
+
+The [standalone Rashid Lab deck](presentation/2026-12-03-walther-lab-meeting/rashid_lab_talk.qmd)
+is ready for review. It reports the submitted Chapter 4 results and the
+November 19 rank-five simulation follow-up. The [presentation index](presentation/README.md)
+lists the figure and render commands.
+
 ## Current priorities
 
 **Working model (2026-11-12).** The working single-modality model is

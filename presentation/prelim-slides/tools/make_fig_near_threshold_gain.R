@@ -21,7 +21,7 @@ similarity <- read.csv(file.path(run_dir, "loading_similarity.csv"))
 saved_cells <- read.csv(file.path(run_dir, "cell_summary.csv"))
 
 pair_key <- c("seed", "share", "strength")
-value_cols <- c("c_validation", "oracle_c", "recovered")
+value_cols <- c("c_validation", "oracle_c", "recovered", "abs_r")
 arms <- metrics$arm %in% c("A1_w1", "twostep")
 metrics <- metrics[arms, c(pair_key, "arm", value_cols)]
 
@@ -140,7 +140,7 @@ gain_plot <- ggplot(paired, aes(setting, gain, colour = share_lab, shape = share
 
 # Paired concordance by dataset ----
 
-panel_labels <- c("Real-data-like", "Moderate", "Strong", "Very strong")
+panel_labels <- c("Realistic survival", "Moderate", "Strong", "Very strong")
 panel_levels <- sprintf("%s (true-risk C %.2f)", panel_labels, oracle)
 paired$panel <- factor(panel_levels[paired$setting], levels = panel_levels)
 
@@ -168,6 +168,29 @@ scatter <- ggplot(
     strip.text = element_text(face = "bold"),
     panel.spacing = grid::unit(18, "pt")
   )
+
+
+# Planted-loading recovery by arm and expression share ----
+loading <- metrics
+loading$share_lab <- factor(paste0(100 * loading$share, "%"), levels = names(share_colors))
+loading$setting_name <- factor(panel_labels[match(loading$strength, strength_levels)], levels = panel_labels)
+loading$method <- factor(loading$arm, levels = c("A1_w1", "twostep"), labels = c("Joint", "Two-step"))
+stopifnot(!anyNA(loading$abs_r), all(table(loading$share_lab, loading$setting_name, loading$method) == 10L))
+med <- aggregate(abs_r ~ share_lab + setting_name + method, loading, median)
+faint <- subset(med, share_lab == "0.05%")
+stopifnot(all(sprintf("%.3f", faint$abs_r[faint$method == "Two-step"]) == "0.102"),
+          identical(sprintf("%.3f", faint$abs_r[faint$method == "Joint"]), c("0.228", "0.299", "0.433", "0.540")))
+print(faint)
+loading_plot <- ggplot(loading, aes(setting_name, abs_r, colour = method, group = method)) +
+  geom_hline(yintercept = 0.7, linetype = "dashed", colour = "#777777") +
+  geom_point(position = position_jitter(width = 0.12, height = 0, seed = 1), alpha = 0.25, size = 1.8) +
+  geom_line(data = med, linewidth = 1) + geom_point(data = med, size = 3) +
+  facet_wrap(~ share_lab, nrow = 1, labeller = labeller(share_lab = function(x) paste("Variance share", x))) +
+  scale_colour_manual(values = c("Joint" = "#34688D", "Two-step" = "#B45C32")) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = "Survival strength", y = "Absolute correlation\nwith planted loadings", colour = NULL) +
+  plot_theme + theme(legend.position = "bottom", axis.text.x = element_text(angle = 35, hjust = 1),
+                     strip.text = element_text(face = "bold"))
 
 # Recovery in the same paired datasets ----
 # The printed counts are joint and two-step recoveries among the same ten runs.
@@ -218,6 +241,7 @@ for (extension in c("pdf", "png")) {
   recovery_file <- file.path(out_dir, paste0("chapter_threshold_recovery.", extension))
   ggsave(scatter_file, scatter, device = device, width = 13.5, height = 7.5, dpi = 190)
   ggsave(recovery_file, recovery, device = device, width = 12.5, height = 5.6, dpi = 190)
+  ggsave(file.path(out_dir, paste0("near_threshold_loading_r.", extension)), loading_plot, device = device, width = 14, height = 6, dpi = 190)
   files <- c(gain_file, scatter_file, recovery_file)
   stopifnot("Figure export failed" = all(file.size(files) > 0))
   cat("Wrote", basename(files), "\n")

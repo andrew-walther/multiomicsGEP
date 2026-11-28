@@ -343,7 +343,7 @@ draw_threshold_design <- function() {
     if (i %% 2L == 1L) {
       rect(4, y[i] - 2.1, 96, y[i] + 2.1, col = gray_light, border = NA)
     }
-    text(x[1], y[i], c("Real-data-like", "Moderate", "Strong", "Very strong")[i],
+    text(x[1], y[i], c("Realistic survival", "Moderate", "Strong", "Very strong")[i],
          cex = 1.24, adj = 0)
     text(x[-1], y[i], c(c("About 2.2", "About 3", "About 12",
                           "Hundreds to tens of thousands")[i], sprintf("%.2f", oracle_c[i])),
@@ -384,6 +384,26 @@ draw_multimodal_extension <- function() {
   text(80, 5.4, expression(eta == Z * beta), cex = 1.63)
 }
 
+#' Draw the training and external expression preprocessing sequence.
+#' @return Invisibly NULL; draws the sequence on the current device.
+#' @examples
+#' \dontrun{save_schematic("schematic_preprocessing", draw_preprocessing)}
+draw_preprocessing <- function() {
+  dat <- readRDS("data/yfb_supervised_real_2026-11-04.rds")
+  fit <- readRDS("results/benchmark_sim/outputs/k5_working_2026-11-12/s11/fits/size_D4_N2218_w1_f0.rds")
+  stopifnot(length(dat$sets$size3000) == 3000L, length(dat$d4) == 2218L,
+            setequal(dat$d4, fit$genes), !anyDuplicated(fit$genes))
+  labels <- c("Log once\n(RNA-seq)", "Top 3,000 genes\nper training cohort", "Intersect\n2,218 genes", "Standardize\nwithin cohort", "Validation: same\ngenes; missing = 0")
+  x <- c(10, 30, 50, 70, 90)
+  for (i in seq_along(x)) {
+    rect(x[i] - 9, 16, x[i] + 9, 28, col = if (i == 3) blue_light else gray_light, border = line, lwd = 1.5)
+    text(x[i], 22, labels[i], font = 2, cex = 1.03)
+  }
+  arrows(x[-5] + 9, 22, x[-1] - 9, 22, length = 0.07, col = gray, lwd = 1.5)
+  text(50, 10, "Gene screening uses expression mean and variance ranks", cex = 1.2, col = gray)
+  invisible(NULL)
+}
+
 # Export ----
 
 if (!"--expanded-only" %in% commandArgs(trailingOnly = TRUE)) {
@@ -391,6 +411,7 @@ if (!"--expanded-only" %in% commandArgs(trailingOnly = TRUE)) {
   save_schematic("schematic_two_step_vs_joint", draw_workflows)
   save_schematic("schematic_simulation_design", draw_simulation)
 }
+save_schematic("schematic_preprocessing", draw_preprocessing)
 save_schematic("schematic_bulk_expression", draw_bulk_expression)
 save_schematic("schematic_program_expanded", draw_program_expanded)
 save_schematic("schematic_matrix_workflow", draw_matrix_workflow)
