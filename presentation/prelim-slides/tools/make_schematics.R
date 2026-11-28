@@ -261,7 +261,7 @@ draw_bulk_expression <- function() {
 #' Illustrate how a signed gene program assigns a score to each patient.
 #' @return Invisibly, NULL. Draws only on the current device.
 #' @examples
-#' \dontrun{save_schematic("schematic_program_expanded", draw_program_expanded)}
+#' \dontrun{save_schematic("rashid_program_expanded", draw_program_expanded)}
 draw_program_expanded <- function() {
   text(23, 42, "Gene loadings", cex = 1.66, font = 2)
   text(23, 37.4, "Which genes define the program?", cex = 1.28)
@@ -274,7 +274,7 @@ draw_program_expanded <- function() {
   segments(27, 7, 27, 31.4, col = line, lwd = 2)
   segments(27, y, 27 + weights, y, col = rep(c(orange, blue), each = 3), lwd = 12)
   text(18.6, 32.4, "Basal-like genes", cex = 1.18, col = orange)
-  text(35.7, 19.3, "Classical-like genes", cex = 1.18, col = blue)
+  text(35.7, 17.5, "Classical-like genes", cex = 1.18, col = blue)
   text(27, 3.9, "Zero loading", cex = 1.08, col = gray)
 
   segments(55, 21, 94, 21, col = gray, lwd = 2)
@@ -291,11 +291,11 @@ draw_program_expanded <- function() {
 #' Compare the rank-matched two-step and joint fits using aligned inputs.
 #' @return Invisibly, NULL. Draws only on the current device.
 #' @examples
-#' \dontrun{save_schematic("schematic_matrix_workflow", draw_matrix_workflow)}
+#' \dontrun{save_schematic("rashid_matrix_workflow", draw_matrix_workflow)}
 draw_matrix_workflow <- function() {
   rect(0.8, 24, 99.2, 44.5, col = "#F8FAFC", border = line)
   rect(0.8, 0.5, 99.2, 22, col = "#F3F8FC", border = line)
-  text(3, c(41.2, 18.8), c("Two-step EBMF + Cox", "Joint SSBMF"),
+  text(3, c(41.2, 18.8), c("EBMF followed by a Cox fit", "SSBMF"),
        cex = 1.55, font = 2, adj = 0)
   for (y in c(34, 11.6)) {
     draw_matrix(8.2, y, 4, 7, blue)
@@ -309,7 +309,7 @@ draw_matrix_workflow <- function() {
          cex = 1.21, font = 2)
     arrows(c(14.7, 46, 69), y, c(24.7, 61, 86.2), y, col = gray, lwd = 2, length = 0.10)
     text(35.75, y + 0.1, "and", cex = 1.10, col = gray)
-    text(77, y + 3.5, "Survival time and event", cex = 1.20, col = orange)
+    text(77, y + 4.8, "Survival time and event", cex = 1.20, col = orange)
     arrows(77, y + 2, 77, y + 0.2, col = orange, lwd = 2, length = 0.10)
   }
   text(50.3, 25.95, "Cox step uses fixed F", cex = 1.22, col = gray)
@@ -324,14 +324,14 @@ draw_matrix_workflow <- function() {
 #' Draw the expression-variance and survival settings of the simulation.
 #' @return Invisibly, NULL. Draws only on the current device.
 #' @examples
-#' \dontrun{save_schematic("schematic_threshold_design", draw_threshold_design)}
+#' \dontrun{save_schematic("rashid_threshold_design", draw_threshold_design)}
 draw_threshold_design <- function() {
   process_box(18, 40, "Program 1", 24)
   process_box(44, 40, "Program 2", 24)
-  process_box(76.5, 40, "Program 3 predicts survival", 37, blue_light)
+  process_box(76.5, 40, "Planted prognostic program", 37, blue_light)
 
   x <- c(5.8, 63, 88)
-  text(5.8, 32, "Share of expression variance from Program 3", cex = 1.4, font = 2, adj = 0)
+  text(5.8, 32, "Expression variance share of the planted program", cex = 1.4, font = 2, adj = 0)
   text(93.5, 32, paste(share_label, collapse = "  ·  "), cex = 1.38, adj = 1, col = blue)
   rect(4, 22, 96, 27.6, col = blue_light, border = NA)
   text(x[1], 24.8, "Survival association", cex = 1.23, font = 2, adj = 0)
@@ -345,8 +345,7 @@ draw_threshold_design <- function() {
     }
     text(x[1], y[i], c("Realistic survival", "Moderate", "Strong", "Very strong")[i],
          cex = 1.24, adj = 0)
-    text(x[-1], y[i], c(c("About 2.2", "About 3", "About 12",
-                          "Hundreds to tens of thousands")[i], sprintf("%.2f", oracle_c[i])),
+    text(x[-1], y[i], c(c("~2.2", "~3", "~12", "100s-10,000s")[i], sprintf("%.2f", oracle_c[i])),
          cex = 1.24)
   }
   segments(4, 4.8, 96, 4.8, col = line)
@@ -387,20 +386,27 @@ draw_multimodal_extension <- function() {
 #' Draw the training and external expression preprocessing sequence.
 #' @return Invisibly NULL; draws the sequence on the current device.
 #' @examples
-#' \dontrun{save_schematic("schematic_preprocessing", draw_preprocessing)}
+#' \dontrun{save_schematic("rashid_preprocessing", draw_preprocessing)}
 draw_preprocessing <- function() {
   dat <- readRDS("data/yfb_supervised_real_2026-11-04.rds")
   fit <- readRDS("results/benchmark_sim/outputs/k5_working_2026-11-12/s11/fits/size_D4_N2218_w1_f0.rds")
   stopifnot(length(dat$sets$size3000) == 3000L, length(dat$d4) == 2218L,
             setequal(dat$d4, fit$genes), !anyDuplicated(fit$genes))
-  labels <- c("Log once\n(RNA-seq)", "Top 3,000 genes\nper training cohort", "Intersect\n2,218 genes", "Standardize\nwithin cohort", "Validation: same\ngenes; missing = 0")
-  x <- c(10, 30, 50, 70, 90)
+  headings <- c("Log-transform", "Mean & variance screen", "Intersect", "Standardize", "External series")
+  detail <- c("RNA-seq cohorts, once",
+              paste("Rank by mean and variance.", "Keep the 3,000 lowest rank sums", "per training cohort.", sep = intToUtf8(10)),
+              paste("Retain 2,218 genes", "shared by both training cohorts.", sep = intToUtf8(10)),
+              "Scale within each cohort.",
+              paste("Use the same genes.", "Set missing genes to 0,", "the standardized cohort mean.", sep = intToUtf8(10)))
+  x <- c(17, 50, 83, 33.5, 66.5)
+  y <- c(32, 32, 32, 13.5, 13.5)
   for (i in seq_along(x)) {
-    rect(x[i] - 9, 16, x[i] + 9, 28, col = if (i == 3) blue_light else gray_light, border = line, lwd = 1.5)
-    text(x[i], 22, labels[i], font = 2, cex = 1.03)
+    rect(x[i] - 15.6, y[i] - 8, x[i] + 15.6, y[i] + 8,
+         col = if (i == 3) blue_light else gray_light, border = line, lwd = 1.5)
+    text(x[i], y[i] + 3.6, headings[i], font = 2, cex = 1.40)
+    text(x[i], y[i] - 2.0, detail[i], cex = 1.06)
   }
-  arrows(x[-5] + 9, 22, x[-1] - 9, 22, length = 0.07, col = gray, lwd = 1.5)
-  text(50, 10, "Gene screening uses expression mean and variance ranks", cex = 1.2, col = gray)
+  text(50, 2.5, "Screen adapted from DeSurv (Young 2026)", cex = 1.2, col = gray)
   invisible(NULL)
 }
 
@@ -411,9 +417,9 @@ if (!"--expanded-only" %in% commandArgs(trailingOnly = TRUE)) {
   save_schematic("schematic_two_step_vs_joint", draw_workflows)
   save_schematic("schematic_simulation_design", draw_simulation)
 }
-save_schematic("schematic_preprocessing", draw_preprocessing)
+save_schematic("rashid_preprocessing", draw_preprocessing)
 save_schematic("schematic_bulk_expression", draw_bulk_expression)
-save_schematic("schematic_program_expanded", draw_program_expanded)
-save_schematic("schematic_matrix_workflow", draw_matrix_workflow)
-save_schematic("schematic_threshold_design", draw_threshold_design)
+save_schematic("rashid_program_expanded", draw_program_expanded)
+save_schematic("rashid_matrix_workflow", draw_matrix_workflow)
+save_schematic("rashid_threshold_design", draw_threshold_design)
 save_schematic("schematic_multimodal_extension", draw_multimodal_extension)

@@ -21,6 +21,10 @@ execute:
 
 ## December 3 Rashid Lab slides
 
+The revised standalone deck keeps the full 34.5-minute rehearsal script. The
+[fix report](presentation/2026-12-03-walther-lab-meeting/reviews/2026-11-28-fix-report.md)
+records the figure changes and the matched external hazard ratios.
+
 The [standalone Rashid Lab deck](presentation/2026-12-03-walther-lab-meeting/rashid_lab_talk.qmd)
 is ready for review. It reports the submitted Chapter 4 results and the
 November 19 rank-five simulation follow-up. The [presentation index](presentation/README.md)
