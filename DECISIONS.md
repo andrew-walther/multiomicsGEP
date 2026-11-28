@@ -3,6 +3,17 @@
 Architectural and analytical decisions made during development, in reverse chronological order.
 Each entry records what was decided, why, what was traded away, and which files implement it.
 
+## 2026-11-28 — The eight supervision candidates do not qualify for PDAC training CV
+
+The screening study used the near-threshold simulation at K = 5 and realistic
+survival strength. Both signed references and every candidate recovered zero
+of 30 weak programs at 0.05% expression variance. Guarded updates improved
+numerical behavior, and an added ridge direction improved primary prediction.
+Those results did not meet the recovery rule for a survival-informed
+factorization. The working specification uses the signed YFB fit at w_S = 1.
+See the [candidate report](docs/findings/2026-11-28-survival-supervision-screen-findings.md)
+for the results on the supervision branch.
+
 ## 2026-11-19 — Survival supervision comes before the M-modality extension (Andrew)
 
 The next methods work is the survival weight, so that survival has a measurable influence

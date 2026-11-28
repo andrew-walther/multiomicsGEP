@@ -48,3 +48,5 @@ stopifnot(!ss_summarize(mock)$gates$recovery_primary)
 mock$objective_ok[with(mock, arm == "candidate" & cell == "preserve" & seed == 11)] <- FALSE
 stopifnot(!ss_summarize(mock)$gates$objective)
 cat("Advancement gate checks passed\n")
+null_recovery <- ss_recovery_interval(rep(FALSE, 30), rep(FALSE, 30))
+stopifnot(null_recovery["delta"] == 0, null_recovery["lower"] < 0, null_recovery["upper"] > 0)

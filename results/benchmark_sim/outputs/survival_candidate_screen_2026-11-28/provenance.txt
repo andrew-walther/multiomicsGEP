@@ -1,0 +1,13 @@
+Evaluation code checkpoint: c2fb4102
+Reference main at branch creation: f857ff72
+Synthetic generation: S-14 K=5, independently seeded calibration and evaluation
+Calibration: seeds 101 and 102, two folds per seed; selected values reproduced after monitor-only instrumentation.
+Evaluation: seeds 11-40, four cells, 13 arms per dataset; checkpoint-level failures retained.
+The first invocation produced evaluate.csv and then reported a trailing parse error after a concurrent runner edit. A clean restart from all 120 checkpoints reproduced evaluate.csv byte for byte and built every summary.
+R: R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+survival 3.8.6
+ebnm 1.1.42
+ashr 2.2.63
+yaml 2.3.12
+Rcpp 1.1.1.1.1

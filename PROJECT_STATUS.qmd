@@ -90,7 +90,15 @@ degenerate fit. Per-gene noise precision then collapses on a few genes and ampli
 In simulation, w_S = 10 moves the loadings but away from the prognostic program. Ranked
 candidate fixes, DeSurv's optimizer and the literature are in the
 [brainstorm findings](docs/findings/2026-11-20-supervision-influence-brainstorm-findings.md).
-The next step is Andrew's choice among them.
+The November 28 screen compares eight variants against matched signed and
+nonnegative references. At K = 5 and realistic survival strength, none of
+the candidates or signed references recovered the 0.05% expression program
+in 30 paired datasets. The separate prognostic direction improved mean
+concordance, but its mean loading correlation with the planted program was
+0.206 and its 0.1% program recoveries came from inherited EBMF loadings.
+No candidate met the primary criterion for a PDAC training-CV evaluation.
+The branch evidence and individual candidate verdicts are in the
+[supervision screen report](docs/findings/2026-11-28-survival-supervision-screen-findings.md).
 
 ## Prelim Chapter 4 review (2026-11-15)
 

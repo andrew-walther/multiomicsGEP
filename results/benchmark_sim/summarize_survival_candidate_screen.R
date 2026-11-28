@@ -30,6 +30,24 @@ ss_paired_interval <- function(x, y) {
   c(n = n, delta = ave, lower = ave - half, upper = ave + half)
 }
 
+#' Paired recovery risk difference with a conservative 95% interval
+#' @param recovered,reference Logical vectors on the same datasets.
+#' @return Paired difference and interval using simultaneous binomial bounds
+#'   for candidate-only and reference-only recoveries.
+#' @examples
+#' ss_recovery_interval(c(TRUE,FALSE,FALSE), c(FALSE,FALSE,FALSE))
+ss_recovery_interval <- function(recovered, reference) {
+  complete <- !is.na(recovered) & !is.na(reference)
+  n <- sum(complete)
+  if (!n) return(c(delta = NA_real_, lower = NA_real_, upper = NA_real_))
+  gain <- sum(recovered[complete] & !reference[complete])
+  loss <- sum(reference[complete] & !recovered[complete])
+  gain_ci <- stats::binom.test(gain, n, conf.level = .975)$conf.int
+  loss_ci <- stats::binom.test(loss, n, conf.level = .975)$conf.int
+  c(delta = (gain - loss) / n, lower = gain_ci[1] - loss_ci[2],
+    upper = gain_ci[2] - loss_ci[1])
+}
+
 #' Summarize matched fits and apply all registered thresholds
 #' @param metrics Data frame from the evaluation, including explicit failures.
 #' @return Cell summaries, paired intervals and a gate table.
@@ -64,7 +82,7 @@ ss_summarize <- function(metrics) {
       good[is.na(good)] <- FALSE
       C <- ss_paired_interval(x$c_validation[good], y$c_validation[good])
       calibration <- ss_paired_interval(abs(x$cal_slope[good] - 1), abs(y$cal_slope[good] - 1))
-      recovery <- ss_paired_interval(x$recovered & x$converged, y$recovered & y$converged)
+      recovery <- ss_recovery_interval(x$recovered & x$converged, y$recovered & y$converged)
       data.frame(arm = x$arm[1], reference = reference, cell = x$cell[1],
         c_n = C["n"], c_difference = C["delta"], c_lower = C["lower"], c_upper = C["upper"],
         cal_n = calibration["n"], cal_error_difference = calibration["delta"],
@@ -122,6 +140,39 @@ ss_diagnostic_alignment <- function(checkpoint_dir, expected) {
   }))
 }
 
+#' Identify which program drives recovery in the separate-program arm
+#' @param checkpoint_dir Directory of paired evaluation checkpoints.
+#' @return One row per dataset in the two realistic-signal cells with the matched
+#'   column, fifth-loading truth correlation and a held-out score deletion diagnostic.
+#' @examples
+#' # ss_separate_attribution("data/survival_candidate_fits/evaluate")
+ss_separate_attribution <- function(checkpoint_dir) {
+  source("results/benchmark_sim/run_yfb_near_threshold.R")
+  source("results/benchmark_sim/run_yfb_survival_weight_p2000.R")
+  source("results/benchmark_sim/run_yfb_supervision_decision.R")
+  paths <- list.files(checkpoint_dir, "^(primary|preserve)-[0-9]+-0[.]rds$", full.names = TRUE)
+  do.call(rbind, lapply(paths, function(path) {
+    saved <- readRDS(path)
+    index <- match("separate", saved$metrics$arm)
+    fit <- saved$fits[[index]]
+    if (!is.list(fit)) stop("Separate-program fit unavailable: ", path)
+    row <- saved$metrics[index, ]
+    share <- if (row$cell == "primary") .0005 else .001
+    d <- s14_data(row$seed, share, "real_like")
+    valid <- ss_prepare(d$Y, sweep(d$Yv, 2, d$validation_sd / d$training_sd, "*"))$validation
+    correlations <- suppressWarnings(drop(cor(fit$F, d$truth)))
+    correlations[!is.finite(correlations)] <- 0
+    last <- ncol(fit$F)
+    keep <- seq_len(last - 1L)
+    reduced <- drop(valid %*% fit$F[, keep, drop = FALSE] %*% fit$beta[keep])
+    data.frame(seed = row$seed, cell = row$cell, recovered = row$recovered && row$converged,
+      best_column = which.max(abs(correlations)), new_abs_r = abs(correlations[last]),
+      new_active = fit$active[last], correct_direction = fit$beta[last] * correlations[last] > 0,
+      full_c = row$c_validation, deleted_score_c = if (sd(reduced) > 1e-8)
+        frozen_reverse_cindex(reduced, d$tv, d$ev) else NA_real_)
+  }))
+}
+
 if (sys.nframe() == 0L) {
   out <- "results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28"
   metrics <- read.csv(file.path(out, "evaluate.csv"))
@@ -129,6 +180,7 @@ if (sys.nframe() == 0L) {
   source("results/benchmark_sim/run_survival_candidate_screen.R")
   tables$diagnostic_similarity <- ss_diagnostic_alignment("data/survival_candidate_fits/evaluate",
     nrow(unique(metrics[c("seed", "cell")])))
+  tables$separate_attribution <- ss_separate_attribution("data/survival_candidate_fits/evaluate")
   for (name in names(tables))
     write.csv(tables[[name]], file.path(out, paste0(name, ".csv")), row.names = FALSE)
   print(tables$gates, row.names = FALSE)

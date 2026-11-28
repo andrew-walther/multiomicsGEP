@@ -90,6 +90,8 @@ existing phase checkpoint folder aside before rerunning with changed
 settings, even if the arm names and tuning values match. The experimental
 fitter can use a separate Cox design, weight the Gaussian likelihood, or
 audit an unguarded fit against the guard's normalized criterion.
+The [study report](docs/findings/2026-11-28-survival-supervision-screen-findings.md)
+describes the interventions, numerical checks and recovery results.
 
 The experimental [share-target weight calculator](code/share_targeted_ws.R)
 inverts the gene-precision-weighted directional curvature ratio at a converged
