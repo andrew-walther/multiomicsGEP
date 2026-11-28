@@ -70,6 +70,27 @@ Run the regression suite with:
 Rscript tests/run_tests.R
 ```
 
+The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)
+compares eight ways of changing the YFB loadings using synthetic survival
+outcomes. From the repository root, run calibration, paired evaluation, and the
+summary in that order:
+
+```sh
+Rscript results/benchmark_sim/run_survival_candidate_screen.R 4 tune
+Rscript results/benchmark_sim/run_survival_candidate_screen.R 8 evaluate
+Rscript results/benchmark_sim/summarize_survival_candidate_screen.R
+```
+
+The first argument is the number of process workers on macOS or Linux. Each
+worker uses one BLAS thread. Aggregate tables go under
+`results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/` and fit
+checkpoints go under ignored `data/survival_candidate_fits/`. Reuse
+checkpoints only for the identical code, configuration, and design. Move an
+existing phase checkpoint folder aside before rerunning with changed
+settings, even if the arm names and tuning values match. The experimental
+fitter can use a separate Cox design, weight the Gaussian likelihood, or
+audit an unguarded fit against the guard's normalized criterion.
+
 The experimental [share-target weight calculator](code/share_targeted_ws.R)
 inverts the gene-precision-weighted directional curvature ratio at a converged
 training state. Recalibration tracks the loading selected at the unit-weight

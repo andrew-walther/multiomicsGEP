@@ -34,17 +34,24 @@
 #' @param time,event,strata Survival outcomes and optional strata.
 #' @param st List L,F,L2,F2,VL,VF,b,VBeta,tau,klL,klF,klB.
 #' @param gamma Fixed survival likelihood weight.
+#' @param genomics_power Power ω on the Gaussian log likelihood. The KL terms
+#'   retain unit weight.
+#' @param survival_Y Optional already-centered Cox matrix with Y's dimensions.
+#'   NULL centers Y for the Cox term.
 #' @return Scalar normalized moment criterion, larger is better.
 #' @examples
 #' # Evaluated internally for every guarded proposal.
 #' @family yfb_supervised
 #' @seealso yfb_cox_curvature_bound, yfb_accept_bound
- yfb_bound_objective <- function(Y,time,event,st,gamma,strata=NULL) {
+ yfb_bound_objective <- function(Y,time,event,st,gamma,strata=NULL,
+                                 genomics_power=1,survival_Y=NULL) {
   R<-Y-st$L%*%t(st$F)
   Q<-colSums(R^2)+colSums(st$VL%*%t(st$F^2)+st$L^2%*%t(st$VF)+st$VL%*%t(st$VF))
-  value<-.5*nrow(Y)*sum(log(st$tau/(2*pi)))-.5*sum(st$tau*Q)-sum(st$klL+st$klF)
+  value<-genomics_power*(.5*nrow(Y)*sum(log(st$tau/(2*pi)))-.5*sum(st$tau*Q))-
+    sum(st$klL+st$klF)
   if(gamma>0) {
-    p<-yfb_projection(scale(Y,scale=FALSE),st$F,st$F2,VF=st$VF)
+    if(is.null(survival_Y))survival_Y<-scale(Y,scale=FALSE)
+    p<-yfb_projection(survival_Y,st$F,st$F2,VF=st$VF)
     eta<-drop(p$Z%*%st$b)
     v<-yfb_predictor_variance(p$Z,p$V,st$b,st$VBeta)
     ll<-yfb_cox(time,event,eta,strata)$log_partial_likelihood

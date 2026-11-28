@@ -243,7 +243,7 @@ source("code/yfb_diagnostic_controls.R")
 #'
 #' M=1 implementation of the October 30 specification. γ multiplies Cox
 #' precision; ρ damps its F message before the posterior is computed. The
-#' returned objective is a diagonal-Taylor approximation, not a guaranteed
+#' unguarded objective is a diagonal-Taylor approximation, not a guaranteed
 #' lower bound. Every decrease is recorded; convergence also requires stable
 #' fitted reconstruction and risk. No factor deletion or refitting occurs.
 #' @param X Named list containing one nonnegative patient-by-gene matrix.
@@ -262,6 +262,13 @@ source("code/yfb_diagnostic_controls.R")
 #' @param tau_fixed Hold tau_init fixed (diagnostic noise-feedback ablation).
 #' @param guard Use the fixed-curvature normalized criterion with whole-sweep retries.
 #'   This opt-in diagnostic is not a fixed-generative-model ELBO guarantee.
+#' @param genomics_power Positive scalar ω multiplying the Gaussian log likelihood
+#'   for reconstruction. The KL terms retain unit weight.
+#' @param survival_Y Optional finite patient-by-gene matrix on the same rows and
+#'   feature coordinates as X. Its column-centered values replace the default
+#'   Cox design, and reconstruction still uses Y prepared from X.
+#' @param monitor_bound Record the guard's normalized criterion at each accepted
+#'   sweep without changing the algorithm's updates or convergence checks.
 #' @return Posterior moments, priors, projection, risk, per-sweep history,
 #'   convergence flag, failure flags and inactive factor indices.
 #' @examples
@@ -270,7 +277,8 @@ source("code/yfb_diagnostic_controls.R")
 #' @seealso yfb_projection, yfb_beta_prior
 fit_yfb_supervised <- function(X,time,event,K=NULL,alpha=NULL,gamma=NULL,rho=.2,
   cohort=NULL,strata=NULL,max_iter=NULL,tol=NULL,hybrid=TRUE,beta_bound=TRUE,scaled=FALSE,
-  tau_init=NULL,tau_fixed=FALSE,guard=FALSE) {
+  tau_init=NULL,tau_fixed=FALSE,guard=FALSE,genomics_power=1,survival_Y=NULL,
+  monitor_bound=FALSE) {
   cfg<-yaml::read_yaml("config/globals.yml")
   if(is.null(K)) K<-cfg$benchmark$k_merged_yfb_desurv
   if(is.null(alpha)) alpha<-cfg$benchmark$alpha
@@ -290,7 +298,12 @@ fit_yfb_supervised <- function(X,time,event,K=NULL,alpha=NULL,gamma=NULL,rho=.2,
   if(tau_fixed && is.null(tau_init))stop("Fixed precision requires tau_init")
   if(!is.null(tau_init) && (length(tau_init)!=p || any(!is.finite(tau_init)) || any(tau_init<=0)))
     stop("Invalid tau_init")
-  Yc<-scale(Y,scale=FALSE)
+  if(!is.numeric(genomics_power) || length(genomics_power)!=1L || !is.null(dim(genomics_power)) ||
+     !is.finite(genomics_power) || genomics_power<=0) stop("Invalid genomics_power")
+  if(!is.null(survival_Y) && (!is.matrix(survival_Y) || !is.numeric(survival_Y) ||
+     !identical(dim(survival_Y),dim(Y)) || any(!is.finite(survival_Y))))
+    stop("survival_Y must be a finite numeric matrix with the same dimensions as X")
+  Yc<-scale(if(is.null(survival_Y))Y else survival_Y,scale=FALSE)
   sv<-svd(Y,nu=K,nv=K)
   F<-abs(sv$v[,seq_len(K),drop=FALSE])
   if(hybrid && gamma>0) {
@@ -341,18 +354,20 @@ fit_yfb_supervised <- function(X,time,event,K=NULL,alpha=NULL,gamma=NULL,rho=.2,
     }
     klB<-0
     R<-Y-L%*%t(F)
+    # Only the Gaussian likelihood messages use the powered precision ωτ.
+    reconstruction_tau<-genomics_power*tau
     for(k in seq_len(K)) {
       Rk<-R+outer(L[,k],F[,k])
-      A<-max(sum(tau*F2[,k]),1e-10)
-      q<-yfb_ebnm(drop(Rk%*%(tau*F[,k]))/A,A,"point_exponential")
+      A<-max(sum(reconstruction_tau*F2[,k]),1e-10)
+      q<-yfb_ebnm(drop(Rk%*%(reconstruction_tau*F[,k]))/A,A,"point_exponential")
       L[,k]<-q$mean;L2[,k]<-q$second;VL[,k]<-q$variance;gL[[k]]<-q$g;klL[k]<-q$kl
       # Refit g_F on vector pseudo-observations, then hold it fixed during
       # the exact gene-wise sweep. Reconstruction and projection matrices
       # differ: use Rk for the former and s_k Yc for the latter.
-      aY<-Yc*s[k];aR<-pmax(tau*sum(L2[,k]),1e-10)
+      aY<-Yc*s[k];aR<-pmax(reconstruction_tau*sum(L2[,k]),1e-10)
       aS<-rho_step*b2[k]*colSums(aY^2*w)
       hm<-h-w*(drop(Z%*%b)-Z[,k]*b[k])
-      br<-tau*drop(crossprod(Rk,L[,k]))
+      br<-reconstruction_tau*drop(crossprod(Rk,L[,k]))
       bs<-rho_step*(b[k]*drop(crossprod(aY,hm))-
         b2[k]*drop(crossprod(aY,w*Z[,k]))+
         b2[k]*colSums(aY^2*w)*F[,k])
@@ -364,7 +379,7 @@ fit_yfb_supervised <- function(X,time,event,K=NULL,alpha=NULL,gamma=NULL,rho=.2,
       # Opt-in stable Gauss–Seidel engine: its reconstruction statistics
       # are passed separately from the centered projection matrix.
       yfb_stable_compile()
-      z<-yfb_exp_sweep_cpp(aY,tau,sum(L2[,k]),colSums(aY^2*(rho_step*w)),
+      z<-yfb_exp_sweep_cpp(aY,reconstruction_tau,sum(L2[,k]),colSums(aY^2*(rho_step*w)),
         drop(crossprod(Rk,L[,k])),drop(crossprod(aY,rho_step*hm)),rho_step*w,
         Z[,k],V[,k],F[,k],F2[,k],VF[,k],b[k],b2[k],prior$pi,
         if(isTRUE(prior$point_mass))1 else prior$rate)
@@ -394,14 +409,19 @@ fit_yfb_supervised <- function(X,time,event,K=NULL,alpha=NULL,gamma=NULL,rho=.2,
     gL<-canonical$gL;gF<-canonical$gF;VL<-canonical$VL;VF<-canonical$VF
     R<-Y-L%*%t(F)
     Q<-colSums(R^2)+colSums(VL%*%t(F^2)+L^2%*%t(VF)+VL%*%t(VF))
+    # A common positive power cancels from the Gaussian score equation for τ.
     if(!tau_fixed)tau<-n/pmax(Q,n*1e-8)
     pr<-yfb_projection(Yc,F,F2,VF=VF);Z<-pr$Z;V<-pr$V
     eta<-drop(Z%*%b); now<-yfb_cox(time,event,eta,strata)
     var_eta<-yfb_predictor_variance(Z,V,b,VBeta)
-    obj<-.5*n*sum(log(tau/(2*pi)))-.5*sum(tau*Q)-sum(klL+klF)
+    obj<-genomics_power*(.5*n*sum(log(tau/(2*pi)))-.5*sum(tau*Q))-sum(klL+klF)
     if(gamma>0) obj<-obj+gamma*(now$log_partial_likelihood-.5*sum(now$w*var_eta))-klB
-    if(guard)obj<-yfb_bound_objective(Y,time,event,list(L=L,F=F,L2=L2,F2=F2,
-      VL=VL,VF=VF,b=b,VBeta=VBeta,tau=tau,klL=klL,klF=klF,klB=klB),gamma,strata)
+    if(guard || monitor_bound) normalized_bound<-yfb_bound_objective(Y,time,event,list(L=L,F=F,L2=L2,F2=F2,
+      VL=VL,VF=VF,b=b,VBeta=VBeta,tau=tau,klL=klL,klF=klF,klB=klB),gamma,strata,
+      genomics_power=genomics_power,survival_Y=Yc)
+    if(guard)obj<-normalized_bound
+    # Initial moments have no matching KL. The first finite sweep supplies
+    # the starting criterion for comparisons among valid posterior states.
     accepted<-!guard || (is.finite(obj) && (iter==1L || yfb_accept_bound(old_obj,obj)))
     if(guard)trial_trace[[length(trial_trace)+1L]]<-data.frame(iter=iter,trial=trial,
       rho=rho_step,objective=obj,accepted=accepted)
@@ -423,6 +443,7 @@ fit_yfb_supervised <- function(X,time,event,K=NULL,alpha=NULL,gamma=NULL,rho=.2,
       max_beta=max(abs(b)),norm_L=sqrt(sum(L^2)),norm_F=sqrt(sum(F^2)),
       min_tau=min(tau),reconstruction_ratio=sum(R^2)/sum(Y^2),
       expected_reconstruction_ratio=sum(Q)/sum(Y^2),rho_used=rho_step,backtracks=trial-1L)
+    if(monitor_bound)hist[[iter]]$normalized_bound<-normalized_bound
     for(j in seq_len(K)) {
       hist[[iter]][[paste0("share_",j)]]<-if(live[j])share[j] else NA_real_
       hist[[iter]][[paste0("beta_",j)]]<-b[j]
@@ -461,11 +482,12 @@ fit_yfb_supervised <- function(X,time,event,K=NULL,alpha=NULL,gamma=NULL,rho=.2,
     objective=NA_real_,objective_decreased=FALSE,change=NA_real_,
     share_median=NA_real_,share_max=NA_real_,max_beta=max(abs(b)),
     norm_L=sqrt(sum(L^2)),norm_F=sqrt(sum(F^2)))
+  if(monitor_bound && !length(hist))history$normalized_bound<-NA_real_
   list(EL=L,EL2=L2,EF=setNames(list(F),names(X)),EF2=setNames(list(F2),names(X)),
     EBeta=b,EBeta2=b2,VBeta=VBeta,VL=VL,VF=setNames(list(VF),names(X)),g_beta=gB,g_L=gL,g_F=gF,Tau=tau,s=pr$s,
     Z=Z,VZ=V,eta=drop(Z%*%b),eta_variance=yfb_predictor_variance(Z,V,b,VBeta),history=history,converged=converged,
     flags=flags,failure=failure,orphan=which(colSums(L2)==0 & colSums(F^2)>0),inactive=which(colSums(F^2)==0 | colSums(L^2)==0),gamma=gamma,rho=rho,
-    tau_fixed=tau_fixed,guard=guard,rejected_trials=rejected_trials,
+    tau_fixed=tau_fixed,guard=guard,genomics_power=genomics_power,rejected_trials=rejected_trials,
     trials=if(length(trial_trace))do.call(rbind,trial_trace) else NULL,
     kl=list(L=klL,F=klF,beta=klB),
     roles=classify_factors(list(EL=L,EF=F,EBeta=b),Y,

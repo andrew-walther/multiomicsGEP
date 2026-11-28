@@ -62,7 +62,7 @@ yfb_decision_data <- function(seed,p,share,truth_mode="legacy") {
   ot<-outcomes(if(truth_mode=="shared")Y else tr)
   ov<-outcomes(if(truth_mode=="shared")Yv else va)
   list(Y=Y,Yv=Yv,
-    raw_F3=F[,3],training_sd=sdtr,activity3=a*d$training$L[,3],
+    raw_F3=F[,3],training_sd=sdtr,validation_sd=sdva,activity3=a*d$training$L[,3],
     training_component3=outer(a*d$training$L[,3],F[,3]/sdtr),training_eta=ot$eta,
     prepared_share=sum(scale(sweep(a*S,2,sdtr,"/"),scale=FALSE)^2)/sum(scale(Y,scale=FALSE)^2),
     time=ot$time,event=ot$event,tv=ov$time,ev=ov$event,
