@@ -45,7 +45,7 @@ documents/scripts:
 
 - `PROJECT_STATUS.qmd`
 - `longleaf_setup/README.md`, `longleaf_setup/run_modular_simulation.sl` and `longleaf_setup/run_v2_simulation.sl`
-- The V1, V2 and V3 April 9 presentation sources under `presentation/walther_lab_meeting_04_09_2026/`
+- The V1, V2 and V3 April 9 presentation sources under `presentation/2026-04-09-walther-lab-meeting/`
 - `docs/findings/2026-11-11-results-inventory-findings.md`
 - `docs/plans/2026-03-25-fit-modular-plan.md`
 - `results/legacy/modular_sim_factor/run_factor_modular_simulation.R`
