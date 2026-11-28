@@ -106,7 +106,7 @@ pipeline from filename similarity.
    historical replay or becomes a reference-only source. Moving paths first
    would obscure that choice.
 4. **One meeting builder has an overwrite risk.**
-   `presentation/walther_lab_meeting_08_27_2026/figs/make_factor_figs.R` hardcodes
+   `presentation/2026-08-27-walther-lab-meeting/figs/make_factor_figs.R` hardcodes
    the June meeting's assets directory. Its actual destination is recorded,
    rather than inferred from its own directory. This inventory does not fix it.
 5. **Rendering, fitting and deployment have different effects.** Quarto sources

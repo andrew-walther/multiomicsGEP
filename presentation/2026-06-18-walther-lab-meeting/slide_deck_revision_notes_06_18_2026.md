@@ -1,4 +1,4 @@
-# Revision Notes: `presentation/walther_lab_meeting_06_18_2026`
+# Revision Notes: `presentation/2026-06-18-walther-lab-meeting`
 
 These notes direct the revision process for the 6/18/2026 lab meeting slide deck.
 
