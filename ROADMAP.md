@@ -333,6 +333,12 @@ The entries below retain dated implementation and evaluation history.
   Findings in `docs/findings/2026-11-05-*` and `2026-11-06-supervised-real-refit-findings.md`.
 - [x] **Rerun pruning after the KL fixes (KL-1, KL-2, 2026-11-06).** Pruning still removes the
   planted program, so the working fit is K = 7 unpruned.
+- [ ] **Progress book chapter for Monday 2026-11-30.** `[Priority: High]` Write
+  `docs/progress_book/chapters/2026-11-30.qmd` covering the week since the 2026-11-20
+  chapter, mainly the survival-supervision weight candidates run on 2026-11-28
+  (`docs/findings/2026-11-28-survival-supervision-screen-findings.md`, the evaluation report in
+  `docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd`, commits
+  `f2573836` and `c2d64360`). Not started (added 2026-11-29).
 - [ ] **Keep the fit stable at large survival weights.** Real-data loadings move only at
   `w_S` near 10⁴ (S-15), and fits above about 40 stop converging (S-9, S-13). This is the main
   open methods problem.
