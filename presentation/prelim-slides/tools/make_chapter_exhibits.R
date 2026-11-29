@@ -380,11 +380,13 @@ external_plot <- ggplot(external_plot_data, aes(estimate, series, colour = fit, 
   scale_colour_manual(values = c(blue, "#9D5500")) +
   scale_shape_manual(values = c(16, 17)) +
   labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +
-  theme_minimal(base_size = 20) +
-  theme(text = element_text(colour = navy), panel.spacing = grid::unit(1.1, "lines"),
+  theme_minimal(base_size = 28) +
+  theme(text = element_text(colour = navy), axis.text = element_text(size = 28),
+        panel.spacing = grid::unit(1.1, "lines"),
         legend.position = "bottom", panel.grid.minor = element_blank(),
         strip.text = element_text(face = "bold", colour = navy))
-save_exhibit("rashid_external_performance", function() print(external_plot), 12, 5.7)
+# Size the forest plot for its 610 px slide region.
+save_exhibit("rashid_external_performance", function() print(external_plot), 17, 6.4)
 
 # Each row comes from a separate unadjusted external Cox regression.
 program_hr <- read.csv(file.path(rank5_dir, "prelim_ch4/external_program_direction.csv"))

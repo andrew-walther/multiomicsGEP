@@ -49,26 +49,33 @@ draw_km <- function(curve, risk, groups, heading = NULL, columns = 3) {
             all(curve$survival >= 0 & curve$survival <= 1))
   curve$series <- factor(cohorts[curve$cohort], levels = cohorts)
   risk$series <- factor(cohorts[risk$cohort], levels = cohorts)
-  risk$y <- -0.16 - 0.12 * (match(risk$group, groups) - 1L)
-  ticks <- expand.grid(month = months, series = factor(cohorts, levels = cohorts))
+  # Leave room for a month row and each risk row below zero survival.
+  risk_spacing <- if (columns == 5L) 0.32 else 0.25
+  risk$y <- -0.14 - risk_spacing * match(risk$group, groups)
+  # The five-wide backup needs wider spacing between three-digit counts.
+  display_months <- if (columns == 5L) months[c(1, 3, 5, 6)] else months
+  risk <- risk[risk$month %in% display_months, ]
+  ticks <- expand.grid(month = display_months, series = factor(cohorts, levels = cohorts))
   ggplot(curve, aes(month, survival, colour = group, linetype = group)) +
     geom_hline(yintercept = seq(0, 1, 0.25), colour = "grey89") +
     geom_step(linewidth = 0.85) +
     geom_text(data = risk, aes(month, y, label = n, colour = group),
-              inherit.aes = FALSE, show.legend = FALSE, size = 5.3) +
-    geom_text(data = ticks, aes(month, y = -0.045, label = month),
-              inherit.aes = FALSE, size = 5.3) +
+              inherit.aes = FALSE, show.legend = FALSE, size = 8.5) +
+    geom_text(data = ticks, aes(month, y = -0.14, label = month),
+              inherit.aes = FALSE, size = 8.5) +
     facet_wrap(vars(series), ncol = columns) +
     scale_colour_manual(values = colours[groups], breaks = groups, name = NULL) +
     scale_linetype_manual(values = patterns[groups], breaks = groups, name = NULL) +
     scale_y_continuous(breaks = c(0, 0.5, 1)) +
-    coord_cartesian(xlim = c(-4, 63), ylim = c(min(risk$y) - 0.07, 1.03), expand = FALSE) +
+    coord_cartesian(xlim = c(-6, 65), ylim = c(min(risk$y) - 0.16, 1.03), expand = FALSE) +
     labs(x = "Months (numbers at risk below each axis)", y = "Survival probability", title = heading) +
-    theme_minimal(base_size = 18) +
+    theme_minimal(base_size = 27) +
     theme(panel.grid = element_blank(), axis.text.x = element_blank(),
-          strip.text = element_text(face = "bold", size = 18),
-          plot.title = element_text(face = "bold", size = 20),
-          panel.spacing = grid::unit(14, "pt"), legend.position = "bottom")
+          axis.text.y = element_text(size = 27),
+          strip.text = element_text(face = "bold", size = 25),
+          plot.title = element_text(face = "bold", size = 30),
+          panel.spacing = grid::unit(14, "pt"), legend.position = "bottom",
+          legend.box.spacing = grid::unit(5, "pt"))
 }
 
 #' Reconstruct quantile groups from a frozen program and its training sign.
@@ -123,10 +130,12 @@ km_plots <- list(
   rashid_program2_tertile_km = program_km(2, TRUE),
   rashid_program45_median_km = (program_km(4, FALSE, "Program 4", columns = 5) /
                                 program_km(5, FALSE, "Program 5", columns = 5)) +
-                                plot_layout(guides = "collect") & theme(legend.position = "bottom")
+                                plot_layout(guides = "collect", axis_titles = "collect") &
+                                theme(legend.position = "bottom")
 )
+# Match the 845 px slide region and leave more height for the curves.
 for (stem in names(km_plots)) {
-  ggsave(file.path(out, paste0(stem, ".png")), km_plots[[stem]], width = 15, height = 6.6, dpi = 150)
+  ggsave(file.path(out, paste0(stem, ".png")), km_plots[[stem]], width = 18.4, height = 9.15, dpi = 150)
 }
 
 # Signed loadings and program correspondence ----
