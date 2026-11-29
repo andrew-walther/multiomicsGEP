@@ -187,9 +187,9 @@ $$
 <div class="card navy"><h3><span class="big-stat">0.655</span></h3>Signed point-Laplace prior</div>
 </div>
 
-A nonnegative prior needs nonnegative input. All four inputs lowered cross-validated concordance at rank seven.
+A nonnegative prior needs nonnegative input. Every nonnegative input we tried lowered concordance.
 
-<p class="fig-note">Training cross-validation at rank five. Concordance measures the probability of ranking a comparable patient pair in the correct survival order.</p>
+<p class="fig-note">The two concordances above are from training cross-validation at rank five. The four nonnegative inputs were compared at rank seven (backup). Concordance measures the probability of ranking a comparable patient pair in the correct survival order.</p>
 
 ::: {.notes}
 [1 min | running 7.5]
@@ -820,14 +820,14 @@ $$
 | Point-exponential, within-patient ranks | 0.615 | −0.043 (0.016) | 0/5 | 1.000 |
 :::
 
-**Rank 5 ·** Mean C was 0.519 for point-exponential on SD-scaled expression and 0.655 for point-Laplace on z-scores.
+**Rank 5 ·** Mean C was 0.519 for point-exponential on expression divided by its within-cohort SD and 0.655 for point-Laplace on z-scores.
 
-<p class="fig-note">Concordance compares patients within the same cohort. Differences are paired across folds. Cohort correlation is the largest absolute correlation between a program’s training scores and cohort membership. Chapter 4, prior sensitivity analysis.</p>
+<p class="fig-note">Divided by SD: expression divided by its within-cohort standard deviation without centering, which keeps every value nonnegative but leaves the cohort difference in mean expression. Concordance compares patients within the same cohort. Differences are paired across folds. Cohort correlation is the largest absolute correlation between a program’s training scores and cohort membership.</p>
 
 ::: {.notes}
 - Use when asked why we chose signed loadings. Cohort centering puts expression on a common scale with negative and positive values. The signed fit gives better concordance in these comparisons, at the cost of reading each program as a contrast between two gene sets.
 
-- Shifted z-scores bring each gene’s minimum to zero. Within-patient ranks are divided by the within-cohort SD. When we left expression uncentered, one program nearly reproduced cohort membership.
+- Dividing by the within-cohort SD without centering is the simplest way to get nonnegative input on a common scale. It keeps the cohort difference in mean expression, and the cohort-correlation column shows a program picking that difference up. Shifted z-scores bring each gene’s minimum to zero. Within-patient ranks are divided by the within-cohort SD. When we left expression uncentered, one program nearly reproduced cohort membership.
 
 <!-- Submitted Chapter 4, lines 499, 795 and 817–835. Rank-five inputs: docs/findings/2026-11-12-training-cv-redo-findings.md. -->
 :::
