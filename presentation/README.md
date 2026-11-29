@@ -5,7 +5,7 @@
 | [2026-04-09-walther-lab-meeting/](2026-04-09-walther-lab-meeting/) | Rashid Lab meeting | 2026-04-09 | Past talk. The final deck is `V3/lab_meeting_april9_V3.qmd`. |
 | [2026-06-18-walther-lab-meeting/](2026-06-18-walther-lab-meeting/) | Rashid Lab meeting | 2026-06-18 | Past talk. Deck source is `lab_meeting_june18.qmd`. |
 | [2026-08-27-walther-lab-meeting/](2026-08-27-walther-lab-meeting/) | Rashid Lab meeting | 2026-08-27 | Past talk. Deck source is `lab_meeting_aug27.qmd`. |
-| [2026-12-03-walther-lab-meeting/](2026-12-03-walther-lab-meeting/) | Standalone SSBMF talk for the Rashid Lab | 2026-12-03 | Revised standalone deck for rehearsal. Render `rashid_lab_talk.qmd`. |
+| [2026-12-03-walther-lab-meeting/](2026-12-03-walther-lab-meeting/) | Standalone SSBMF talk for the Rashid Lab | 2026-12-03 | Standalone deck for rehearsal, with the signed-prior comparison and slide-size validation figures. Render `rashid_lab_talk.qmd`. |
 | [prelim-slides/](prelim-slides/) | Prelim Part III | 2026-12-07 | Working deck. Render `ssbmf_talk.qmd`. The trim follows standalone review. |
 | [2027-03-25-walther-lab-meeting/](2027-03-25-walther-lab-meeting/) | Rashid Lab meeting | 2027-03-25 | Not started. |
 | [resources/](resources/) | Quarto template and assets for the earlier lab talks | 2026 | Shared by the earlier decks. |
@@ -26,11 +26,12 @@ rebuild and sync commands.
 
 From the repository root, run the following commands before rendering the
 December deck. The loading and enrichment exhibits use saved results, and
-the survival curves come from Chapter 4's aggregate PDFs.
+the fixed-cutpoint curves use saved aggregate results. The program curves use frozen external program scores.
 
 ```sh
 Rscript presentation/prelim-slides/tools/make_schematics.R --expanded-only --base-devices
 Rscript presentation/prelim-slides/tools/make_fig_near_threshold_gain.R
+Rscript presentation/prelim-slides/tools/make_chapter_exhibits.R
 Rscript presentation/prelim-slides/tools/make_part3_saved_exhibits.R
 Rscript presentation/prelim-slides/tools/make_rashid_survival_exhibits.R
 ```

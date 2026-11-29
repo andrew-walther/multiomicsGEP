@@ -172,7 +172,7 @@ $$
 <!-- Submitted Chapter 4, lines 75–89. -->
 :::
 
-## Point-Laplace priors let loadings take either sign and shrink to zero {data-menu-title="Signed priors" data-footer-part="Methods"}
+## We chose signed point-Laplace priors over nonnegative priors {data-menu-title="Signed priors" data-footer-part="Methods"}
 
 $$
 g=\pi_0\delta_0+(1-\pi_0)\operatorname{Laplace}(\lambda)
@@ -187,6 +187,8 @@ $$
 <div class="card navy"><h3><span class="big-stat">0.655</span></h3>Signed point-Laplace prior</div>
 </div>
 
+A nonnegative prior needs nonnegative input. All four inputs lowered cross-validated concordance at rank seven.
+
 <p class="fig-note">Training cross-validation at rank five. Concordance measures the probability of ranking a comparable patient pair in the correct survival order.</p>
 
 ::: {.notes}
@@ -194,9 +196,11 @@ $$
 
 - We estimate the prior parameters separately by program using empirical Bayes. A point mass allows zero loadings and the Laplace component allows either sign.
 
-- Concordance is the probability of ranking a comparable pair in the right survival order. Chance ranking gives 0.5. At the selected rank, the signed prior had higher cross-validated concordance.
+- Within-cohort z-standardization removes mean expression differences between TCGA-PAAD and CPTAC and leaves negative values. The point-Laplace prior fits that signed input.
 
-<!-- Submitted Chapter 4, lines 105–109 and 795. -->
+- At rank seven, we tried dividing by each gene’s within-cohort SD, with and without cohort strata, shifting each gene’s z-scores to start at zero, and ranking genes within each patient before scaling. All four gave lower concordance, and at most one of five folds converged for each input. With the uncentered inputs, one program tracked cohort membership almost perfectly, with correlations from 0.998 to 1.000.
+
+<!-- Submitted Chapter 4, lines 105–109, 499, 795 and 817–835. -->
 :::
 
 ## Survival enters through a Cox model on expression projected onto the loadings {data-menu-title="Cox model" data-footer-part="Methods"}
@@ -426,14 +430,11 @@ $$
 
 ## SSBMF and EBMF rank survival similarly across external PDAC series {data-menu-title="External performance" data-footer-part="Application"}
 
-<img src="../prelim-slides/figures/rashid_external_performance.png" alt="External concordance by cohort and paired SSBMF minus EBMF differences" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:455px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_external_performance.png" alt="External concordance and calibration slopes with intervals for SSBMF and EBMF in five series" class="fig-full" style="max-height: 610px;">
 
 <div class="take-home" style="text-align: center;">Mean C 0.630 (SSBMF), 0.631 (EBMF). Paired difference −0.001 (−0.010 to 0.008).</div>
 
-<p class="fig-note">Both panels show estimates by external series. Dashed lines mark chance concordance (0.5) and calibrated slope (1).</p>
-
-- **Concordance.** Probability the higher-risk patient dies first in a comparable pair. A value of 1 is perfect ranking.
-- **Calibration slope.** Cox coefficient from regressing external survival on the risk score. Above 1, scores vary too little.
+<p class="fig-note"><strong>Concordance</strong> is the probability the higher-risk patient dies first in a comparable pair. <strong>Calibration slope</strong> is the external Cox coefficient on the risk score. Above 1, scores vary too little. The dashed lines mark chance ranking and a calibrated slope.</p>
 
 ::: {.notes}
 [1.25 min | running 21.75]
@@ -463,7 +464,7 @@ $$
 
 ## A training cutpoint separates external risk groups in most series {data-menu-title="Fixed-cutpoint survival" data-footer-part="Application"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_fixed_km.png" alt="Landscape external Kaplan–Meier curves for the fixed SSBMF training cutpoint" style="max-height: 700px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_fixed_km.png" alt="Landscape external Kaplan–Meier curves for the fixed SSBMF training cutpoint" style="max-height: 845px;">
 
 <p class="fig-note">The same cutpoint, 0.618 training SD of the overall SSBMF risk score, defines risk groups in every external series.</p>
 
@@ -479,7 +480,7 @@ $$
 
 ## Program 2 risk groups use each external series’ median {data-menu-title="Program 2 survival" data-footer-part="Application"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external series" style="max-height: 700px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external series" style="max-height: 845px;">
 
 <p class="fig-note">Split at each series’ median score. The higher-risk group lies in the adverse direction of the training coefficient. For Program 2, that is the below-median group.</p>
 
@@ -495,18 +496,16 @@ $$
 
 ## Program loadings are enriched for known pancreatic cancer expression signatures {data-menu-title="Gene-set enrichment" data-footer-part="Application"}
 
-<img class="fig-full" src="../prelim-slides/figures/chapter_enrichment_nes.png" alt="Selected published gene sets by survival-active program" style="max-height: 535px;">
+<img class="fig-full" src="../prelim-slides/figures/chapter_enrichment_nes.png" alt="Selected published gene sets by survival-active program" style="max-height: 700px;">
 
-<p class="fig-note">Columns are the survival-active programs. Rows are published Bailey, DeSurv and MSigDB Hallmark gene sets. NES is the normalized enrichment score from preranked gene set enrichment analysis (fgsea) of signed loadings. Positive NES places the set’s genes at the positive pole. ADEX is aberrantly differentiated endocrine exocrine.</p>
+<p class="fig-note">Positive normalized enrichment scores (NES) place a gene set at the positive pole. Program 2 pairs classical enrichment at its positive pole with basal-like and epithelial–mesenchymal transition enrichment at its negative pole. ADEX is aberrantly differentiated endocrine exocrine.</p>
 
-Program 2’s positive pole is enriched for the DeSurv classical signature (NES 2.67). Its negative pole is enriched for basal-like and epithelial–mesenchymal transition signatures.
-
-<p class="fig-note">Subramanian 2005, Korotkevich 2016, Liberzon 2015, Bailey 2016, Young 2026.</p>
+<p class="src">Subramanian 2005, Korotkevich 2016, Liberzon 2015, Bailey 2016, Young 2026.</p>
 
 ::: {.notes}
 [1 min | running 25.75]
 
-- The colors give normalized enrichment scores from gene rankings defined by the loadings. The selected sets represent pathways and published PDAC signatures.
+- The colors give normalized enrichment scores from preranked gene set enrichment analysis using the signed loadings. The rows are Bailey, DeSurv and MSigDB Hallmark gene sets.
 
 - Program 2 is positively enriched for ADEX and the classical DeSurv signature, and negatively enriched for epithelial–mesenchymal transition and the basal-like signature.
 
@@ -542,7 +541,7 @@ Program 2’s positive pole is enriched for the DeSurv classical signature (NES 
 
 - The heatmap shows both poles of each program. Color gives scaled loading and stars indicate survival-active programs.
 
-- Program 2 has one block of genes with positive loadings and another with negative loadings.
+- Read a signed program as a contrast between the genes at its positive and negative poles. The backup “Why signed loadings” gives the prior comparison.
 
 <!-- Submitted Chapter 4, line 444 and original ranked loading construction. -->
 :::
@@ -807,14 +806,30 @@ $$
 <!-- Submitted Chapter 4, lines 389–439. -->
 :::
 
-## Backup &middot; Nonnegative priors lowered cross-validated concordance at rank 7 {.backup-slide data-menu-title="B: Rank 7 priors" data-footer-part="Backup"}
+## Backup &middot; Why signed loadings {.backup-slide data-menu-title="B: Why signed loadings" data-footer-part="Backup"}
 
-<img src="../prelim-slides/figures/chapter_priors.png" alt="Signed priors give contrasts, and a nonnegative prior lowered concordance" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+**Rank 7 · Five-fold training cross-validation**
+
+::: {.full-model-table}
+| Prior and input | Mean C | Paired difference (SE) | Folds converged | Cohort correlation |
+|:------------------------------------------|--------:|--------------------:|---------------:|-----------------:|
+| Point-Laplace, within-cohort z-scores | 0.658 | Reference | 3/5 | 0.05 |
+| Point-exponential, divided by within-cohort SD | 0.573 | −0.085 (0.031) | 0/5 | 0.998 |
+| Point-exponential, divided by SD with cohort strata | 0.628 | −0.030 (0.015) | 0/5 | 0.998 |
+| Point-exponential, shifted z-scores | 0.635 | −0.023 (0.008) | 1/5 | 0.05 |
+| Point-exponential, within-patient ranks | 0.615 | −0.043 (0.016) | 0/5 | 1.000 |
+:::
+
+**Rank 5 ·** Mean C was 0.519 for point-exponential on SD-scaled expression and 0.655 for point-Laplace on z-scores.
+
+<p class="fig-note">Concordance compares patients within the same cohort. Differences are paired across folds. Cohort correlation is the largest absolute correlation between a program’s training scores and cohort membership. Chapter 4, prior sensitivity analysis.</p>
 
 ::: {.notes}
-- Use when asked about the choice of signed prior.
+- Use when asked why we chose signed loadings. Cohort centering puts expression on a common scale with negative and positive values. The signed fit gives better concordance in these comparisons, at the cost of reading each program as a contrast between two gene sets.
 
-<!-- Submitted Chapter 4, lines 791–836. -->
+- Shifted z-scores bring each gene’s minimum to zero. Within-patient ranks are divided by the within-cohort SD. When we left expression uncentered, one program nearly reproduced cohort membership.
+
+<!-- Submitted Chapter 4, lines 499, 795 and 817–835. Rank-five inputs: docs/findings/2026-11-12-training-cv-redo-findings.md. -->
 :::
 
 ## Backup &middot; Paired gains by survival setting {.backup-slide data-menu-title="B: Paired gains" data-footer-part="Backup"}
@@ -831,7 +846,7 @@ $$
 
 ## Backup &middot; Program 2 risk groups by external series {.backup-slide data-menu-title="B: Program 2 tertiles" data-footer-part="Backup"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_program2_tertile_km.png" alt="Program 2 survival by lower, middle and higher within-series risk tertiles" style="max-height: 710px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_program2_tertile_km.png" alt="Program 2 survival by lower, middle and higher within-series risk tertiles" style="max-height: 845px;">
 
 <p class="fig-note">Split into thirds within each series. Higher risk follows the adverse direction of the Program 2 training coefficient.</p>
 
@@ -877,7 +892,7 @@ $$
 
 ## Backup &middot; Program 4 and 5 survival by external series {.backup-slide data-menu-title="B: Program 4 and 5 survival" data-footer-part="Backup"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_program45_median_km.png" alt="Median-split external survival curves in panels headed Program 4 and Program 5" style="max-height: 730px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_program45_median_km.png" alt="Median-split external survival curves in panels headed Program 4 and Program 5" style="max-height: 845px;">
 
 <p class="fig-note">Split at each series’ median score. The higher-risk group lies in the adverse direction of the training coefficient.</p>
 

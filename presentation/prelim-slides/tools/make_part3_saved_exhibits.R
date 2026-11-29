@@ -81,12 +81,15 @@ e$program <- factor(e$program, levels = c(2, 4, 5), labels = c("Program 2", "Pro
 e$label <- sprintf("%.2f%s", e$NES, ifelse(e$padj < 0.05, "*", ""))
 stopifnot(abs(subset(e, program == "Program 2" & set == "Bailey_ADEX")$NES - 3.56156773743191) < 1e-10)
 q <- ggplot(e, aes(program, signature, fill = NES)) + geom_tile(colour = "white", linewidth = 1) +
-  geom_text(aes(label = label), size = 5, fontface = "bold") +
+  geom_text(aes(label = label, colour = abs(NES) >= 2.85), size = 9.8, fontface = "bold") +
+  scale_colour_manual(values = c(`FALSE` = "black", `TRUE` = "white"), guide = "none") +
   scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", midpoint = 0, name = "NES") +
-  labs(x = NULL, y = NULL, caption = "Selected signatures; * adjusted p < 0.05 within program") +
-  theme_minimal(base_size = 17) + theme(panel.grid = element_blank(), axis.text = element_text(colour = "black"),
-                                        legend.position = "bottom", legend.key.width = grid::unit(2.0, "in"), plot.caption = element_text(hjust = 0))
-ggsave(file.path(out, "chapter_enrichment_nes.png"), q, width = 12, height = 7, dpi = 190)
+  labs(x = NULL, y = NULL, caption = "* Adjusted p < 0.05 within program") +
+  theme_minimal(base_size = 27) +
+  theme(panel.grid = element_blank(), axis.text = element_text(size = 27, colour = "black"),
+        legend.position = "bottom", legend.key.width = grid::unit(2.5, "in"),
+        legend.text = element_text(size = 27), plot.caption = element_text(size = 27, hjust = 0))
+ggsave(file.path(out, "chapter_enrichment_nes.png"), q, width = 17, height = 7.3, dpi = 160)
 print(e[, c("program", "set", "NES", "padj")], row.names = FALSE)
 
 # Convert fixed aggregate PDF exhibits without recomputing scores or outcomes. ----
