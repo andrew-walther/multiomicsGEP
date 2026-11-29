@@ -100,6 +100,17 @@ No candidate met the primary criterion for a PDAC training-CV evaluation.
 The branch evidence and individual candidate verdicts are in the
 [supervision screen report](docs/findings/2026-11-28-survival-supervision-screen-findings.md).
 
+An exploratory follow-up retained the registered result and examined less stringent
+recovery definitions. At a correlation cutoff of 0.25 with activity and direction
+required, unit-weight YFB matched 12 of 30 simulated programs versus 3 for EBMF plus
+Cox. No candidate gained six over both references by lowering correlation alone.
+The current model, EBMF plus Cox, and separate ridge-Cox arm entered a fixed
+exploratory PDAC comparison. Mean within-cohort CV C was 0.655, 0.645 and
+0.636, respectively. Pair-weighted external C was 0.628, 0.633 and 0.617.
+The fifth direction was distinct from EBMF and active in two of five folds.
+The [rendered evaluation report](docs/findings/2026-11-28-survival-supervision-evaluation-report.html)
+gives the threshold sensitivity, loading stability, and validation results.
+
 ## Prelim Chapter 4 review (2026-11-15)
 
 The round-5 review of Chapter 4 is applied: writing review A, committee review B, the full

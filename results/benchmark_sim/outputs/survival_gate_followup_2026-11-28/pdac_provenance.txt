@@ -1,0 +1,8 @@
+Frozen UTC: 2026-11-29 01:21:07 UTC
+Scored UTC: 2026-11-29 01:23:29 UTC
+Source revision: f2573836becee9c3e1c8ec72c58ffd7592b18270
+Rank 5, ridge lambda 10000, no external tuning
+External bootstrap replicates: 2000
+Unique donors: 568
+Shared PACA-AU donors: 47
+Uncommitted driver SHA-256: 260c47f5ab273236903dff9bbe26e1bd5bce3a86420e75373eaf112f25ada358

@@ -1,0 +1,9 @@
+"contrast","metric","folds","defined","estimate","SE"
+"w1_minus_twostep","C_within",5,5,0.00937492100016153,0.00479938370102785
+"w1_minus_twostep","C_pooled",5,5,0.00362558854475823,0.00460389107120496
+"separate_minus_w1","C_within",5,5,-0.0190453951702686,0.0109981316886434
+"separate_minus_w1","C_pooled",5,5,-0.010848969346921,0.0107783662624286
+"separate_minus_twostep","C_within",5,5,-0.00967047417010705,0.00981140327075865
+"separate_minus_twostep","C_pooled",5,5,-0.0072233808021628,0.0125820921863863
+"fifth_deletion","C_within",5,5,0.00876572943392015,0.00903363527197567
+"fifth_deletion","C_pooled",5,5,0.00827707276860878,0.00466586136548411

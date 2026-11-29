@@ -14,6 +14,9 @@ complete 2026-11-15). Priorities in order (DECISIONS.md, 2026-11-19):
   None recovered the 0.05% program under realistic survival in 30 datasets.
   See the [candidate report](docs/findings/2026-11-28-survival-supervision-screen-findings.md)
   for convergence, loading recovery and prediction results.
+- [x] Audit recovery threshold sensitivity and run an exploratory fixed-arm PDAC
+  comparison through training cross-validation and external scoring. See the
+  [rendered candidate report](docs/findings/2026-11-28-survival-supervision-evaluation-report.html).
 - [ ] **Survival supervision strong enough to change the loadings.** A revised
   method must recover weak prognostic loadings at realistic survival signal
   and meet the false-activity and convergence criteria before training CV.

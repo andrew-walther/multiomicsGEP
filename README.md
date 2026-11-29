@@ -93,6 +93,21 @@ audit an unguarded fit against the guard's normalized criterion.
 The [study report](docs/findings/2026-11-28-survival-supervision-screen-findings.md)
 describes the interventions, numerical checks and recovery results.
 
+The follow-up re-scores the saved synthetic fits over loading-correlation,
+sign, and activity definitions. Its separate PDAC analysis uses fixed
+rank-five arms and requires the local D4 input and five external cohorts.
+See the [rendered report](docs/findings/2026-11-28-survival-supervision-evaluation-report.html)
+for the case definitions, fold-level and external results, and interpretation.
+These commands create the run outputs. The PDAC runner refuses to overwrite
+a completed freeze or external score table.
+
+```sh
+Rscript results/benchmark_sim/summarize_survival_gate_sensitivity.R 4
+Rscript results/benchmark_sim/run_survival_gate_pdac.R train 3
+PDAC_DATA_ROOT="$PWD/data/PDAC_data" Rscript results/benchmark_sim/run_survival_gate_pdac.R external
+quarto render docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd
+```
+
 The experimental [share-target weight calculator](code/share_targeted_ws.R)
 inverts the gene-precision-weighted directional curvature ratio at a converged
 training state. Recalibration tracks the loading selected at the unit-weight

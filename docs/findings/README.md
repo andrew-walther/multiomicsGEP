@@ -7,6 +7,7 @@ status updates are in [`../progress_report/`](../progress_report/README.md).
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
+| 2026-11-28 | [survival-supervision-evaluation-report](2026-11-28-survival-supervision-evaluation-report.qmd) · [HTML](2026-11-28-survival-supervision-evaluation-report.html) · [PDF](2026-11-28-survival-supervision-evaluation-report.pdf) | Candidate results, DeSurv comparison, recovery threshold sensitivity, and locked exploratory PDAC evaluation | follow-up to the registered screen |
 | 2026-11-28 | [survival-supervision-screen-findings](2026-11-28-survival-supervision-screen-findings.md) | Paired near-threshold simulation of eight ways to increase survival influence | no candidate reached the primary recovery criterion |
 | 2026-11-20 | [supervision-influence-brainstorm-findings](2026-11-20-supervision-influence-brainstorm-findings.md) | Why survival has no influence on the loadings at w_S = 1 and why large weights fail (overfitting through low-variance expression directions, amplified by noise-precision collapse; break-even weight about 110), DeSurv's optimizer, literature, a weight-grid spike, and ranked candidate fixes | complete; for discussion, nothing adopted |
 | 2026-11-14 | [bounded-risk-findings](2026-11-14-bounded-risk-findings.md) | S-17 fixed-prior supervision, risk stability and conditional evaluation gates | complete under registered stop; 24 cases, no qualifying scale, 1,611 audit checks and 879 tests pass; independent review passes; no adoption |
