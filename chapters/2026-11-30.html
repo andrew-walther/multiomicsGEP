@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-515c0a5715c880e5e18138ecbb532a09.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-e196add9810e8777687702019779b7d3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -270,7 +270,7 @@ window.Quarto = {
   <li><a href="#rashid-lab-meeting-update-december-3rd-2026" id="toc-rashid-lab-meeting-update-december-3rd-2026" class="nav-link" data-scroll-target="#rashid-lab-meeting-update-december-3rd-2026"><span class="header-section-number">17.2</span> Rashid Lab Meeting Update (December 3rd, 2026)</a>
   <ul class="collapse">
   <li><a href="#progress" id="toc-progress" class="nav-link" data-scroll-target="#progress"><span class="header-section-number">17.2.1</span> Progress</a></li>
-  <li><a href="#open-issues-and-where-feedback-would-help" id="toc-open-issues-and-where-feedback-would-help" class="nav-link" data-scroll-target="#open-issues-and-where-feedback-would-help"><span class="header-section-number">17.2.2</span> Open issues and where feedback would help</a></li>
+  <li><a href="#questions-for-the-lab" id="toc-questions-for-the-lab" class="nav-link" data-scroll-target="#questions-for-the-lab"><span class="header-section-number">17.2.2</span> Questions for the lab</a></li>
   </ul></li>
   <li><a href="#survival-supervision-the-november-28-candidate-screen" id="toc-survival-supervision-the-november-28-candidate-screen" class="nav-link" data-scroll-target="#survival-supervision-the-november-28-candidate-screen"><span class="header-section-number">17.3</span> Survival supervision: the November 28 candidate screen</a>
   <ul class="collapse">
@@ -329,9 +329,13 @@ window.Quarto = {
 <li>The separate ridge-Cox direction improved prediction in simulation. In PDAC, the added coefficient was active in 2 of 5 training folds. Its pair-weighted external C was 0.0161 below EBMF plus Cox (95% paired donor-bootstrap interval for the difference −0.0301 to −0.0015).</li>
 </ul>
 </section>
-<section id="open-issues-and-where-feedback-would-help" class="level3" data-number="17.2.2">
-<h3 data-number="17.2.2" class="anchored" data-anchor-id="open-issues-and-where-feedback-would-help"><span class="header-section-number">17.2.2</span> Open issues and where feedback would help</h3>
-<p>In the next simulation, we propose comparing how closely the loadings match the planted program and how many top-ranked genes are planted markers before and after permuting survival. We would report coefficient activity and risk direction separately and use the saved PDAC precision-share bound as a reference for one simulation cell. Would that comparison convince the lab that survival changes the programs, and how large a change would matter?</p>
+<section id="questions-for-the-lab" class="level3" data-number="17.2.2">
+<h3 data-number="17.2.2" class="anchored" data-anchor-id="questions-for-the-lab"><span class="header-section-number">17.2.2</span> Questions for the lab</h3>
+<p>At the current weight, the saved PDAC fit puts survival’s contribution to loading precision at no more than about 0.015%. The proposed simulation keeps that weight fixed. It varies how strongly the planted program predicts survival and how much expression variance it explains. Within each simulated dataset, we fit the same expression with the original and shuffled survival outcomes. One setting would use the PDAC precision bound as a reference.</p>
+<ol type="1">
+<li>How much closer to the planted program would the loadings need to move for the change to matter? For the top-50 gene list, the draft margin is one extra planted gene on average. Is that a meaningful improvement?</li>
+<li>Would three settings be enough for a first pass? The smaller grid would use one setting referenced to PDAC, one with weaker signal and one with stronger signal. The full grid would show how survival strength and expression variance each affect loading alignment and gene-list precision.</li>
+</ol>
 <!-- Sources: 2026-11-29-supervision-fresh-simulation-plan.md and 2026-11-28-survival-supervision-evaluation-report.qmd. -->
 </section>
 </section>
@@ -538,10 +542,10 @@ Figure&nbsp;17.3: Within-cohort training CV C averaged across folds. External C 
 <section id="open-items" class="level2" data-number="17.5">
 <h2 data-number="17.5" class="anchored" data-anchor-id="open-items"><span class="header-section-number">17.5</span> Open items</h2>
 <ul>
-<li>Develop stronger loading supervision first. Require weak-program recovery, specificity and convergence before PDAC training CV.</li>
-<li>Review the <a href="https://github.com/andrew-walther/multiomicsGEP/blob/ssbmf/survival-supervision-yfb/docs/plans/2026-11-29-supervision-fresh-simulation-plan.md">draft fresh-simulation registration</a>, including the effect sizes that would matter, the PDAC calibration and the grid size. It awaits Andrew’s approval.</li>
-<li>Quantify the simulation-to-PDAC precision-share comparison (A3) once the required posterior moments are available. The primary cell’s oracle C of 0.680 uses true risks under an uncensored model. The PDAC CV estimates use fitted scores and comparable pairs under censoring. The relative strength of the underlying survival signal remains unresolved.</li>
-<li>Keep work on balancing expression and methylation paused until the supervision work has a direction.</li>
+<li>Agree on what loading and gene-list improvements would matter, then choose the grid and approve the calibration rules in the <a href="https://github.com/andrew-walther/multiomicsGEP/blob/ssbmf/survival-supervision-yfb/docs/plans/2026-11-29-supervision-fresh-simulation-plan.md">draft simulation plan</a>.</li>
+<li>Save the posterior moments needed to estimate how much loading precision comes from survival in the simulation and compare it with the PDAC bound (A3). This will show where the simulated settings fall relative to the saved PDAC reference.</li>
+<li>For any method proposed to strengthen supervision, check weak-program recovery, false activity and convergence before moving to PDAC training CV.</li>
+<li>Return to balancing expression and methylation once there is a direction for survival supervision.</li>
 </ul>
 <!-- Sources: current-state.qmd, November 20 open items, 2026-11-29-supervision-fresh-simulation-plan.md, 2026-11-28-survival-supervision-evaluation-report.qmd and share_bridge.csv. -->
 
