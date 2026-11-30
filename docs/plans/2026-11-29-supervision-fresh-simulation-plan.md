@@ -12,19 +12,19 @@ each arm on the same expression with the original survival outcomes and
 with a shared permutation of the time and event pairs. Use the same
 validation expression and keep its outcomes fixed for prediction.
 
-For each metric (m), calculate the four-way contrast within seed,
+For each metric $m$, calculate the four-way contrast within seed.
 
-[
-D_m = (m_{mathrm{YFB,real}}-m_{mathrm{YFB,perm}})
-      -(m_{mathrm{EBMF,real}}-m_{mathrm{EBMF,perm}}).
-]
+$$
+D_m = (m_{\mathrm{YFB,real}}-m_{\mathrm{YFB,perm}})
+      -(m_{\mathrm{EBMF,real}}-m_{\mathrm{EBMF,perm}}).
+$$
 
-The primary estimand is the mean of (D_m) for Fisher z of the absolute
+The primary estimand is the mean of $D_m$ for Fisher z of the absolute
 Pearson correlation between the planted weak loading and its assigned
 column. Match the three planted columns jointly to distinct fitted
 columns by maximizing their total absolute correlations. The November 28
-result persisted under this assignment and fitted-span (R^2). The
-one-to-one rule also identifies a single gene list. Report span (R^2)
+result persisted under this assignment and fitted-span $R^2$. The
+one-to-one rule also identifies a single gene list. Report span $R^2$
 as a secondary check.
 
 The co-primary estimands are the same paired contrasts in the fraction
@@ -76,7 +76,7 @@ list on average. At 300 genes, 0.01 is three extra planted genes.
 Use 132 fresh paired seeds per cell, 296001 through 296132, with the same
 seed paired across methods and survival assignments. The planning target
 is at least 90% probability of clearing all three margins under the listed
-alternatives. Power each paired t test at (1 - 0.10/3) with one-sided
+alternatives. Power each paired t test at $1 - 0.10/3$ with one-sided
 alpha 0.05 and effect equal to the alternative minus the margin. The
 largest resulting sample size gives the joint target by the union bound.
 The first two SDs are the larger of the best-match SD and the corresponding
