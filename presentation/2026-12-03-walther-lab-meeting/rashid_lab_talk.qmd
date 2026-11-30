@@ -951,3 +951,15 @@ $$
 
 <!-- Submitted Chapter 4, Table tab:programs and lines 389–449. -->
 :::
+
+## Backup &middot; Where survival enters the factorization {.backup-slide data-menu-title="B: Model architecture" data-footer-part="Backup"}
+
+<img src="../prelim-slides/figures/supervision-states.svg" alt="Three models showing where survival can influence the gene loadings" style="display:block;margin:0 auto;width:auto!important;height:875px!important;max-width:100%;max-height:875px!important;object-fit:contain">
+
+<p class="fig-note">EBMF followed by Cox uses fixed loadings. At unit weight, survival has little influence on the working SSBMF loadings.</p>
+
+::: {.notes}
+- Top panel. The historical two-step benchmark learns gene loadings from expression and uses the projected scores in Cox regression. Survival does not feed back into the loadings.
+- Middle panel. The working single-modality SSBMF fit, called YFB in the code, uses the projected scores YF in the Cox model. The Cox term can then enter the update for the gene loadings F.
+- Bottom panel. The proposed multimodal extension shares patient scores across data types and estimates separate loadings for each type.
+:::
