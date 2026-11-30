@@ -108,6 +108,17 @@ PDAC_DATA_ROOT="$PWD/data/PDAC_data" Rscript results/benchmark_sim/run_survival_
 quarto render docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd
 ```
 
+The saved-fit review adds seed-paired permutation contrasts, matching and
+signal-strength checks, and training-only diagnostics for the separate
+ridge direction. It needs the existing simulation checkpoints and frozen
+PDAC folds. It re-estimates ridge and Cox terms on fixed expression.
+Outputs are aggregate CSVs beside the original follow-up tables.
+
+```sh
+Rscript results/benchmark_sim/summarize_survival_gate_sensitivity.R --review
+Rscript results/benchmark_sim/run_survival_gate_pdac.R diagnostics
+```
+
 Rebuild the [November 30 progress book figures](docs/progress_book/chapters/2026-11-30.qmd)
 from the saved aggregate CSVs with ggplot2. This command requires no fit
 checkpoints or patient-level data.

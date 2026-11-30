@@ -20,6 +20,11 @@ The seven fitted candidates each recovered zero of 30 programs in the primary
 realistic-signal cell. The eighth candidate, share targeting, could not
 calculate a weight from its pilot. The two signed comparators also recovered
 zero.
+The paired follow-up finds partial alignment for unit-weight YFB when the
+original survival outcomes replace permuted outcomes on the same expression.
+
+[Paired permutation results](https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/permutation_contrast.csv)
+
 The separate ridge-Cox program had the highest mean validation C, 0.589.
 Its mean paired gain over unit-weight YFB was 0.016, with a descriptive 95%
 interval from 0.001 to 0.030. Its mean best-match correlation with the planted loading direction was 0.230,
@@ -82,7 +87,7 @@ arise from the prior, the choice of data used for the fit, or overfitting. The r
 a distinct, reproducible survival-associated loading direction after accounting
 for sign and permutation.
 
-[Registered design and advancement criteria](../plans/2026-11-28-survival-supervision-screen-plan.md)
+[Registered design and advancement criteria](https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/docs/plans/2026-11-28-survival-supervision-screen-plan.md)
 
 ## Candidate definitions
 
@@ -243,11 +248,11 @@ training spectral scale, sign and permutation alignment, Cox scores with ties,
 and the advancement rule. The repository regression suite passed 879 tests.
 It emitted the expected bounded-coefficient optimizer fallback warning.
 
-- [Per-dataset metrics](../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/evaluate.csv)
-- [Cell summaries](../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/summary.csv)
-- [Paired comparisons](../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/paired.csv)
-- [Advancement decisions](../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/gates.csv)
-- [Separate-program attribution](../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/separate_attribution.csv)
+- [Per-dataset metrics](https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/evaluate.csv)
+- [Cell summaries](https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/summary.csv)
+- [Paired comparisons](https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/paired.csv)
+- [Advancement decisions](https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/gates.csv)
+- [Separate-program attribution](https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/separate_attribution.csv)
 
 | Code | Inputs and calculation | Output and interpretation |
 |---|---|---|
