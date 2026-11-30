@@ -1,9 +1,12 @@
 # Current project state {.unnumbered}
 
-Updated November 28, 2026. The working model is YFB at K = 5 with point-Laplace
+The working model is YFB at K = 5 with point-Laplace
 scores and loadings, per-program Normal survival coefficients, pooled TCGA and CPTAC
 training, per-cohort z-scores on 2,218 genes and w_S = 1. The
-[November 30 chapter](chapters/2026-11-30.qmd) reports the current evidence.
+[November 30 chapter](chapters/2026-11-30.qmd) shows the latest simulation and
+exploratory PDAC results. The first priority is to give survival enough
+influence to recover a weak prognostic loading while maintaining stable
+fits and low false activity.
 
 ## Research status
 
@@ -15,29 +18,24 @@ training, per-cohort z-scores on 2,218 genes and w_S = 1. The
 | Done | Single-modality methylation fit | Shares two strong axes with expression (canonical correlations about 0.9) and adds a recurring methylation-specific, immune-like program from about 50k CpGs. Prediction is lower than expression |
 | Done | Feature-group fitter and initial joint evaluation | Joint TCGA comparison is not validated by simulation, with no added prediction or joint-only program. The weight path is done and the multimodal work is paused. At balanced feature counts separate priors matched one-modality programs more often, but no fit recovered all three planted programs and a general advantage was not established. In TCGA, methylation dominates several shared programs. In simulation, likelihood weights empty the methylation loadings |
 | Done | Share-targeted survival weight and fixed β prior | Neither adopted. Only small targets converged, and the loadings did not change. w_S = 1 stays |
-| Done | Eight candidate supervision fixes | Zero of 30 weak-program recoveries under realistic survival for each candidate in the [November 28 screen](../findings/2026-11-28-survival-supervision-screen-findings.md) |
-| Done | Exploratory recovery and PDAC follow-up | Recovery sensitivity, fixed-arm training CV and external scoring reported in the [evaluation report](../findings/2026-11-28-survival-supervision-evaluation-report.qmd) |
-| Next | Stronger loading supervision (first priority) | Require weak-program recovery, specificity and convergence before PDAC training CV |
+| Done | Eight candidate supervision changes | Seven candidates fit successfully and each recovered 0 of 30 weak programs in the realistic-signal condition at the study cutoff. Share targeting had no usable pilot |
+| Done | Recovery sensitivity and exploratory PDAC comparison | Lower cutoffs show partial alignment. The separate ridge-Cox direction improved concordance in simulation and had the lowest concordance in the exploratory PDAC comparison |
+| Next | Stronger loading supervision (first priority) | Choose the loading correlation and coefficient rules before a fresh simulation. Require recovery, low false activity and convergence before PDAC training CV |
 | Paused | Multimodal modality balance (after supervision) | Next ideas in [balance-ideas notes](https://github.com/andrew-walther/multiomicsGEP/blob/main/docs/notes/2026-11-13-multimodal-balance-ideas-notes.md), starting with weighting methylation only in the score update |
 | Later | Cohort-stratified fit and scale-robust identification of empty programs | Evaluate on training data before external scoring |
 | Later | R package and final analysis snapshot | Follow methodological evaluation and final model decisions |
 
-The sections below preserve earlier model diagrams and technical notes. Their
-nonnegative reconstruction and historical priors describe previous configurations,
-not the working rank-5 model. The checklist counts completed diagnostics separately
-from evidence still needed for a final method.
-
 ## Model architecture
 
-![Three model states showing matrix dimensions, paired survival outcomes, and where supervision enters.](figures/supervision-states.svg)
+![Historical projection-only benchmark, single-modality supervision, and proposed multimodal extension. The middle panel shows the survival-to-loading connection in YFB.](figures/supervision-states.svg)
 
-The historical YFB configuration estimates molecular loadings without survival
-feedback and uses projected expression to estimate survival coefficients. The
-target YFB formulation lets Cox information influence $F$. In LB, the Cox
-predictor depends directly on $L$. A unified extension uses shared patient
-scores and modality-specific loadings, priors, and noise. A result at $M=1$
-must meet the same recovery, false-activity and convergence criteria before the
-unified fitter becomes the common implementation.
+The historical YFB benchmark estimated the loadings from expression alone
+and used projected expression to fit survival coefficients. In the working
+signed YFB model, the Cox term can influence $F$. At unit weight, its
+contribution to the loading update is small. In LB, the Cox predictor uses
+the latent patient scores $L$ directly. The proposed multimodal model shares
+$L$ across modalities and estimates separate loadings, priors and noise for
+each block.
 
 The comparison draws on the visual separation of reconstruction and Cox
 regression in Young et al., DeSurv Figure 1. Figure 2 and supplement Figures
@@ -52,9 +50,8 @@ and research goals. The DeSurv figures are available in the [DeSurv reproduction
 In the two-step baseline, EBMF learns molecular factors from expression.
 Cox regression then estimates coefficients for expression projected onto those
 fixed loadings. Coefficient shrinkage can select scores for prediction while
-the factor loadings stay fixed. In the proposed joint model, Cox information
-enters the factor updates themselves. YFB targets the feature loadings through
-the expression projection. LB supplies direct survival information to the
+the factor loadings stay fixed. In joint YFB, Cox information enters the
+loading update through the expression projection. LB supplies direct survival information to the
 patient scores, with an indirect effect on loadings through reconstruction.
 LB prediction estimates a new patient’s activities from expression
 with the training loadings fixed. Joint updates can change which programs
@@ -69,9 +66,20 @@ false activity and convergence in simulation.
 
 ## Fitting and prediction
 
+### Working signed YFB fit
+
+The expression model is $Y = LF^\top + E$, with $L$ the patient scores and
+$F$ the gene loadings. The Cox log-risk predictor is $\eta = (YF)\beta$.
+Both terms use the within-cohort standardized expression matrix. The model
+uses point-Laplace priors for $L$ and $F$ and a Normal prior for each survival
+coefficient $\beta_k$. For a new standardized expression row, the frozen
+loadings and coefficients give the score $Y_{\mathrm{new}}F\beta$.
+
+### Experimental nonnegative fitter
+
 ![The variational objective and one sweep of the experimental YFB fitter.](figures/variational-updates.svg)
 
-### Sampling model and empirical Bayes priors
+#### Sampling model and empirical Bayes priors
 
 For $n$ patients, $p$ molecular features and $K$ factors, let
 $Y\in\mathbb R^{n\times p}$, $L\in\mathbb R^{n\times K}$ and
@@ -127,7 +135,7 @@ the fixed-noise diagnostic. In the multimodal extension, each input block
 $Y^{(m)}$ has its own $F^{(m)}$, loading prior and precision, with a shared
 $L$. The allowed loading prior family can differ by modality.
 
-### Variational fitting criterion
+#### Variational fitting criterion
 
 Let $q=q_Lq_Fq_\beta$ denote the factorized variational approximation, and
 let $G_L,G_F,G_\beta$ denote the corresponding product priors above.
@@ -157,6 +165,8 @@ while still fitting survival coefficients. The completed canonical-fitter simula
 input and measured loading recovery, false activity and convergence. See the
 [November 6 chapter](chapters/2026-11-06.qmd) for results.
 
+### Held-out scoring
+
 ![YFB held-out prediction from feature alignment through C-index.](figures/held-out-prediction.svg)
 
 Training fixes the loading matrix, its column norms where used, and survival
@@ -167,6 +177,19 @@ score for each patient. Concordance evaluates the ordering of comparable
 observed survival pairs using the training-fixed risk orientation.
 
 ## Evidence
+
+### Current survival supervision results
+
+At unit survival weight, the mean aligned loading correlation between YFB
+and EBMF was 0.999996 on the full PDAC training data. In the November 28
+simulation, the separate ridge-Cox direction improved mean held-out C by
+0.016 over unit-weight YFB. Its loading aligned weakly with the planted
+program. On the exploratory PDAC comparison, pair-weighted external C
+was 0.633 for EBMF plus Cox, 0.628 for YFB and 0.617 for the separate
+ridge-Cox arm. The [November 30 chapter](chapters/2026-11-30.qmd) shows
+the candidate results, sensitivity to the loading cutoff and PDAC scores.
+
+### Historical benchmarks and numerical diagnostics
 
 | Result | What it establishes |
 |---|---|
@@ -233,8 +256,8 @@ for the final method.
 
 - [x] Complete the corrected shared-loading grid and report recovery, false activity, and nonconvergence. The tested weights did not meet all criteria.
 - [x] Complete matched mechanism diagnostics with fixed and adaptive noise and explicit stall reporting. See the [October 30 evidence](chapters/2026-10-30.qmd).
-- [x] Evaluate eight candidate changes in the realistic survival setting. None passed the recovery gate. See the [November 28 screen](../findings/2026-11-28-survival-supervision-screen-findings.md).
-- [x] Compare recovery definitions and run the fixed exploratory PDAC validation pipeline. See the [evaluation report](../findings/2026-11-28-survival-supervision-evaluation-report.qmd).
+- [x] Evaluate eight candidate changes in the realistic survival setting. None met the study recovery criterion. See the [November 30 chapter](chapters/2026-11-30.qmd#candidate-results).
+- [x] Compare recovery definitions and score fixed models in exploratory PDAC analyses. See the [November 30 chapter](chapters/2026-11-30.qmd#exploratory-pdac-follow-up).
 - [ ] Show final-method recovery and held-out discrimination under strong, weak, and mixed prognostic signals against matched unsupervised and survival baselines. Include rank recovery and replicate uncertainty.
 - [ ] Verify null false activity, convergence across seeds, and stability across restarts. Use a null design with zero survival signal. Partly done: Permuted-survival nulls (0.2 to 1.1 false actives per dataset).
 

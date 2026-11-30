@@ -273,10 +273,15 @@ window.Quarto = {
   </ul></li>
   <li><a href="#fitting-and-prediction" id="toc-fitting-and-prediction" class="nav-link" data-scroll-target="#fitting-and-prediction">Fitting and prediction</a>
   <ul class="collapse">
-  <li><a href="#sampling-model-and-empirical-bayes-priors" id="toc-sampling-model-and-empirical-bayes-priors" class="nav-link" data-scroll-target="#sampling-model-and-empirical-bayes-priors">Sampling model and empirical Bayes priors</a></li>
-  <li><a href="#variational-fitting-criterion" id="toc-variational-fitting-criterion" class="nav-link" data-scroll-target="#variational-fitting-criterion">Variational fitting criterion</a></li>
+  <li><a href="#working-signed-yfb-fit" id="toc-working-signed-yfb-fit" class="nav-link" data-scroll-target="#working-signed-yfb-fit">Working signed YFB fit</a></li>
+  <li><a href="#experimental-nonnegative-fitter" id="toc-experimental-nonnegative-fitter" class="nav-link" data-scroll-target="#experimental-nonnegative-fitter">Experimental nonnegative fitter</a></li>
+  <li><a href="#held-out-scoring" id="toc-held-out-scoring" class="nav-link" data-scroll-target="#held-out-scoring">Held-out scoring</a></li>
   </ul></li>
-  <li><a href="#evidence" id="toc-evidence" class="nav-link" data-scroll-target="#evidence">Evidence</a></li>
+  <li><a href="#evidence" id="toc-evidence" class="nav-link" data-scroll-target="#evidence">Evidence</a>
+  <ul class="collapse">
+  <li><a href="#current-survival-supervision-results" id="toc-current-survival-supervision-results" class="nav-link" data-scroll-target="#current-survival-supervision-results">Current survival supervision results</a></li>
+  <li><a href="#historical-benchmarks-and-numerical-diagnostics" id="toc-historical-benchmarks-and-numerical-diagnostics" class="nav-link" data-scroll-target="#historical-benchmarks-and-numerical-diagnostics">Historical benchmarks and numerical diagnostics</a></li>
+  </ul></li>
   <li><a href="#completed-results" id="toc-completed-results" class="nav-link" data-scroll-target="#completed-results">Completed Results</a>
   <ul class="collapse">
   <li><a href="#methodology" id="toc-methodology" class="nav-link" data-scroll-target="#methodology">Methodology</a></li>
@@ -312,7 +317,7 @@ window.Quarto = {
 </header>
 
 
-<p>Updated November 28, 2026. The working model is YFB at K = 5 with point-Laplace scores and loadings, per-program Normal survival coefficients, pooled TCGA and CPTAC training, per-cohort z-scores on 2,218 genes and w_S = 1. The <a href="./chapters/2026-11-30.html">November 30 chapter</a> reports the current evidence.</p>
+<p>The working model is YFB at K = 5 with point-Laplace scores and loadings, per-program Normal survival coefficients, pooled TCGA and CPTAC training, per-cohort z-scores on 2,218 genes and w_S = 1. The <a href="./chapters/2026-11-30.html">November 30 chapter</a> shows the latest simulation and exploratory PDAC results. The first priority is to give survival enough influence to recover a weak prognostic loading while maintaining stable fits and low false activity.</p>
 <section id="research-status" class="level2">
 <h2 class="anchored" data-anchor-id="research-status">Research status</h2>
 <table class="caption-top table">
@@ -356,18 +361,18 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td>Done</td>
-<td>Eight candidate supervision fixes</td>
-<td>Zero of 30 weak-program recoveries under realistic survival for each candidate in the <a href="../findings/2026-11-28-survival-supervision-screen-findings.md">November 28 screen</a></td>
+<td>Eight candidate supervision changes</td>
+<td>Seven candidates fit successfully and each recovered 0 of 30 weak programs in the realistic-signal condition at the study cutoff. Share targeting had no usable pilot</td>
 </tr>
 <tr class="even">
 <td>Done</td>
-<td>Exploratory recovery and PDAC follow-up</td>
-<td>Recovery sensitivity, fixed-arm training CV and external scoring reported in the <a href="../findings/2026-11-28-survival-supervision-evaluation-report.qmd">evaluation report</a></td>
+<td>Recovery sensitivity and exploratory PDAC comparison</td>
+<td>Lower cutoffs show partial alignment. The separate ridge-Cox direction improved concordance in simulation and had the lowest concordance in the exploratory PDAC comparison</td>
 </tr>
 <tr class="odd">
 <td>Next</td>
 <td>Stronger loading supervision (first priority)</td>
-<td>Require weak-program recovery, specificity and convergence before PDAC training CV</td>
+<td>Choose the loading correlation and coefficient rules before a fresh simulation. Require recovery, low false activity and convergence before PDAC training CV</td>
 </tr>
 <tr class="even">
 <td>Paused</td>
@@ -386,17 +391,16 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>The sections below preserve earlier model diagrams and technical notes. Their nonnegative reconstruction and historical priors describe previous configurations, not the working rank-5 model. The checklist counts completed diagnostics separately from evidence still needed for a final method.</p>
 </section>
 <section id="model-architecture" class="level2">
 <h2 class="anchored" data-anchor-id="model-architecture">Model architecture</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/supervision-states.svg" class="img-fluid figure-img"></p>
-<figcaption>Three model states showing matrix dimensions, paired survival outcomes, and where supervision enters.</figcaption>
+<figcaption>Historical projection-only benchmark, single-modality supervision, and proposed multimodal extension. The middle panel shows the survival-to-loading connection in YFB.</figcaption>
 </figure>
 </div>
-<p>The historical YFB configuration estimates molecular loadings without survival feedback and uses projected expression to estimate survival coefficients. The target YFB formulation lets Cox information influence <span class="math inline">\(F\)</span>. In LB, the Cox predictor depends directly on <span class="math inline">\(L\)</span>. A unified extension uses shared patient scores and modality-specific loadings, priors, and noise. A result at <span class="math inline">\(M=1\)</span> must meet the same recovery, false-activity and convergence criteria before the unified fitter becomes the common implementation.</p>
+<p>The historical YFB benchmark estimated the loadings from expression alone and used projected expression to fit survival coefficients. In the working signed YFB model, the Cox term can influence <span class="math inline">\(F\)</span>. At unit weight, its contribution to the loading update is small. In LB, the Cox predictor uses the latent patient scores <span class="math inline">\(L\)</span> directly. The proposed multimodal model shares <span class="math inline">\(L\)</span> across modalities and estimates separate loadings, priors and noise for each block.</p>
 <p>The comparison draws on the visual separation of reconstruction and Cox regression in Young et al., DeSurv Figure 1. Figure 2 and supplement Figures S1–S3 motivate separating convergence, recovery and held-out performance in the evidence section. The diagrams depict this project’s EBMF implementations and research goals. The DeSurv figures are available in the <a href="https://github.com/rashidlab/DeSurv-paper">DeSurv reproduction materials</a>.</p>
 <section id="two-step-versus-joint-fitting" class="level3">
 <h3 class="anchored" data-anchor-id="two-step-versus-joint-fitting">Two-step versus joint fitting</h3>
@@ -406,20 +410,26 @@ window.Quarto = {
 <figcaption>Two-step EBMF followed by Cox compared with proposed joint EBMF and Cox. The dashed arrow indicates survival feedback during factor learning.</figcaption>
 </figure>
 </div>
-<p>In the two-step baseline, EBMF learns molecular factors from expression. Cox regression then estimates coefficients for expression projected onto those fixed loadings. Coefficient shrinkage can select scores for prediction while the factor loadings stay fixed. In the proposed joint model, Cox information enters the factor updates themselves. YFB targets the feature loadings through the expression projection. LB supplies direct survival information to the patient scores, with an indirect effect on loadings through reconstruction. LB prediction estimates a new patient’s activities from expression with the training loadings fixed. Joint updates can change which programs are recovered at a fixed starting rank.</p>
+<p>In the two-step baseline, EBMF learns molecular factors from expression. Cox regression then estimates coefficients for expression projected onto those fixed loadings. Coefficient shrinkage can select scores for prediction while the factor loadings stay fixed. In joint YFB, Cox information enters the loading update through the expression projection. LB supplies direct survival information to the patient scores, with an indirect effect on loadings through reconstruction. LB prediction estimates a new patient’s activities from expression with the training loadings fixed. Joint updates can change which programs are recovered at a fixed starting rank.</p>
 <p>The historical YFB benchmark had zero survival feedback into the loadings. It uses its own priors and selection procedure, so it is distinct from the two-step comparator. Its external discrimination serves as the predictive reference. Testing the value of joint supervision requires matched two-step and joint fits with the same training splits and held-out evaluation, plus planted-factor recovery, false activity and convergence in simulation.</p>
 </section>
 </section>
 <section id="fitting-and-prediction" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-and-prediction">Fitting and prediction</h2>
+<section id="working-signed-yfb-fit" class="level3">
+<h3 class="anchored" data-anchor-id="working-signed-yfb-fit">Working signed YFB fit</h3>
+<p>The expression model is <span class="math inline">\(Y = LF^\top + E\)</span>, with <span class="math inline">\(L\)</span> the patient scores and <span class="math inline">\(F\)</span> the gene loadings. The Cox log-risk predictor is <span class="math inline">\(\eta = (YF)\beta\)</span>. Both terms use the within-cohort standardized expression matrix. The model uses point-Laplace priors for <span class="math inline">\(L\)</span> and <span class="math inline">\(F\)</span> and a Normal prior for each survival coefficient <span class="math inline">\(\beta_k\)</span>. For a new standardized expression row, the frozen loadings and coefficients give the score <span class="math inline">\(Y_{\mathrm{new}}F\beta\)</span>.</p>
+</section>
+<section id="experimental-nonnegative-fitter" class="level3">
+<h3 class="anchored" data-anchor-id="experimental-nonnegative-fitter">Experimental nonnegative fitter</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/variational-updates.svg" class="img-fluid figure-img"></p>
 <figcaption>The variational objective and one sweep of the experimental YFB fitter.</figcaption>
 </figure>
 </div>
-<section id="sampling-model-and-empirical-bayes-priors" class="level3">
-<h3 class="anchored" data-anchor-id="sampling-model-and-empirical-bayes-priors">Sampling model and empirical Bayes priors</h3>
+<section id="sampling-model-and-empirical-bayes-priors" class="level4">
+<h4 class="anchored" data-anchor-id="sampling-model-and-empirical-bayes-priors">Sampling model and empirical Bayes priors</h4>
 <p>For <span class="math inline">\(n\)</span> patients, <span class="math inline">\(p\)</span> molecular features and <span class="math inline">\(K\)</span> factors, let <span class="math inline">\(Y\in\mathbb R^{n\times p}\)</span>, <span class="math inline">\(L\in\mathbb R^{n\times K}\)</span> and <span class="math inline">\(F\in\mathbb R^{p\times K}\)</span>. The experimental single-modality fitter uses</p>
 <p><span class="math display">\[
 Y_{ij}\mid L,F,\tau_j\sim
@@ -447,8 +457,8 @@ F_{jk}\mid g_{Fk}&amp;\sim g_{Fk}=(1-\pi_{Fk})\delta_0+
 \]</span></p>
 <p>The atom <span class="math inline">\(\delta_0\)</span> places a point mass at zero, the <span class="math inline">\(\pi\)</span>’s are slab probabilities, and the exponential parameters are rates. The fitter estimates the prior parameters by empirical Bayes. The default experimental coefficient fit bounds its shared prior parameters. Precision <span class="math inline">\(\tau_j\)</span> is a point estimate updated from expected squared residuals, or held fixed in the fixed-noise diagnostic. In the multimodal extension, each input block <span class="math inline">\(Y^{(m)}\)</span> has its own <span class="math inline">\(F^{(m)}\)</span>, loading prior and precision, with a shared <span class="math inline">\(L\)</span>. The allowed loading prior family can differ by modality.</p>
 </section>
-<section id="variational-fitting-criterion" class="level3">
-<h3 class="anchored" data-anchor-id="variational-fitting-criterion">Variational fitting criterion</h3>
+<section id="variational-fitting-criterion" class="level4">
+<h4 class="anchored" data-anchor-id="variational-fitting-criterion">Variational fitting criterion</h4>
 <p>Let <span class="math inline">\(q=q_Lq_Fq_\beta\)</span> denote the factorized variational approximation, and let <span class="math inline">\(G_L,G_F,G_\beta\)</span> denote the corresponding product priors above. For positive survival weight <span class="math inline">\(\gamma\)</span>, the <strong>unguarded</strong> experimental fit monitors the following local approximation:</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -462,6 +472,10 @@ F_{jk}\mid g_{Fk}&amp;\sim g_{Fk}=(1-\pi_{Fk})\delta_0+
 \end{aligned}
 \]</span></p>
 <p>The <span class="math inline">\(w_i\)</span> are the diagonal working curvatures. The Gaussian expectation uses posterior moments of both <span class="math inline">\(L\)</span> and <span class="math inline">\(F\)</span>. This is a Cox working approximation, with a separate bound-based acceptance criterion in guarded runs. The bound holds with the projection scale fixed. Recomputing that scale between sweeps changes the criterion and limits what acceptance guarantees. The sweep computes Cox working quantities, updates <span class="math inline">\(L,F,\beta\)</span> by factor, canonicalizes the factor scales and updates free precision. The frozen historical benchmark used zero loading feedback (<span class="math inline">\(\alpha_F=0\)</span>) while still fitting survival coefficients. The completed canonical-fitter simulation varied the survival weight on z-scored input and measured loading recovery, false activity and convergence. See the <a href="./chapters/2026-11-06.html">November 6 chapter</a> for results.</p>
+</section>
+</section>
+<section id="held-out-scoring" class="level3">
+<h3 class="anchored" data-anchor-id="held-out-scoring">Held-out scoring</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="figures/held-out-prediction.svg" class="img-fluid figure-img"></p>
@@ -473,6 +487,12 @@ F_{jk}\mid g_{Fk}&amp;\sim g_{Fk}=(1-\pi_{Fk})\delta_0+
 </section>
 <section id="evidence" class="level2">
 <h2 class="anchored" data-anchor-id="evidence">Evidence</h2>
+<section id="current-survival-supervision-results" class="level3">
+<h3 class="anchored" data-anchor-id="current-survival-supervision-results">Current survival supervision results</h3>
+<p>At unit survival weight, the mean aligned loading correlation between YFB and EBMF was 0.999996 on the full PDAC training data. In the November 28 simulation, the separate ridge-Cox direction improved mean held-out C by 0.016 over unit-weight YFB. Its loading aligned weakly with the planted program. On the exploratory PDAC comparison, pair-weighted external C was 0.633 for EBMF plus Cox, 0.628 for YFB and 0.617 for the separate ridge-Cox arm. The <a href="./chapters/2026-11-30.html">November 30 chapter</a> shows the candidate results, sensitivity to the loading cutoff and PDAC scores.</p>
+</section>
+<section id="historical-benchmarks-and-numerical-diagnostics" class="level3">
+<h3 class="anchored" data-anchor-id="historical-benchmarks-and-numerical-diagnostics">Historical benchmarks and numerical diagnostics</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -516,6 +536,7 @@ Inspect the fixed diagnostic replays
 <p>These traces follow selected saved designs and are deterministic replays. Read the October 30 chapter for the normalization and the replay conditions.</p>
 </details>
 </section>
+</section>
 <section id="completed-results" class="level2">
 <h2 class="anchored" data-anchor-id="completed-results">Completed Results</h2>
 <progress value="16" max="27" aria-label="Evidence items completed">
@@ -537,8 +558,8 @@ Inspect the fixed diagnostic replays
 <ul class="task-list">
 <li><label><input type="checkbox" checked="">Complete the corrected shared-loading grid and report recovery, false activity, and nonconvergence. The tested weights did not meet all criteria.</label></li>
 <li><label><input type="checkbox" checked="">Complete matched mechanism diagnostics with fixed and adaptive noise and explicit stall reporting. See the <a href="./chapters/2026-10-30.html">October 30 evidence</a>.</label></li>
-<li><label><input type="checkbox" checked="">Evaluate eight candidate changes in the realistic survival setting. None passed the recovery gate. See the <a href="../findings/2026-11-28-survival-supervision-screen-findings.md">November 28 screen</a>.</label></li>
-<li><label><input type="checkbox" checked="">Compare recovery definitions and run the fixed exploratory PDAC validation pipeline. See the <a href="../findings/2026-11-28-survival-supervision-evaluation-report.qmd">evaluation report</a>.</label></li>
+<li><label><input type="checkbox" checked="">Evaluate eight candidate changes in the realistic survival setting. None met the study recovery criterion. See the <a href="./chapters/2026-11-30.html#candidate-results">November 30 chapter</a>.</label></li>
+<li><label><input type="checkbox" checked="">Compare recovery definitions and score fixed models in exploratory PDAC analyses. See the <a href="./chapters/2026-11-30.html#exploratory-pdac-follow-up">November 30 chapter</a>.</label></li>
 <li><label><input type="checkbox">Show final-method recovery and held-out discrimination under strong, weak, and mixed prognostic signals against matched unsupervised and survival baselines. Include rank recovery and replicate uncertainty.</label></li>
 <li><label><input type="checkbox">Verify null false activity, convergence across seeds, and stability across restarts. Use a null design with zero survival signal. Partly done: Permuted-survival nulls (0.2 to 1.1 false actives per dataset).</label></li>
 </ul>
