@@ -1,0 +1,121 @@
+# November 30, 2026
+
+Most of November 20–29 went to preparation for the December 7 oral prelim. On November 28 we ran a registered simulation screen of survival supervision and followed it with a recovery sensitivity analysis and exploratory PDAC scoring.
+
+<!-- Dates: meeting and exam schedule in the chapter brief; git log c2fb4102, f2573836 and c2d64360 for the screen and follow-up. -->
+
+## Executive summary
+
+**Where things stand.** The working model is signed YFB at $K = 5$ and $w_S = 1$, where $w_S$ is the power on the Cox partial likelihood. The prelim documents call this fit SSBMF.
+
+<!-- Sources: current-state.qmd for rank and weight; November 20 chapter for prelim terminology; screen findings and summary.csv for items 1 and 2; evaluation report and pdac_structure.csv for item 3. -->
+
+**Key progress**
+
+1. **Guarding the updates improved convergence.** The guard yielded five more converged fits than the unguarded control at the same survival weight. Every guarded fit in the primary condition passed the objective check. None of the unguarded fits passed.
+2. **The signed model recovered the weak program under much stronger survival signal.** In the positive control, YFB recovered it in 11 of 30 datasets and EBMF plus Cox recovered it in none.
+3. **The working PDAC gene programs closely matched the unsupervised programs.** The mean aligned loading correlation between YFB and EBMF was 0.999996 in the full training fits.
+
+## Rashid Lab Meeting Update (December 3rd, 2026)
+
+### Progress
+
+We tested eight changes that could give survival more influence on the gene programs. The fitted candidates recovered none of the weak programs in the realistic-signal simulation under the registered rule. A separate ridge-Cox direction improved prediction in that simulation. Its performance and stability in the exploratory PDAC comparison gave little evidence of a reproducible prognostic program.
+
+### Open issues and where feedback would help
+
+The registered loading correlation cutoff of 0.7 has no recorded rationale. The evaluation report gives the counts at lower cutoffs. Guidance from the lab or the literature on a defensible cutoff for program recovery would help.
+
+<!-- Sources: 2026-11-28-survival-supervision-screen-findings.md, the registered plan, and 2026-11-28-survival-supervision-evaluation-report.qmd. Meeting date from the chapter brief and the December lab deck in commit 61aee625. -->
+
+## Survival supervision: the November 28 candidate screen
+
+At unit survival weight, the expression likelihood supplies almost all the loading precision. The survival share along any survival-active program was at most about 0.015% in the PDAC training fit. In the earlier simulation grid, raising $w_S$ to 10 erased a prognostic program and lowered held-out C by about 0.08 relative to EBMF plus Cox.
+
+<!-- Source: 2026-11-20-supervision-influence-brainstorm-findings.md, summary and sections 1 and 7. -->
+
+### Registered design
+
+Each dataset had 2,000 genes, 400 training observations and 120 independent validation observations. All fits used the working rank. Each condition used the same 30 seeds across methods. In the primary condition, the planted program accounted for a nominal 0.05% of expression variance and the true log hazard had training SD 0.8. The other conditions tested preservation at 0.1% variance, very strong survival signal and permuted survival. The main comparators were signed EBMF plus Cox and signed unit-weight YFB. The nonnegative variants had matched nonnegative controls.
+
+Recovery required a structural loading match with $\lvert r\rvert$ of at least 0.7 and a correctly oriented Cox coefficient at least 1.96 standard errors or posterior SDs from zero. Only converged fits counted toward advancement. A candidate had to recover the program in at least six more primary datasets than each signed reference and pass the preservation, convergence, objective, false-activity, concordance and calibration checks.
+
+<!-- Sources: 2026-11-28-survival-supervision-screen-plan.md and the Design section of 2026-11-28-survival-supervision-screen-findings.md. -->
+
+### Candidate results
+
+| Candidate | Tested change | Converged | Recovered | Mean structural $\lvert r\rvert$ | Mean held-out C |
+|---|---|---:|---:|---:|---:|
+| Spectral shrinkage | Shrink low-variance directions in the Cox input using the median squared singular value. | 30 | 0 | 0.028 | 0.562 |
+| Guarded ascent | Use conservative Cox curvature and retry rejected sweeps with smaller survival updates at Cox power 10. | 30 | 0 | 0.028 | 0.577 |
+| Fixed noise precision | Keep gene precisions from the expression-only fit fixed at Cox power 10. | 30 | 0 | 0.028 | 0.577 |
+| Separate program | Add a gene direction from ridge Cox with penalty 10,000 to four expression-only programs. | 30 | 0 | 0.230 | 0.589 |
+| Share-targeted weight | Use a unit-weight pilot to target a 1% survival share of loading precision. | 0 | 0 | Undefined | Undefined |
+| Tempered expression likelihood | Raise the Gaussian expression likelihood to power 0.5. | 30 | 0 | 0.028 | 0.578 |
+| Gaussian response feature | Append a null-Cox martingale residual as a feature with relative weight 10. | 30 | 0 | 0.184 | 0.577 |
+| Cox gene screen | Fit YFB on the 400 genes ranked highest by the absolute standardized Cox score statistic. | 30 | 0 | 0.250 | 0.582 |
+
+Share targeting could not compute a weight from its pilot, which had no usable survival-active program. The means use all finite values.
+
+<!-- Source: primary results and candidate definitions in 2026-11-28-survival-supervision-screen-findings.md; saved summary.csv in survival_candidate_screen_2026-11-28. -->
+
+The separate ridge-Cox arm gained 0.016 in mean held-out C over signed unit-weight YFB (descriptive 95% paired interval 0.001 to 0.030). Deleting the added term while keeping the other coefficients fixed reduced its mean held-out C to 0.561. The added loading aligned weakly with the planted program, with mean absolute correlation of 0.206.
+
+<!-- Sources: screen findings and paired.csv and separate_attribution.csv in survival_candidate_screen_2026-11-28. -->
+
+### Recovery cutoff sensitivity
+
+These descriptive counts use the original fits and retain the activity and sign rules.
+
+| Absolute loading cutoff | EBMF plus Cox | Unit-weight YFB | Separate program | Cox screen | Gaussian response |
+|---:|---:|---:|---:|---:|---:|
+| 0.70 | 0 | 0 | 0 | 0 | 0 |
+| 0.50 | 0 | 1 | 0 | 0 | 0 |
+| 0.40 | 2 | 4 | 2 | 0 | 0 |
+| 0.30 | 2 | 7 | 2 | 5 | 0 |
+| 0.25 | 3 | 12 | 3 | 14 | 0 |
+| 0.20 | 5 | 15 | 14 | 17 | 10 |
+| 0.15 | 9 | 19 | 18 | 21 | 15 |
+
+The highest observed cutoff where YFB gained six over EBMF plus Cox was 0.298916. Every candidate fell short of that margin over both signed references at every cutoff. The Cox screen gained at most four near 0.188. A four-dataset margin there would still leave the objective and held-out-C failures. The separate program gained at most two near 0.173, with 18 matches against 16 for YFB and 7 for EBMF plus Cox. When recovery required only correlation and sign, the separate arm reached the count margin near 0.203, with 21 matches against 15 and 5. These breakpoints are outside the registered rule.
+
+<!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd; recovery_thresholds.csv and recovery_breakpoints.csv in survival_gate_followup_2026-11-28. -->
+
+### Exploratory PDAC follow-up
+
+We compared the fixed specifications on five saved TCGA and CPTAC training folds and scored the frozen full-training fits on the five previously used external series. External C uses comparable pairs within each series and weights by their counts.
+
+| Fixed specification | Mean within-cohort training CV C | Pair-weighted external C |
+|---|---:|---:|
+| EBMF plus Cox | 0.645 | 0.633 |
+| Unit-weight YFB | 0.655 | 0.628 |
+| Separate ridge-Cox program | 0.636 | 0.617 |
+
+The separate arm's external C was 0.0161 lower than EBMF plus Cox (95% paired donor-bootstrap interval for the difference −0.0301 to −0.0015). Its added coefficient was active in two of five folds.
+
+<!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd; pdac_cv_summary.csv, pdac_external_pooled.csv and pdac_structure.csv in survival_gate_followup_2026-11-28. -->
+
+## Prelim preparation
+
+- Clarified the Chapter 4 model, simulation design and methylation result in the November 27 talk revisions.
+- Rebuilt the standalone Part III oral prelim deck.
+- Rebuilt the Rashid Lab deck for December 3.
+- Updated the committee question bank to match the standalone decks.
+
+<!-- Sources: git log and commit messages 2084c496, cefc538d, 61aee625 and 4dc1aab4. -->
+
+## Recent decisions
+
+- Keep the signed YFB fit at $w_S = 1$ because no candidate met the registered recovery criterion for advancement.
+- Require a reproducible change in the gene programs because a gain in concordance can occur with only partial alignment to a prognostic program.
+- Require updates that increase the fitting objective because larger survival weights had led to objective declines.
+
+<!-- Sources: DECISIONS.md (2026-11-28); 2026-11-20-supervision-influence-brainstorm-findings.md (2026-11-23 decisions). -->
+
+## Open items
+
+- Develop stronger loading supervision first. Require weak-program recovery, specificity and convergence before PDAC training CV.
+- Prespecify the recovery endpoint for fresh simulations. Report continuous loading correlation and top-gene precision alongside the recovery count.
+- Keep work on balancing expression and methylation paused until the supervision work has a direction.
+
+<!-- Sources: current-state.qmd, November 20 open items and 2026-11-28-survival-supervision-evaluation-report.qmd. -->
