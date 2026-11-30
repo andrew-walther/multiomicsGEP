@@ -59,6 +59,34 @@ remaining grid as signal-response estimates. The expected pattern is
 stronger alignment as survival signal increases, with little change in
 the paired permutation reference.
 
+## Grid options and compute
+
+| Option | Cells | Paired datasets | Arm evaluations before reuse | Estimated serial fit time |
+|---|---:|---:|---:|---:|
+| Full grid | Nine crossed cells plus the PDAC-calibrated cell | 1,320 | 10,560 | About 13 hours |
+| Reduced grid | PDAC-calibrated cell plus a weaker and a stronger bracket | 396 | 3,168 | About 4 hours |
+
+Use 132 paired seeds per cell in either option. For the reduced grid, use
+the 0.4 log-hazard SD and 0.05% variance cell as the proposed weaker
+bracket and the 0.8 SD and 0.5% variance cell as the proposed stronger
+bracket. Verify that those settings bracket the calibrated cell in the
+pilot. Freeze the brackets with that cell before evaluating the fresh seeds.
+The full grid estimates responses across both signal axes. The reduced
+grid compares the calibrated cell with two prespecified settings and
+leaves the separate contributions of the two signal axes unresolved.
+
+The estimate uses 9.36 seconds per outcome assignment from the mean
+sum of the four arm timers in the [saved screen timings](https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/evaluate.csv).
+The timer starts after the expression-only fit. Add about 8 seconds per
+assignment based on the median time for the [earlier rank-five expression-only fit](https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/yfb_near_threshold_k5_2026-11-19/metrics.csv)
+in the real-like, 0.05% and 0.1% cases. This gives about 35 seconds per
+paired seed before reusing the expression-only loadings. Eight parallel
+seed workers would take about 1.6 hours for the full grid or 0.5 hours
+for the reduced grid under ideal scheduling. These planning estimates
+exclude data generation, file I/O, the calibration pilot and the separate
+stability diagnostic. Actual wall time depends on convergence and the
+machine.
+
 ## Proposed margins and sample size
 
 On the primary cell, require each one-sided 95% lower paired Student t
@@ -107,12 +135,18 @@ do not enter the primary decision.
 
 Calibrate an additional ridge diagnostic in the simulation before using it
 for a PDAC decision. Compare fold-pair loading correlations and top-50
-overlaps against permutations that preserve the shared patients and
-fixed discovery subsets. Compare each fitted direction with the full EBMF
+overlaps against at least 200 shared outcome permutations per assessed
+dataset. Preserve shared patients and fixed discovery subsets. With five
+folds, the permutation component requires at least 1,000 ridge fits and
+1,000 Cox offset fits per assessed dataset. The minimum plus-one tail
+probability is about 0.005 with 200 draws. Specify the datasets and seed
+count for this diagnostic with the pilot before running it. Compare each
+fitted direction with the full EBMF
 span and re-estimate a four-program Cox score on the same coefficient
 subset to assess incremental CV concordance. Use the simulated truth
 and permutation cases to assess what those diagnostics can distinguish.
 
-**Approval needed.** Confirm the effect sizes and the calibration pilot,
-including what to do if too few unit-weight fits have an active program.
+**Approval needed.** Choose the full or reduced grid. Confirm the effect
+sizes, calibration pilot and stability diagnostic sample, including what to
+do if too few unit-weight fits have an active program.
 This registration has not been run.
