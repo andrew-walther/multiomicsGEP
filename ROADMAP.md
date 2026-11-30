@@ -336,6 +336,7 @@ The entries below retain dated implementation and evaluation history.
 - [x] **Progress book chapter for Monday 2026-11-30.**
   The [chapter](docs/progress_book/chapters/2026-11-30.qmd) reports the registered survival
   supervision screen, recovery cutoff sensitivity, exploratory PDAC results and oral prelim preparation.
+  Chapter commit `538f058d`.
 - [ ] **Keep the fit stable at large survival weights.** Real-data loadings move only at
   `w_S` near 10⁴ (S-15), and fits above about 40 stop converging (S-9, S-13). This is the main
   open methods problem.
