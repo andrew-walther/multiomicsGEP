@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -502,10 +502,11 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 
 <nav id="TOC" role="doc-toc">
     <h2 id="toc-title">Table of contents</h2>
-
+   
   <ul>
   <li><a href="#summary" id="toc-summary">Summary</a></li>
   <li><a href="#recovery-and-advancement-rules" id="toc-recovery-and-advancement-rules">Recovery and advancement rules</a></li>
+  <li><a href="#paired-comparison-with-permuted-survival" id="toc-paired-comparison-with-permuted-survival">Paired comparison with permuted survival</a></li>
   <li><a href="#sensitivity-to-the-recovery-definition" id="toc-sensitivity-to-the-recovery-definition">Sensitivity to the recovery definition</a></li>
   <li><a href="#what-desurv-measures" id="toc-what-desurv-measures">What DeSurv measures</a></li>
   <li><a href="#exploratory-pdac-follow-up" id="toc-exploratory-pdac-follow-up">Exploratory PDAC follow-up</a></li>
@@ -527,8 +528,8 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
   </ul>
 </nav>
 <h2 id="summary" class="anchored">Summary</h2>
-<p>The registered simulation asked whether a candidate could recover a weak prognostic expression program under realistic survival signal. The six-dataset margin was evaluated at an absolute loading correlation of 0.70 with an active, correctly oriented Cox coefficient. All fitted candidates and both signed references had zero recoveries at that definition. Decreasing the correlation cutoff shows that the working unit-weight YFB finds more partially aligned prognostic programs than EBMF plus Cox. None of the candidate variants gains six datasets over <strong>both</strong> signed references by moving the correlation cutoff alone. The separate ridge-Cox arm crosses the count margin if the cutoff is reduced to about 0.20 and the coefficient activation rule is dropped. With activity retained, it takes both a cutoff near 0.17 and a reduction in the improvement margin from six datasets to two.</p>
-<p>The sensitivity analysis uses the original simulation fits. The PDAC follow-up carries the current model and a fixed candidate through training CV and external scoring as an exploratory analysis. The original acceptance result continues to refer to the registered simulation design.</p>
+<p>No candidate advanced in the registered simulation. The seven fitted candidates and both signed references had zero recoveries in the primary cell at the 0.70 cutoff with an active, correctly oriented Cox coefficient. Share targeting could not compute a weight.</p>
+<p>With expression held fixed, unit-weight YFB aligned more closely with the planted program when survival was in its original order. Its mean best-match absolute loading correlation was 0.226 with real survival and 0.141 after permutation. Mean top-50 planted-gene precision was 0.292 and 0.207, respectively. EBMF plus Cox had the same loadings before and after permutation (mean best-match absolute correlation 0.140). The cutoff curve describes how these same fits behave under less stringent definitions.</p>
 <h2 id="recovery-and-advancement-rules" class="anchored">Recovery and advancement rules</h2>
 <p>For each simulated dataset, find the fitted structural loading column with the highest absolute Pearson correlation with the known prognostic loading. The registered per-fit rule required all three:</p>
 <ol type="1">
@@ -536,7 +537,66 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 <li>Absolute Cox coefficient at least <strong>1.96</strong> times its standard deviation or standard error, depending on the fit.</li>
 <li>The Cox coefficient and the loading correlation have the same sign. This makes the recovery decision invariant to changing a factor’s sign.</li>
 </ol>
-<p>A fit also had to converge to count toward advancement. Across the 30 paired realistic-signal datasets with 0.05% planted expression variance, a candidate had to recover at least <strong>six more</strong> than each signed reference. The 0.1% cell allowed at most three fewer recoveries than either reference. The registration also set separate convergence, objective, permutation, concordance, and calibration checks. Six of 30 was a screening margin for improvement, and 0.70 was a definition of close loading recovery. Neither was calibrated as a universal cutoff for biologically useful programs. <a href="../plans/2026-11-28-survival-supervision-screen-plan.md">Original registration</a></p>
+<p>A fit also had to converge to count toward advancement. Across the 30 paired realistic-signal datasets with 0.05% planted expression variance, a candidate had to recover at least <strong>six more</strong> than each signed reference. The 0.1% cell allowed at most three fewer recoveries than either reference. The registration also set separate convergence, objective, permutation, concordance, and calibration checks. Six of 30 was a screening margin for improvement, and 0.70 was a definition of close loading recovery. Neither was calibrated as a universal cutoff for biologically useful programs. <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/docs/plans/2026-11-28-survival-supervision-screen-plan.md">Original registration</a></p>
+<h2 id="paired-comparison-with-permuted-survival" class="anchored">Paired comparison with permuted survival</h2>
+<p>We reconstructed the inputs for the 30 saved primary and permuted pairs and confirmed exact agreement in their expression matrices and saved EBMF loadings. Within each seed, we subtracted the permuted result from the real result, then subtracted the corresponding EBMF plus Cox change. The table reports means and 95% percentile intervals from 10,000 bootstrap draws that resampled whole seeds. For loading correlation, we applied Fisher’s transformation to each absolute correlation before taking the differences.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Change in Fisher z</th>
+<th style="text-align: right;">Difference vs EBMF</th>
+<th style="text-align: right;">Change in top-50 precision</th>
+<th style="text-align: right;">Difference vs EBMF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EBMF plus Cox</td>
+<td style="text-align: right;">0.000 (0.000 to 0.000)</td>
+<td style="text-align: right;">0.000 (0.000 to 0.000)</td>
+<td style="text-align: right;">0.000 (0.000 to 0.000)</td>
+<td style="text-align: right;">0.000 (0.000 to 0.000)</td>
+</tr>
+<tr class="even">
+<td>Unit-weight YFB</td>
+<td style="text-align: right;">+0.093 (0.066 to 0.124)</td>
+<td style="text-align: right;">+0.093 (0.066 to 0.124)</td>
+<td style="text-align: right;">+0.085 (0.052 to 0.121)</td>
+<td style="text-align: right;">+0.085 (0.052 to 0.121)</td>
+</tr>
+<tr class="odd">
+<td>Separate ridge-Cox direction</td>
+<td style="text-align: right;">+0.100 (0.075 to 0.124)</td>
+<td style="text-align: right;">+0.100 (0.075 to 0.124)</td>
+<td style="text-align: right;">+0.085 (0.051 to 0.120)</td>
+<td style="text-align: right;">+0.085 (0.051 to 0.120)</td>
+</tr>
+<tr class="even">
+<td>Cox screen</td>
+<td style="text-align: right;">+0.214 (0.196 to 0.231)</td>
+<td style="text-align: right;">+0.214 (0.196 to 0.231)</td>
+<td style="text-align: right;">+0.164 (0.133 to 0.193)</td>
+<td style="text-align: right;">+0.164 (0.133 to 0.193)</td>
+</tr>
+</tbody>
+</table>
+<p>Unit-weight YFB aligned more closely with the planted program when survival was real. An absolute correlation of 0.23 corresponds to about 5% shared variance between the two centered loading vectors. The Cox screen showed the largest change, in part because its permuted alignment was small. Both candidate contrasts are exploratory and the screen verdict is unchanged.</p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/permutation_contrast.csv">Paired contrasts and seed-level SDs</a></p>
+<h3 id="one-to-one-and-span-matching" class="anchored">One-to-one and span matching</h3>
+<p>We matched all planted loadings jointly to distinct fitted columns by maximizing the summed absolute correlations, then scored the column assigned to the weak program. Unit-weight YFB’s difference-in-differences on the Fisher scale was 0.093 (95% interval 0.066 to 0.124). Regressing the planted loading on the full fitted span gave a mean <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math> of 0.082 before permutation and 0.036 after it. The difference-in-differences was 0.046 (0.030 to 0.065). Both measures support partial alignment. EBMF’s loadings were identical in each pair, leaving its contrast at zero.</p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/matching_robustness.csv">Matching robustness and paired SDs</a></p>
+<h3 id="survival-signal-in-simulation-and-pdac" class="anchored">Survival signal in simulation and PDAC</h3>
+<p>The oracle concordance implied by the true simulated log hazards was 0.680 in the primary cell, 0.675 in preservation and 0.923 in the very-strong-signal cell. These are expected uncensored concordances, obtained by averaging the probability that the higher-hazard patient fails first over validation pairs. The fixed PDAC models had within-cohort CV C from 0.636 to 0.655. The oracle knows the simulated log hazard, and the PDAC CV scores come from fitted models. The two figures estimate different quantities.</p>
+<p>The saved canonical checkpoints retain loading means, coefficient means and gene precisions. They lack the patient score means and second moments (<code>EL</code> and <code>EL2</code>) and the coefficient second moments (<code>EBeta2</code>). Without them, we could not use the same directional precision-share calculation that gave an upper bound of about 0.015% in PDAC. Whether the primary simulation gave survival a larger share remains open.</p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/share_bridge.csv">Oracle concordance and moment availability</a></p>
 <h2 id="sensitivity-to-the-recovery-definition" class="anchored">Sensitivity to the recovery definition</h2>
 <p>The same 30 datasets, fitted loadings, coefficient signs, convergence flags, and activity indicators were used at every cutoff. The count at 0.25, for example, is the number of datasets with loading correlation of at least 0.25 <strong>and</strong> an active, correctly oriented coefficient.</p>
 <table class="caption-top" style="width:100%;">
@@ -617,10 +677,9 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 </tr>
 </tbody>
 </table>
-<p>The working YFB gained six counts over EBMF plus Cox at a cutoff of <strong>0.298916</strong>, the highest observed cutoff where the margin held to six decimal places. At the round-number cutoff 0.25, the counts were <strong>12 versus 3</strong>. Both the sign and activity requirements still apply here. The working model served as a reference in the original study, so this is a separate descriptive contrast.</p>
-<p>For the candidates, we checked every observed breakpoint under the same sign and activity requirements. The Cox screen’s largest gain over both references was <strong>four</strong> datasets, at a cutoff near 0.188. The separate program’s largest gain was <strong>two</strong>, near 0.173. Lowering the improvement margin to two at the separate-program breakpoint gives <strong>18 versus 16 and 7</strong>. Thirteen of the 18 best matches use the new direction. The separate arm then satisfies the preservation comparison and the other registered checks. A four-dataset margin at the Cox-screen breakpoint still leaves the objective and held-out-C failures. At approximately 0.203 and with the activity requirement removed, the separate arm has <strong>21</strong> correctly oriented matches versus <strong>15</strong> for YFB and <strong>5</strong> for EBMF plus Cox, with one correctly oriented match among the 30 permuted datasets. Under that post hoc definition it meets the relaxed recovery comparisons as well as the original non-recovery criteria. Seventeen of 30 new fifth directions meet the sign and loading conditions there, and nine also meet the activity rule. The arm-level count includes inactive coefficients and can include an inherited expression loading. It measures partial, directional alignment. The new fifth loading’s largest correlation among active, correctly oriented fits was <strong>0.249</strong>.</p>
-<p>Selecting a threshold from these same simulations gives a descriptive sensitivity result. A future confirmation would need to specify the endpoint before using fresh simulations. The lower thresholds answer whether there is partial signal that the stringent rule compresses into zeros.</p>
-<p><a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/recovery_thresholds.csv">Full threshold counts</a> · <a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/recovery_breakpoints.csv">Exact breakpoints by definition</a></p>
+<p>The 0.25 cutoff and the 0.298916 breakpoint were chosen after we inspected the fits. At 0.25, YFB had 12 matches and EBMF plus Cox had 3. The higher breakpoint was the largest cutoff at which YFB gained six matches over EBMF plus Cox. The counts retain the coefficient activity and sign rules.</p>
+<p><strong>Post hoc rules.</strong> The separate arm gained two datasets over both signed references at a cutoff near 0.173 with activity and sign required. Dropping the activity requirement gave 21 correctly oriented matches near 0.203, against 15 for YFB and 5 for EBMF plus Cox. These counts describe partial, directional alignment under changed rules. All candidates retained their original screening verdicts.</p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/recovery_thresholds.csv">Full threshold counts</a> · <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/recovery_breakpoints.csv">Exact breakpoints by definition</a></p>
 <h2 id="what-desurv-measures" class="anchored">What DeSurv measures</h2>
 <p>Young and colleagues summarize simulation recovery with the fraction of top-weighted genes in a fitted program that overlap a planted prognostic gene set. They show the distribution over replicates alongside held-out concordance and fitted rank. Their supplement separates prognostic markers from a larger set that includes shared background genes. It also reports the Cox coefficient for the most marker-aligned factor separately. The PDAC analysis tunes on training CV, fixes the loadings and survival coefficients for external projection, and examines each program’s contribution to the Cox likelihood and expression reconstruction.</p>
 <p>We applied that distinction by calculating the precision of the top 50 genes by absolute loading weight in the best-aligned signed program. The simulator has 300 planted genes among 2,000, so 0.15 is the expectation for a random list independent of the truth. The permutation analysis preserves the expression matrix and the best-of-five matching step. It provides the more relevant empirical reference after matching.</p>
@@ -673,10 +732,10 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 </tbody>
 </table>
 <p>The screen enriches the top genes for planted markers, although its objective audit and preservation-cell prediction prevent advancement under the registered criteria. The top-50 size is an adaptation for this analysis. DeSurv used a different simulation signal and model, so its precision results do not calibrate a numerical cutoff for YFB.</p>
-<p>Young et al., <em>Survival-guided matrix factorization identifies reproducible prognostic programs in pancreatic cancer</em>, local draft dated April 29, 2026, Results and Figure 2B, Methods C–D. See also its supplement, Sections 5–6, 9–11 and 13, and Figure S2. <a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/gene_precision.csv">Top-gene precision table</a></p>
+<p>Young et al., <em>Survival-guided matrix factorization identifies reproducible prognostic programs in pancreatic cancer</em>, local draft dated April 29, 2026, Results and Figure 2B, Methods C–D. See also its supplement, Sections 5–6, 9–11 and 13, and Figure S2. <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/gene_precision.csv">Top-gene precision table</a></p>
 <h2 id="exploratory-pdac-follow-up" class="anchored">Exploratory PDAC follow-up</h2>
 <p>We fixed three rank-five arms before external scoring: current signed YFB at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>S</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w_S=1</annotation></semantics></math>, signed expression-only factorization followed by Cox regression, and four expression-only programs plus the separate ridge-Cox direction. The latter used the simulation-selected penalty of 10,000. The analysis uses the working 2,218-gene panel and five saved TCGA and CPTAC training folds. Fold means and SDs are estimated from the training patients within each cohort. The final fixed models are fit to all training patients. The five external series use the established outcome-free within-series standardization and feature alignment. Concordance comparisons keep pairs within series and group repeated PACA-AU donors in the paired bootstrap.</p>
-<p>The D4 gene panel and rank were fixed across folds. This is cross-validation of the specified models. The five external series have appeared in earlier project evaluations. We report the fixed-arm comparison as exploratory.</p>
+<p>The D4 gene panel and rank were fixed across folds. The CV evaluates those fixed specifications. The five external series have appeared in earlier project evaluations. We report the fixed-arm comparison as exploratory.</p>
 <h3 id="training-cross-validation" class="anchored">Training cross-validation</h3>
 <p>All three arms converged in all five folds and on the full training set. We averaged fold concordance, using only within-cohort comparable pairs in each fold for the primary C metric.</p>
 <table class="caption-top">
@@ -704,15 +763,24 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 <td style="text-align: right;">0.649</td>
 </tr>
 <tr class="even">
+<td>Four-program Cox refit</td>
+<td style="text-align: right;">0.626</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="odd">
 <td>Separate score with its fifth term removed</td>
 <td style="text-align: right;">0.627</td>
 <td style="text-align: right;">0.640</td>
 </tr>
 </tbody>
 </table>
-<p>On the within-cohort scale, the paired difference for YFB minus EBMF plus Cox was <strong>+0.0094</strong> (fold SE 0.0048). The difference for the separate-program model minus YFB was <strong>−0.0190</strong> (SE 0.0110). Keeping the fifth term improved the separate model’s score by <strong>+0.0088</strong> (SE 0.0090) relative to deleting the term while holding its other coefficients fixed. The deletion estimates a term’s contribution to this fitted score. It does not refit a four-program comparator.</p>
-<p>The full-data fifth program had absolute loading correlation <strong>0.398</strong> with its closest EBMF program and shared 5 of their 50 top genes. Its correlations with the full-data fifth direction ranged from <strong>0.395 to 0.514</strong> across folds, after aligning direction. Each fold shared 3 to 7 of those 50 genes with the full-data direction. The fifth Cox coefficient had consistent risk orientation and met the activity criterion in <strong>2 of 5 folds</strong>. The mean aligned loading correlation between the full-data unit-weight YFB and EBMF factorizations was <strong>0.999996</strong>.</p>
-<p><a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_cv_folds.csv">Fold metrics</a> · <a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_cv_paired.csv">Paired fold comparisons</a> · <a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_structure.csv">Loading stability</a></p>
+<p>Within cohorts, YFB gained 0.0094 in CV C over EBMF plus Cox (paired fold SE 0.0048). The full training loadings agree to a mean aligned correlation of 0.999996 and the fold matches are also close. The near agreement in loadings points to Cox coefficient estimation as the source of the gain.</p>
+<p>The saved five-program arm had mean C of 0.636 versus 0.626 after refitting Cox with just the four expression programs. Both sets of coefficients used the saved coefficient-estimation subset. The paired gain was 0.0099 (descriptive fold SE 0.0054). Deleting the added term at fixed coefficients gave a secondary gain of 0.0088 (SE 0.0090).</p>
+<h3 id="reproducibility-and-novelty-of-the-ridge-direction" class="anchored">Reproducibility and novelty of the ridge direction</h3>
+<p>Across the ten fold pairs, mean absolute loading correlation was 0.514 and mean top-50 overlap was 8.4 genes. The corresponding permutation medians were 0.488 and 6.85. Six of 20 null means reached the observed correlation and one reached the observed overlap. The shared permutations preserved cohort, outer fold, and membership in every saved discovery subset. This kept expression and shared patients fixed. The benchmark is conditional on the saved partitions, which were stratified on event status. Two independent random lists of 50 genes would overlap by 1.13 genes on average. Even the permutation null gave greater overlap when the folds shared expression data.</p>
+<p>Mean span <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math> was 0.017 against the four expression loadings and 0.166 against the full EBMF span. The fifth coefficient was active in two of five folds. Most variation in the new direction lay outside the EBMF span, but the permutation comparison gave little evidence that the direction replicates across folds.</p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_direction_stability.csv">Fold stability, permutation null, span and refit CV</a></p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_cv_folds.csv">Fold metrics</a> · <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_cv_paired.csv">Paired fold comparisons</a> · <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_structure.csv">Loading stability</a></p>
 <h3 id="external-scoring-of-the-frozen-fits" class="anchored">External scoring of the frozen fits</h3>
 <p>The five series contain 616 records from 568 donors. The donor bootstrap kept records from the 47 shared PACA-AU donors together, including the within-series repeat in PACA-AU RNA-seq. We computed concordance within each series and combined the five estimates using either equal series weights or comparable-pair counts. The primary pooled contrast uses comparable-pair weights.</p>
 <table class="caption-top">
@@ -785,13 +853,14 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 </tbody>
 </table>
 <p>The pair-weighted C difference for YFB minus EBMF plus Cox was <strong>−0.0050</strong> (95% paired donor-bootstrap interval −0.0124 to +0.0026). For the separate model minus YFB it was <strong>−0.0111</strong> (−0.0258 to +0.0036), and for the separate model minus EBMF plus Cox it was <strong>−0.0161</strong> (−0.0301 to −0.0015). Keeping the fifth term changed pair-weighted C by <strong>−0.0205</strong> (−0.0428 to +0.0026) against deleting it at fixed coefficients. The per-series calibration slopes and both pooled estimands are in the score tables. The per-series interval columns use record resampling. The pooled paired intervals use donor resampling.</p>
-<p><a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_external_cohorts.csv">Five-series results and calibration</a> · <a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_external_pooled.csv">Paired donor-bootstrap intervals</a> · <a href="../../results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_provenance.txt">Freeze and scoring provenance</a></p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_external_cohorts.csv">Five-series results and calibration</a> · <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_external_pooled.csv">Paired donor-bootstrap intervals</a> · <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/pdac_provenance.txt">Freeze and scoring provenance</a></p>
 <h2 id="interpretation" class="anchored">Interpretation</h2>
-<p>The original 0.70 cutoff sets a high bar for close recovery in the 0.05% cell. Its all-zero result hid part of the difference between the working YFB and EBMF plus Cox. The sensitivity curves and gene overlap show where the working YFB starts to recover part of the planted signal. The relaxed rules also identify which variants get partial alignment and by how much.</p>
-<p>In PDAC, current YFB and EBMF plus Cox produced almost identical loadings and similar external concordance. The separate ridge-Cox direction was distinct from EBMF in the full training fit. Its fold stability, activity and external score contribution provide little evidence for a reproducible prognostic program. In this comparison, the relaxed simulation gate was useful for choosing what to inspect in the full pipeline. It did not predict improved external performance.</p>
-<p>The project can report close recovery for prespecified simulation checks alongside continuous loading correlation and top-gene precision. Real-data evaluation can report prognosis, loading stability and external contribution as separate outcomes. A threshold selected from these simulations would need evaluation on fresh seeds before it serves as an acceptance rule.</p>
+<p>The paired permutation contrast shows that survival shifts the unit-weight YFB loadings toward the weak planted program. Both alternative matching rules support partial alignment. The draft follow-up uses fresh paired seeds and prespecified effects on correlation and top-gene precision. It awaits approval.</p>
+<p>For a separate program, compare fold-to-fold agreement with a permutation null that preserves shared patients, measure novelty relative to the full EBMF span, and refit the Cox comparator on the same training subset. The ridge direction mostly lay outside the EBMF span and increased training CV C relative to the four-program refit. The agreement across folds was compatible with the permutation results, and the prior external comparison showed lower concordance for the separate arm.</p>
 <h2 id="reproducing-the-follow-up" class="anchored">Reproducing the follow-up</h2>
-<p>The <a href="../../README.md">repository README</a> lists the commands. The synthetic script reads 90 paired checkpoints, regenerates the planted targets, and produces aggregate counts and precision tables. The PDAC script reads the fixed raw D4 matrix and saved fold labels. It saves the full trained states under ignored <code>data/</code> before the external command opens any validation series. Only aggregate results are exported.</p>
+<p>The <a href="../../README.md">repository README</a> lists the commands. The synthetic script reads 90 paired checkpoints, regenerates the planted targets, and produces aggregate counts and precision tables. The PDAC script reads the fixed raw D4 matrix and saved fold labels. The review commands use the original checkpoints, re-estimate the ridge direction for the permutation null, and refit a four-program Cox model for training CV. They write only aggregate results and leave the external scores as originally saved.</p>
+<pre class="sh"><code>Rscript results/benchmark_sim/summarize_survival_gate_sensitivity.R --review
+Rscript results/benchmark_sim/run_survival_gate_pdac.R diagnostics</code></pre>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -829,7 +898,9 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 <p>At the working Cox likelihood power <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>S</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w_S=1</annotation></semantics></math>, the survival and expression terms share parameters, but the expression likelihood supplies almost all the precision in the loading update. The survival contribution along a survival-active program in the PDAC training fit was at most about 0.015% of loading precision. The signed YFB and unsupervised EBMF programs had loading correlations above 0.99999 in the November comparison. Raising the power can move the loadings. The earlier weight grid also showed that the movement can erase a prognostic program and lower held-out concordance. We evaluated whether eight changes could recover a weak prognostic program at realistic survival signal.</p>
 <p><a href="2026-11-20-supervision-influence-brainstorm-findings.md">November 20 diagnosis and candidate list</a></p>
 <h2 id="primary-result" class="anchored">Primary result</h2>
-<p>The seven fitted candidates each recovered zero of 30 programs in the primary realistic-signal cell. The eighth candidate, share targeting, could not calculate a weight from its pilot. The two signed comparators also recovered zero. The separate ridge-Cox program had the highest mean validation C, 0.589. Its mean paired gain over unit-weight YFB was 0.016, with a descriptive 95% interval from 0.001 to 0.030. Its mean best-match correlation with the planted loading direction was 0.230, close to the signed YFB value of 0.226. The added fifth direction was the closest match in 25 of 30 datasets, with mean absolute correlation 0.206. Deleting that direction from the fitted score, with the other coefficients held fixed, reduced mean validation C from 0.589 to 0.561. The improvement supports incremental prediction while the program itself remained unrecovered.</p>
+<p>The seven fitted candidates each recovered zero of 30 programs in the primary realistic-signal cell. The eighth candidate, share targeting, could not calculate a weight from its pilot. The two signed comparators also recovered zero. The paired follow-up finds partial alignment for unit-weight YFB when the original survival outcomes replace permuted outcomes on the same expression.</p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/permutation_contrast.csv">Paired permutation results</a></p>
+<p>The separate ridge-Cox program had the highest mean validation C, 0.589. Its mean paired gain over unit-weight YFB was 0.016, with a descriptive 95% interval from 0.001 to 0.030. Its mean best-match correlation with the planted loading direction was 0.230, close to the signed YFB value of 0.226. The added fifth direction was the closest match in 25 of 30 datasets, with mean absolute correlation 0.206. Deleting that direction from the fitted score, with the other coefficients held fixed, reduced mean validation C from 0.589 to 0.561. The improvement supports incremental prediction while the program itself remained unrecovered.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 13%">
@@ -961,7 +1032,7 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 <p>The simulations used 2,000 genes, 400 training observations, 120 independent validation observations and five fitted factors. The primary program had a nominal share of 0.05% of expression variance, and the true training log hazard had SD 0.8. The preservation cell increased the program’s variance share to 0.1%. A very strong survival signal provided a positive control. An independent permutation of time and event pairs in each sample provided a null control. The 30 seeds in each cell were paired across methods.</p>
 <p>We compared a signed expression-only fit followed by Cox regression with the working signed YFB fit. The two-step fit obtains the expression loadings from the same YFB code at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>S</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_S=0</annotation></semantics></math>. It is the matched EBMF reference for this study. The nonnegative diagnostic model had its own expression-only and unit-weight controls. It uses a point-exponential prior and a normalized Cox score. Comparisons across these two groups confound the candidate change with the baseline choice of prior and factor representation. The matched diagnostic comparison is the one that identifies whether a change helped the experimental fitter.</p>
 <p>For every tunable candidate, we used four calibration folds from two independent simulated datasets. We preferred settings with more converged folds and then higher mean validation Cox partial likelihood per event. The paired evaluation seeds entered after that selection. The advancement rule required a recovery gain of at least six of 30 datasets in the primary cell, preservation of the 0.1% program, and prespecified checks for convergence, objective behavior, specificity, concordance and calibration. We matched the fitted loadings to EBMF by absolute correlation with a one-to-one assignment. A match can support the interpretation of a recovery gain. A low matched correlation on its own can arise from the prior, the choice of data used for the fit, or overfitting. The real-data goal is a distinct, reproducible survival-associated loading direction after accounting for sign and permutation.</p>
-<p><a href="../plans/2026-11-28-survival-supervision-screen-plan.md">Registered design and advancement criteria</a></p>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/docs/plans/2026-11-28-survival-supervision-screen-plan.md">Registered design and advancement criteria</a></p>
 <h2 id="candidate-definitions" class="anchored">Candidate definitions</h2>
 <ol type="1">
 <li><strong>Spectral shrinkage of survival inputs.</strong> With training expression <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>U</mi><mi>D</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">Y = UDV^\top</annotation></semantics></math>, the Cox term used <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mi>P</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">YPF</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>V</mi><mrow><mi mathvariant="normal">diag</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">{</mo><msubsup><mi>d</mi><mi>j</mi><mn>2</mn></msubsup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>d</mi><mi>j</mi><mn>2</mn></msubsup><mo>+</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">P=V\operatorname{diag}\{d_j^2/(d_j^2+a)\}V^\top</annotation></semantics></math>. The Gaussian term still used <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msup><mi>F</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">LF^\top</annotation></semantics></math>. We used <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">PF</annotation></semantics></math> to score new patients with the training transformation. Every retained singular direction has a positive weight, so this shrinkage preserves numerical row-space rank. We evaluated program recovery using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>. This distinguishes evidence for a different expression factorization from improvement that arises solely from filtering the Cox score.</li>
@@ -1048,11 +1119,11 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
 <h2 id="implementation-and-reproducibility" class="anchored">Implementation and reproducibility</h2>
 <p>Run the registered calibration, evaluation and summary commands from the repository README. The R runner writes the arm-level metrics for every paired dataset and keeps posterior fit checkpoints in the ignored local data directory. It keeps diagnostic failures as rows with an explicit flag. The three focused test scripts cover likelihood overrides, prediction on the training spectral scale, sign and permutation alignment, Cox scores with ties, and the advancement rule. The repository regression suite passed 879 tests. It emitted the expected bounded-coefficient optimizer fallback warning.</p>
 <ul>
-<li><a href="../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/evaluate.csv">Per-dataset metrics</a></li>
-<li><a href="../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/summary.csv">Cell summaries</a></li>
-<li><a href="../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/paired.csv">Paired comparisons</a></li>
-<li><a href="../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/gates.csv">Advancement decisions</a></li>
-<li><a href="../../results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/separate_attribution.csv">Separate-program attribution</a></li>
+<li><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/evaluate.csv">Per-dataset metrics</a></li>
+<li><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/summary.csv">Cell summaries</a></li>
+<li><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/paired.csv">Paired comparisons</a></li>
+<li><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/gates.csv">Advancement decisions</a></li>
+<li><a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360b9532433088372c55c06a6967f82a467/results/benchmark_sim/outputs/survival_candidate_screen_2026-11-28/separate_attribution.csv">Separate-program attribution</a></li>
 </ul>
 <table class="caption-top">
 <colgroup>
@@ -1126,7 +1197,7 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
+        if (clz.startsWith('code-annotation-')) {                     
           return true;
         }
       }
@@ -1146,11 +1217,11 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();
+        tooltip.show();    
       }
       setTimeout(function() {
         if (tooltip) {
@@ -1227,7 +1298,7 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config);
+      window.tippy(el, config); 
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -1302,7 +1373,7 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined;
+        let hash = undefined; 
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -1330,7 +1401,7 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              }
+              } 
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -1354,7 +1425,7 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            }
+            } 
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -1394,7 +1465,7 @@ thead { background: #eaf1f5; } blockquote { border-left: 3px solid #c9d9e4; padd
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it
+              // cook up a div (if necessary) and position it 
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
