@@ -274,14 +274,13 @@ window.Quarto = {
   </ul></li>
   <li><a href="#survival-supervision-the-november-28-candidate-screen" id="toc-survival-supervision-the-november-28-candidate-screen" class="nav-link" data-scroll-target="#survival-supervision-the-november-28-candidate-screen"><span class="header-section-number">17.3</span> Survival supervision: the November 28 candidate screen</a>
   <ul class="collapse">
-  <li><a href="#registered-design" id="toc-registered-design" class="nav-link" data-scroll-target="#registered-design"><span class="header-section-number">17.3.1</span> Registered design</a></li>
+  <li><a href="#simulation-design" id="toc-simulation-design" class="nav-link" data-scroll-target="#simulation-design"><span class="header-section-number">17.3.1</span> Simulation Design</a></li>
   <li><a href="#candidate-results" id="toc-candidate-results" class="nav-link" data-scroll-target="#candidate-results"><span class="header-section-number">17.3.2</span> Candidate results</a></li>
   <li><a href="#recovery-cutoff-sensitivity" id="toc-recovery-cutoff-sensitivity" class="nav-link" data-scroll-target="#recovery-cutoff-sensitivity"><span class="header-section-number">17.3.3</span> Recovery cutoff sensitivity</a></li>
   <li><a href="#exploratory-pdac-follow-up" id="toc-exploratory-pdac-follow-up" class="nav-link" data-scroll-target="#exploratory-pdac-follow-up"><span class="header-section-number">17.3.4</span> Exploratory PDAC follow-up</a></li>
   </ul></li>
-  <li><a href="#prelim-preparation" id="toc-prelim-preparation" class="nav-link" data-scroll-target="#prelim-preparation"><span class="header-section-number">17.4</span> Prelim preparation</a></li>
-  <li><a href="#recent-decisions" id="toc-recent-decisions" class="nav-link" data-scroll-target="#recent-decisions"><span class="header-section-number">17.5</span> Recent decisions</a></li>
-  <li><a href="#open-items" id="toc-open-items" class="nav-link" data-scroll-target="#open-items"><span class="header-section-number">17.6</span> Open items</a></li>
+  <li><a href="#recent-decisions" id="toc-recent-decisions" class="nav-link" data-scroll-target="#recent-decisions"><span class="header-section-number">17.4</span> Recent decisions</a></li>
+  <li><a href="#open-items" id="toc-open-items" class="nav-link" data-scroll-target="#open-items"><span class="header-section-number">17.5</span> Open items</a></li>
   </ul>
 </nav>
     </div>
@@ -307,15 +306,15 @@ window.Quarto = {
 </header>
 
 
-<p>Most of November 20–29 went to preparation for the December 7 oral prelim. On November 28 we ran a registered simulation screen of survival supervision and followed it with a recovery sensitivity analysis and exploratory PDAC scoring.</p>
-<!-- Dates: meeting and exam schedule in the chapter brief; git log c2fb4102, f2573836 and c2d64360 for the screen and follow-up. -->
+<p>On November 28 we tested eight ways to give survival more influence on the gene loadings, then checked how the recovery cutoff affected the simulation results and scored three fixed models in PDAC.</p>
+<!-- Dates: meeting schedule in the chapter brief; git log c2fb4102, f2573836 and c2d64360 for the screen and follow-up. -->
 <section id="executive-summary" class="level2" data-number="17.1">
 <h2 data-number="17.1" class="anchored" data-anchor-id="executive-summary"><span class="header-section-number">17.1</span> Executive summary</h2>
 <p><strong>Where things stand.</strong> The working model is signed YFB at <span class="math inline">\(K = 5\)</span> and <span class="math inline">\(w_S = 1\)</span>, where <span class="math inline">\(w_S\)</span> is the power on the Cox partial likelihood. The prelim documents call this fit SSBMF.</p>
 <!-- Sources: current-state.qmd for rank and weight; November 20 chapter for prelim terminology; screen findings and summary.csv for items 1 and 2; evaluation report and pdac_structure.csv for item 3. -->
 <p><strong>Key progress</strong></p>
 <ol type="1">
-<li><strong>Guarding the updates improved convergence.</strong> The guard yielded five more converged fits than the unguarded control at the same survival weight. Every guarded fit in the primary condition passed the objective check. None of the unguarded fits passed.</li>
+<li><strong>Convergence improved with revised survival updates.</strong> The fitter used conservative Cox curvature and retried sweeps with smaller survival updates when they lowered the objective. At the same survival weight, five more fits converged in the primary simulation condition with these changes.</li>
 <li><strong>The signed model recovered the weak program under much stronger survival signal.</strong> In the positive control, YFB recovered it in 11 of 30 datasets and EBMF plus Cox recovered it in none.</li>
 <li><strong>The working PDAC gene programs closely matched the unsupervised programs.</strong> The mean aligned loading correlation between YFB and EBMF was 0.999996 in the full training fits.</li>
 </ol>
@@ -324,26 +323,39 @@ window.Quarto = {
 <h2 data-number="17.2" class="anchored" data-anchor-id="rashid-lab-meeting-update-december-3rd-2026"><span class="header-section-number">17.2</span> Rashid Lab Meeting Update (December 3rd, 2026)</h2>
 <section id="progress" class="level3" data-number="17.2.1">
 <h3 data-number="17.2.1" class="anchored" data-anchor-id="progress"><span class="header-section-number">17.2.1</span> Progress</h3>
-<p>We tested eight changes that could give survival more influence on the gene programs. The fitted candidates recovered none of the weak programs in the realistic-signal simulation under the registered rule. A separate ridge-Cox direction improved prediction in that simulation. Its performance and stability in the exploratory PDAC comparison gave little evidence of a reproducible prognostic program.</p>
+<ul>
+<li>The fitted candidates recovered none of the weak programs in the realistic-signal simulation at the study cutoff.</li>
+<li>The separate ridge-Cox direction improved prediction in simulation. Its stability and performance in PDAC gave little evidence of a reproducible prognostic program.</li>
+</ul>
 </section>
 <section id="open-issues-and-where-feedback-would-help" class="level3" data-number="17.2.2">
 <h3 data-number="17.2.2" class="anchored" data-anchor-id="open-issues-and-where-feedback-would-help"><span class="header-section-number">17.2.2</span> Open issues and where feedback would help</h3>
-<p>The registered loading correlation cutoff of 0.7 has no recorded rationale. The evaluation report gives the counts at lower cutoffs. Guidance from the lab or the literature on a defensible cutoff for program recovery would help.</p>
-<!-- Sources: 2026-11-28-survival-supervision-screen-findings.md, the registered plan, and 2026-11-28-survival-supervision-evaluation-report.qmd. Meeting date from the chapter brief and the December lab deck in commit 61aee625. -->
+<p>The study used a 0.7 cutoff for the absolute correlation between the planted and estimated gene loadings. We have no recorded rationale for that value. The <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360/docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd">evaluation report</a> gives the counts at lower cutoffs. Guidance from the lab or the literature on a defensible cutoff would help.</p>
+<!-- Sources: 2026-11-28-survival-supervision-screen-findings.md, the simulation plan, and 2026-11-28-survival-supervision-evaluation-report.qmd. Meeting date from the chapter brief and the December lab deck in commit 61aee625. -->
 </section>
 </section>
 <section id="survival-supervision-the-november-28-candidate-screen" class="level2" data-number="17.3">
 <h2 data-number="17.3" class="anchored" data-anchor-id="survival-supervision-the-november-28-candidate-screen"><span class="header-section-number">17.3</span> Survival supervision: the November 28 candidate screen</h2>
 <p>At unit survival weight, the expression likelihood supplies almost all the loading precision. The survival share along any survival-active program was at most about 0.015% in the PDAC training fit. In the earlier simulation grid, raising <span class="math inline">\(w_S\)</span> to 10 erased a prognostic program and lowered held-out C by about 0.08 relative to EBMF plus Cox.</p>
 <!-- Source: 2026-11-20-supervision-influence-brainstorm-findings.md, summary and sections 1 and 7. -->
-<section id="registered-design" class="level3" data-number="17.3.1">
-<h3 data-number="17.3.1" class="anchored" data-anchor-id="registered-design"><span class="header-section-number">17.3.1</span> Registered design</h3>
+<section id="simulation-design" class="level3" data-number="17.3.1">
+<h3 data-number="17.3.1" class="anchored" data-anchor-id="simulation-design"><span class="header-section-number">17.3.1</span> Simulation Design</h3>
 <p>Each dataset had 2,000 genes, 400 training observations and 120 independent validation observations. All fits used the working rank. Each condition used the same 30 seeds across methods. In the primary condition, the planted program accounted for a nominal 0.05% of expression variance and the true log hazard had training SD 0.8. The other conditions tested preservation at 0.1% variance, very strong survival signal and permuted survival. The main comparators were signed EBMF plus Cox and signed unit-weight YFB. The nonnegative variants had matched nonnegative controls.</p>
 <p>Recovery required a structural loading match with <span class="math inline">\(\lvert r\rvert\)</span> of at least 0.7 and a correctly oriented Cox coefficient at least 1.96 standard errors or posterior SDs from zero. Only converged fits counted toward advancement. A candidate had to recover the program in at least six more primary datasets than each signed reference and pass the preservation, convergence, objective, false-activity, concordance and calibration checks.</p>
 <!-- Sources: 2026-11-28-survival-supervision-screen-plan.md and the Design section of 2026-11-28-survival-supervision-screen-findings.md. -->
 </section>
 <section id="candidate-results" class="level3" data-number="17.3.2">
 <h3 data-number="17.3.2" class="anchored" data-anchor-id="candidate-results"><span class="header-section-number">17.3.2</span> Candidate results</h3>
+<div id="fig-nov30-candidates" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Scatterplot of mean absolute loading correlation against held-out concordance. The separate ridge-Cox program is highest in concordance and has about the same loading correlation as unit-weight YFB.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nov30-candidates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/2026-11-30/candidate-results.png" class="img-fluid figure-img" alt="Scatterplot of mean absolute loading correlation against held-out concordance. The separate ridge-Cox program is highest in concordance and has about the same loading correlation as unit-weight YFB.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nov30-candidates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.1: Mean loading correlation with the planted program and mean held-out concordance in the realistic-signal simulation. The ridge-Cox arm has the highest mean concordance, and its mean loading correlation is close to that of unit-weight YFB. Three candidates overlap at the scale shown. Share targeting yielded no fit to plot.
+</figcaption>
+</figure>
+</div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 13%">
@@ -373,8 +385,8 @@ window.Quarto = {
 <td style="text-align: right;">0.562</td>
 </tr>
 <tr class="even">
-<td>Guarded ascent</td>
-<td>Use conservative Cox curvature and retry rejected sweeps with smaller survival updates at Cox power 10.</td>
+<td>Retry smaller survival updates</td>
+<td>Use conservative Cox curvature at Cox power 10. Reject sweeps that lower the objective and retry with smaller survival updates.</td>
 <td style="text-align: right;">30</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0.028</td>
@@ -437,150 +449,51 @@ window.Quarto = {
 </section>
 <section id="recovery-cutoff-sensitivity" class="level3" data-number="17.3.3">
 <h3 data-number="17.3.3" class="anchored" data-anchor-id="recovery-cutoff-sensitivity"><span class="header-section-number">17.3.3</span> Recovery cutoff sensitivity</h3>
-<p>These descriptive counts use the original fits and retain the activity and sign rules.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: right;">Absolute loading cutoff</th>
-<th style="text-align: right;">EBMF plus Cox</th>
-<th style="text-align: right;">Unit-weight YFB</th>
-<th style="text-align: right;">Separate program</th>
-<th style="text-align: right;">Cox screen</th>
-<th style="text-align: right;">Gaussian response</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">0.70</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">0.50</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">0.40</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">0.30</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">0.25</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">0.20</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">15</td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">10</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">0.15</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;">18</td>
-<td style="text-align: right;">21</td>
-<td style="text-align: right;">15</td>
-</tr>
-</tbody>
-</table>
-<p>The highest observed cutoff where YFB gained six over EBMF plus Cox was 0.298916. Every candidate fell short of that margin over both signed references at every cutoff. The Cox screen gained at most four near 0.188. A four-dataset margin there would still leave the objective and held-out-C failures. The separate program gained at most two near 0.173, with 18 matches against 16 for YFB and 7 for EBMF plus Cox. When recovery required only correlation and sign, the separate arm reached the count margin near 0.203, with 21 matches against 15 and 5. These breakpoints are outside the registered rule.</p>
+<p>The figure varies the loading correlation cutoff while keeping the coefficient activity and sign rules fixed. It uses the same simulated datasets and fitted programs at each cutoff.</p>
+<div id="fig-nov30-cutoffs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of recovery counts by loading correlation cutoff for five methods. Counts fall as the cutoff increases. All methods shown have zero at the study cutoff of 0.70.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nov30-cutoffs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/2026-11-30/recovery-cutoffs.png" class="img-fluid figure-img" alt="Line plot of recovery counts by loading correlation cutoff for five methods. Counts fall as the cutoff increases. All methods shown have zero at the study cutoff of 0.70.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nov30-cutoffs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.2: Number of simulated programs recovered at each saved loading correlation cutoff. All five displayed methods were at zero at 0.70. At 0.25, unit-weight YFB recovered 12 and EBMF plus Cox recovered 3.
+</figcaption>
+</figure>
+</div>
+<p>YFB gained six over EBMF plus Cox at a cutoff of about 0.299. With activity and sign still required, the largest gain over both signed references was four for the Cox gene screen near 0.188 and two for the separate program near 0.173. The separate arm reached the six-dataset margin near 0.203 only when the activity requirement was dropped. These are descriptive results from the same fits.</p>
 <!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd; recovery_thresholds.csv and recovery_breakpoints.csv in survival_gate_followup_2026-11-28. -->
 </section>
 <section id="exploratory-pdac-follow-up" class="level3" data-number="17.3.4">
 <h3 data-number="17.3.4" class="anchored" data-anchor-id="exploratory-pdac-follow-up"><span class="header-section-number">17.3.4</span> Exploratory PDAC follow-up</h3>
 <p>We compared the fixed specifications on five saved TCGA and CPTAC training folds and scored the frozen full-training fits on the five previously used external series. External C uses comparable pairs within each series and weights by their counts.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 27%">
-<col style="width: 36%">
-<col style="width: 36%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Fixed specification</th>
-<th style="text-align: right;">Mean within-cohort training CV C</th>
-<th style="text-align: right;">Pair-weighted external C</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>EBMF plus Cox</td>
-<td style="text-align: right;">0.645</td>
-<td style="text-align: right;">0.633</td>
-</tr>
-<tr class="even">
-<td>Unit-weight YFB</td>
-<td style="text-align: right;">0.655</td>
-<td style="text-align: right;">0.628</td>
-</tr>
-<tr class="odd">
-<td>Separate ridge-Cox program</td>
-<td style="text-align: right;">0.636</td>
-<td style="text-align: right;">0.617</td>
-</tr>
-</tbody>
-</table>
+<div id="fig-nov30-pdac" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Training and external concordance were 0.645 and 0.633 for EBMF plus Cox, 0.655 and 0.628 for unit-weight YFB, and 0.636 and 0.617 for the separate ridge-Cox program.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nov30-pdac-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/2026-11-30/pdac-concordance.png" class="img-fluid figure-img" alt="Training and external concordance were 0.645 and 0.633 for EBMF plus Cox, 0.655 and 0.628 for unit-weight YFB, and 0.636 and 0.617 for the separate ridge-Cox program.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nov30-pdac-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17.3: Mean within-cohort training cross-validation C and external C, weighted by the number of comparable pairs within each series. Unit-weight YFB had the highest training CV C. EBMF plus Cox had the highest external C.
+</figcaption>
+</figure>
+</div>
 <p>The separate arm’s external C was 0.0161 lower than EBMF plus Cox (95% paired donor-bootstrap interval for the difference −0.0301 to −0.0015). Its added coefficient was active in two of five folds.</p>
 <!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd; pdac_cv_summary.csv, pdac_external_pooled.csv and pdac_structure.csv in survival_gate_followup_2026-11-28. -->
 </section>
 </section>
-<section id="prelim-preparation" class="level2" data-number="17.4">
-<h2 data-number="17.4" class="anchored" data-anchor-id="prelim-preparation"><span class="header-section-number">17.4</span> Prelim preparation</h2>
+<section id="recent-decisions" class="level2" data-number="17.4">
+<h2 data-number="17.4" class="anchored" data-anchor-id="recent-decisions"><span class="header-section-number">17.4</span> Recent decisions</h2>
 <ul>
-<li>Clarified the Chapter 4 model, simulation design and methylation result in the November 27 talk revisions.</li>
-<li>Rebuilt the standalone Part III oral prelim deck.</li>
-<li>Rebuilt the Rashid Lab deck for December 3.</li>
-<li>Updated the committee question bank to match the standalone decks.</li>
-</ul>
-<!-- Sources: git log and commit messages 2084c496, cefc538d, 61aee625 and 4dc1aab4. -->
-</section>
-<section id="recent-decisions" class="level2" data-number="17.5">
-<h2 data-number="17.5" class="anchored" data-anchor-id="recent-decisions"><span class="header-section-number">17.5</span> Recent decisions</h2>
-<ul>
-<li>Keep the signed YFB fit at <span class="math inline">\(w_S = 1\)</span> because no candidate met the registered recovery criterion for advancement.</li>
+<li>Keep the signed YFB fit at <span class="math inline">\(w_S = 1\)</span> because no candidate met the simulation recovery criterion.</li>
 <li>Require a reproducible change in the gene programs because a gain in concordance can occur with only partial alignment to a prognostic program.</li>
 <li>Require updates that increase the fitting objective because larger survival weights had led to objective declines.</li>
 </ul>
 <!-- Sources: DECISIONS.md (2026-11-28); 2026-11-20-supervision-influence-brainstorm-findings.md (2026-11-23 decisions). -->
 </section>
-<section id="open-items" class="level2" data-number="17.6">
-<h2 data-number="17.6" class="anchored" data-anchor-id="open-items"><span class="header-section-number">17.6</span> Open items</h2>
+<section id="open-items" class="level2" data-number="17.5">
+<h2 data-number="17.5" class="anchored" data-anchor-id="open-items"><span class="header-section-number">17.5</span> Open items</h2>
 <ul>
 <li>Develop stronger loading supervision first. Require weak-program recovery, specificity and convergence before PDAC training CV.</li>
-<li>Prespecify the recovery endpoint for fresh simulations. Report continuous loading correlation and top-gene precision alongside the recovery count.</li>
+<li>Before running fresh simulations, choose the minimum absolute correlation between the planted and estimated gene loadings that counts as recovery. Specify the Cox coefficient activity and sign requirements as well. Report the correlations and the fraction of top-ranked genes that are planted markers alongside the recovery count.</li>
 <li>Keep work on balancing expression and methylation paused until the supervision work has a direction.</li>
 </ul>
 <!-- Sources: current-state.qmd, November 20 open items and 2026-11-28-survival-supervision-evaluation-report.qmd. -->
