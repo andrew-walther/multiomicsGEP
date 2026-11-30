@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 696" role="img" aria-labelledby="title desc">
+<title id="title">Two-step EBMF and joint SSBMF</title>
+<desc id="desc">Top: EBMF learns scores and loadings from expression. Cox uses expression projected onto fixed loadings and the survival data to estimate coefficients. Bottom: a single fit uses the expression reconstruction and survival term to estimate shared loadings and Cox coefficients.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3c668a"/></marker>
+<marker id="survival" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9e5725"/></marker>
+</defs>
+<g font-family="system-ui, sans-serif" fill="#13294b">
+<text x="16" y="40" font-size="36" font-weight="735" text-anchor="start" fill="#13294b">Two-step fit</text>
+<rect x="225" y="67" width="427" height="178" rx="11" fill="#f0f6fb" stroke="#bed1e1"/>
+<rect x="709" y="67" width="869" height="248" rx="11" fill="#fff8f0" stroke="#e0c4ab"/>
+<text x="439" y="102" font-size="29" font-weight="730" text-anchor="middle" fill="#13294b">1. Fit EBMF</text>
+<text x="1144" y="102" font-size="29" font-weight="730" text-anchor="middle" fill="#13294b">2. Fit Cox with F fixed</text>
+<rect x="53.0" y="137.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="70.0" y="137.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="137.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="104.0" y="137.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="121.0" y="137.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="138.0" y="137.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="53.0" y="154.0" width="15" height="15" rx="1" fill="#3776a6" stroke="none"/>
+<rect x="70.0" y="154.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="154.0" width="15" height="15" rx="1" fill="#99bfd9" stroke="none"/>
+<rect x="104.0" y="154.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="121.0" y="154.0" width="15" height="15" rx="1" fill="#3776a6" stroke="none"/>
+<rect x="138.0" y="154.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="53.0" y="171.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="70.0" y="171.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="171.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="104.0" y="171.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="121.0" y="171.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="138.0" y="171.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="53.0" y="188.0" width="15" height="15" rx="1" fill="#99bfd9" stroke="none"/>
+<rect x="70.0" y="188.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="188.0" width="15" height="15" rx="1" fill="#3776a6" stroke="none"/>
+<rect x="104.0" y="188.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="121.0" y="188.0" width="15" height="15" rx="1" fill="#99bfd9" stroke="none"/>
+<rect x="138.0" y="188.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="316.5" y="137.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="333.5" y="137.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="350.5" y="137.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="316.5" y="154.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="333.5" y="154.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="350.5" y="154.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="316.5" y="171.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="333.5" y="171.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="350.5" y="171.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="316.5" y="188.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="333.5" y="188.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="350.5" y="188.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="518.5" y="126.0" width="13" height="13" rx="1" fill="#ead8e6" stroke="none"/>
+<rect x="533.5" y="126.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="548.5" y="126.0" width="13" height="13" rx="1" fill="#ead8e6" stroke="none"/>
+<rect x="518.5" y="141.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="533.5" y="141.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="548.5" y="141.0" width="13" height="13" rx="1" fill="#b488b8" stroke="none"/>
+<rect x="518.5" y="156.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="533.5" y="156.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="548.5" y="156.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="518.5" y="171.0" width="13" height="13" rx="1" fill="#b488b8" stroke="none"/>
+<rect x="533.5" y="171.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="548.5" y="171.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="518.5" y="186.0" width="13" height="13" rx="1" fill="#ead8e6" stroke="none"/>
+<rect x="533.5" y="186.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="548.5" y="186.0" width="13" height="13" rx="1" fill="#ead8e6" stroke="none"/>
+<rect x="518.5" y="201.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="533.5" y="201.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="548.5" y="201.0" width="13" height="13" rx="1" fill="#b488b8" stroke="none"/>
+<rect x="805.5" y="137.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="822.5" y="137.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="839.5" y="137.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="805.5" y="154.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="822.5" y="154.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="839.5" y="154.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="805.5" y="171.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="822.5" y="171.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="839.5" y="171.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="805.5" y="188.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="822.5" y="188.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="839.5" y="188.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="1416.5" y="139.5" width="19" height="19" rx="1" fill="#f8e5d3" stroke="none"/>
+<rect x="1416.5" y="160.5" width="19" height="19" rx="1" fill="#985829" stroke="none"/>
+<rect x="1416.5" y="181.5" width="19" height="19" rx="1" fill="#b97743" stroke="none"/>
+<text x="104" y="239" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Expression Y</text>
+<text x="342" y="232" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Patient scores L</text>
+<text x="541" y="232" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Loadings F</text>
+<text x="831" y="232" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Projected scores YF</text>
+<text x="1427" y="232" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Cox coefficients β</text>
+<text x="1144" y="179" font-size="25" font-weight="680" text-anchor="middle" fill="#13294b">Cox regression</text>
+<path d="M166 171H214" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M574 171H730" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="831" y="124" font-size="19" font-weight="625" text-anchor="middle" fill="#13294b">Project Y onto F</text>
+<path d="M914 171H1030" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1253 171H1390" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1119.67" y="220.14" width="21.330000000000002" height="12.43" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="1147" y="220.14" width="21.330000000000002" height="12.43" rx="1" fill="#f5d5b7" stroke="none"/>
+<text x="1130.335" y="229.8096" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">4</text>
+<text x="1157.665" y="229.8096" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">1</text>
+<rect x="1119.67" y="233.57" width="21.330000000000002" height="12.43" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="1147" y="233.57" width="21.330000000000002" height="12.43" rx="1" fill="#fff4e9" stroke="none"/>
+<text x="1130.335" y="243.2396" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">9</text>
+<text x="1157.665" y="243.2396" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">0</text>
+<rect x="1119.67" y="247.0" width="21.330000000000002" height="12.43" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="1147" y="247.0" width="21.330000000000002" height="12.43" rx="1" fill="#f5d5b7" stroke="none"/>
+<text x="1130.335" y="256.6696" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">14</text>
+<text x="1157.665" y="256.6696" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">1</text>
+<rect x="1119.67" y="260.43" width="21.330000000000002" height="12.43" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="1147" y="260.43" width="21.330000000000002" height="12.43" rx="1" fill="#fff4e9" stroke="none"/>
+<text x="1130.335" y="270.0996" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">22</text>
+<text x="1157.665" y="270.0996" font-size="9.48" font-weight="650" text-anchor="middle" fill="#713b15">0</text>
+<text x="1130.335" y="214.14" font-size="13.43" font-weight="650" text-anchor="middle" fill="#9e5725">t</text>
+<text x="1157.665" y="214.14" font-size="13.43" font-weight="650" text-anchor="middle" fill="#9e5725">δ</text>
+<text x="1099" y="255" font-size="18" font-weight="625" text-anchor="end" fill="#82451b">Survival time and event</text>
+<path d="M1144 201V187" fill="none" stroke="#9e5725" stroke-width="3" stroke-linejoin="round" marker-end="url(#survival)"/>
+<text x="16" y="369" font-size="36" font-weight="735" text-anchor="start" fill="#13294b">Joint SSBMF fit</text>
+<rect x="225" y="396" width="1353" height="282" rx="11" fill="#f0f6fb" stroke="#83aac8"/>
+<text x="255" y="434" font-size="29" font-weight="730" text-anchor="start" fill="#13294b">Fit reconstruction and Cox together</text>
+<rect x="53.0" y="452.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="70.0" y="452.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="452.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="104.0" y="452.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="121.0" y="452.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="138.0" y="452.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="53.0" y="469.0" width="15" height="15" rx="1" fill="#3776a6" stroke="none"/>
+<rect x="70.0" y="469.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="469.0" width="15" height="15" rx="1" fill="#99bfd9" stroke="none"/>
+<rect x="104.0" y="469.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="121.0" y="469.0" width="15" height="15" rx="1" fill="#3776a6" stroke="none"/>
+<rect x="138.0" y="469.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="53.0" y="486.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="70.0" y="486.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="486.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="104.0" y="486.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="121.0" y="486.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="138.0" y="486.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="53.0" y="503.0" width="15" height="15" rx="1" fill="#99bfd9" stroke="none"/>
+<rect x="70.0" y="503.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<rect x="87.0" y="503.0" width="15" height="15" rx="1" fill="#3776a6" stroke="none"/>
+<rect x="104.0" y="503.0" width="15" height="15" rx="1" fill="#dceaf5" stroke="none"/>
+<rect x="121.0" y="503.0" width="15" height="15" rx="1" fill="#99bfd9" stroke="none"/>
+<rect x="138.0" y="503.0" width="15" height="15" rx="1" fill="#5b8fb9" stroke="none"/>
+<text x="104" y="541" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Expression Y</text>
+<path d="M166 486H214" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="377.5" y="459.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="394.5" y="459.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="411.5" y="459.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="377.5" y="476.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="394.5" y="476.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="411.5" y="476.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="377.5" y="493.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="394.5" y="493.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="411.5" y="493.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="377.5" y="510.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="394.5" y="510.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="411.5" y="510.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="607.5" y="448.0" width="13" height="13" rx="1" fill="#b488b8" stroke="none"/>
+<rect x="622.5" y="448.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="637.5" y="448.0" width="13" height="13" rx="1" fill="#b488b8" stroke="none"/>
+<rect x="607.5" y="463.0" width="13" height="13" rx="1" fill="#ead8e6" stroke="none"/>
+<rect x="622.5" y="463.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="637.5" y="463.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="607.5" y="478.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="622.5" y="478.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="637.5" y="478.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="607.5" y="493.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<rect x="622.5" y="493.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="637.5" y="493.0" width="13" height="13" rx="1" fill="#ead8e6" stroke="none"/>
+<rect x="607.5" y="508.0" width="13" height="13" rx="1" fill="#b488b8" stroke="none"/>
+<rect x="622.5" y="508.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="637.5" y="508.0" width="13" height="13" rx="1" fill="#b488b8" stroke="none"/>
+<rect x="607.5" y="523.0" width="13" height="13" rx="1" fill="#ead8e6" stroke="none"/>
+<rect x="622.5" y="523.0" width="13" height="13" rx="1" fill="#5b3971" stroke="none"/>
+<rect x="637.5" y="523.0" width="13" height="13" rx="1" fill="#82568e" stroke="none"/>
+<text x="516" y="501" font-size="23" font-weight="650" text-anchor="middle" fill="#13294b">Y ≈ LFᵀ</text>
+<text x="403" y="553" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Patient scores L</text>
+<text x="630" y="553" font-size="24" font-weight="730" text-anchor="middle" fill="#13294b">Shared loadings F</text>
+<rect x="790.5" y="557.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="807.5" y="557.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="824.5" y="557.0" width="15" height="15" rx="1" fill="#367c59" stroke="none"/>
+<rect x="790.5" y="574.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<rect x="807.5" y="574.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="824.5" y="574.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="790.5" y="591.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="807.5" y="591.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="824.5" y="591.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="790.5" y="608.0" width="15" height="15" rx="1" fill="#ecf5ee" stroke="none"/>
+<rect x="807.5" y="608.0" width="15" height="15" rx="1" fill="#aad2b7" stroke="none"/>
+<rect x="824.5" y="608.0" width="15" height="15" rx="1" fill="#64a681" stroke="none"/>
+<text x="816" y="652" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Projected scores YF</text>
+<path d="M662 515H816V550" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1077" y="600" font-size="25" font-weight="680" text-anchor="middle" fill="#13294b">Cox regression</text>
+<path d="M854 591H957" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1416.5" y="559.5" width="19" height="19" rx="1" fill="#e5b78d" stroke="none"/>
+<rect x="1416.5" y="580.5" width="19" height="19" rx="1" fill="#f8e5d3" stroke="none"/>
+<rect x="1416.5" y="601.5" width="19" height="19" rx="1" fill="#985829" stroke="none"/>
+<text x="1427" y="652" font-size="24" font-weight="500" text-anchor="middle" fill="#13294b">Cox coefficients β</text>
+<path d="M1192 591H1390" fill="none" stroke="#3c668a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="77.24" y="576.08" width="23.76" height="13.96" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="107" y="576.08" width="23.76" height="13.96" rx="1" fill="#f5d5b7" stroke="none"/>
+<text x="89.12" y="586.8512000000001" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">4</text>
+<text x="118.88" y="586.8512000000001" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">1</text>
+<rect x="77.24" y="591.04" width="23.76" height="13.96" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="107" y="591.04" width="23.76" height="13.96" rx="1" fill="#fff4e9" stroke="none"/>
+<text x="89.12" y="601.8112" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">9</text>
+<text x="118.88" y="601.8112" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">0</text>
+<rect x="77.24" y="606.0" width="23.76" height="13.96" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="107" y="606.0" width="23.76" height="13.96" rx="1" fill="#f5d5b7" stroke="none"/>
+<text x="89.12" y="616.7712" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">14</text>
+<text x="118.88" y="616.7712" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">1</text>
+<rect x="77.24" y="620.96" width="23.76" height="13.96" rx="1" fill="#faeadb" stroke="none"/>
+<rect x="107" y="620.96" width="23.76" height="13.96" rx="1" fill="#fff4e9" stroke="none"/>
+<text x="89.12" y="631.7312000000001" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">22</text>
+<text x="118.88" y="631.7312000000001" font-size="10.56" font-weight="650" text-anchor="middle" fill="#713b15">0</text>
+<text x="89.12" y="570.08" font-size="14.96" font-weight="650" text-anchor="middle" fill="#9e5725">t</text>
+<text x="118.88" y="570.08" font-size="14.96" font-weight="650" text-anchor="middle" fill="#9e5725">δ</text>
+<text x="104" y="669" font-size="17" font-weight="625" text-anchor="middle" fill="#82451b">Survival time and event</text>
+<path d="M153 626H210V667H1077V611" fill="none" stroke="#9e5725" stroke-width="3" stroke-linejoin="round" marker-end="url(#survival)"/>
+<path d="M1077 568V488H673" fill="none" stroke="#9e5725" stroke-width="3" stroke-linejoin="round" marker-end="url(#survival)"/>
+<text x="899" y="473" font-size="24" font-weight="720" text-anchor="middle" fill="#82451b">Survival can update F</text>
+</g></svg>
