@@ -6,22 +6,23 @@ On November 28 we tested eight ways to give survival more influence on the gene 
 
 ## Executive summary
 
-**Where things stand.** The working model is signed YFB at $K = 5$ and $w_S = 1$, where $w_S$ is the power on the Cox partial likelihood. The prelim documents call this fit SSBMF.
+**Where things stand.** At realistic survival signal, none of the tested changes gave survival enough influence on the gene loadings to recover the weak prognostic program. The working model is signed YFB at $K = 5$, called SSBMF in the prelim documents. The survival weight stays at $w_S = 1$. The next step is to strengthen survival supervision of the loadings.
 
-<!-- Sources: current-state.qmd for rank and weight; November 20 chapter for prelim terminology; screen findings and summary.csv for items 1 and 2; evaluation report and pdac_structure.csv for item 3. -->
+<!-- Sources: current-state.qmd and November 20 chapter for the working fit and terminology; 2026-11-28-survival-supervision-screen-findings.md and summary.csv and paired.csv in survival_candidate_screen_2026-11-28 for items 1 and 2; 2026-11-28-survival-supervision-evaluation-report.qmd and pdac_external_pooled.csv, recovery_thresholds.csv and pdac_structure.csv in survival_gate_followup_2026-11-28 for the PDAC comparison and items 3 and 4. -->
 
 **Key progress**
 
-1. **Convergence improved with revised survival updates.** The fitter used conservative Cox curvature and retried sweeps with smaller survival updates when they lowered the objective. At the same survival weight, five more fits converged in the primary simulation condition with these changes.
-2. **The signed model recovered the weak program under much stronger survival signal.** In the positive control, YFB recovered it in 11 of 30 datasets and EBMF plus Cox recovered it in none.
-3. **The working PDAC gene programs closely matched the unsupervised programs.** The mean aligned loading correlation between YFB and EBMF was 0.999996 in the full training fits.
+1. **No candidate recovered the weak program at realistic survival signal.** Each of the seven fitted candidates recovered 0 of 30 at the 0.7 cutoff, and share targeting could not compute a weight. In the positive control with much stronger survival signal, unit-weight YFB recovered 11 of 30 and EBMF plus Cox recovered none.
+2. **The separate ridge-Cox direction improved simulated prediction without recovering the program.** Mean held-out C increased by 0.016 over unit-weight YFB (descriptive 95% paired interval 0.001 to 0.030), and mean loading correlation with the planted program was 0.230. In the exploratory PDAC comparison, it had the lowest external C, 0.617 compared with 0.633 for EBMF plus Cox.
+3. **At lower cutoffs, unit-weight YFB aligned with the planted program more often than EBMF plus Cox.** At 0.25, the counts were 12 for YFB and 3 for EBMF plus Cox. This comparison is descriptive and uses a cutoff outside the study's recovery rule.
+4. **The PDAC gene programs still match the unsupervised programs.** In the full training fits, the mean aligned loading correlation between YFB and EBMF was 0.999996.
 
 ## Rashid Lab Meeting Update (December 3rd, 2026)
 
 ### Progress
 
 - The fitted candidates recovered none of the weak programs in the realistic-signal simulation at the study cutoff.
-- The separate ridge-Cox direction improved prediction in simulation. Its stability and performance in PDAC gave little evidence of a reproducible prognostic program.
+- The separate ridge-Cox direction improved prediction in simulation. In PDAC, the added coefficient was active in 2 of 5 training folds. Its pair-weighted external C was 0.0161 below EBMF plus Cox (95% paired donor-bootstrap interval for the difference −0.0301 to −0.0015).
 
 ### Open issues and where feedback would help
 
@@ -53,12 +54,12 @@ Recovery required a structural loading match with $\lvert r\rvert$ of at least 0
 | Retry smaller survival updates | Use conservative Cox curvature at Cox power 10. Reject sweeps that lower the objective and retry with smaller survival updates. | 30 | 0 | 0.028 | 0.577 |
 | Fixed noise precision | Keep gene precisions from the expression-only fit fixed at Cox power 10. | 30 | 0 | 0.028 | 0.577 |
 | Separate program | Add a gene direction from ridge Cox with penalty 10,000 to four expression-only programs. | 30 | 0 | 0.230 | 0.589 |
-| Share-targeted weight | Use a unit-weight pilot to target a 1% survival share of loading precision. | 0 | 0 | Undefined | Undefined |
+| Share-targeted weight | Use a unit-weight pilot to target a 1% survival share of loading precision. | Not fit | – | – | – |
 | Tempered expression likelihood | Raise the Gaussian expression likelihood to power 0.5. | 30 | 0 | 0.028 | 0.578 |
 | Gaussian response feature | Append a null-Cox martingale residual as a feature with relative weight 10. | 30 | 0 | 0.184 | 0.577 |
 | Cox gene screen | Fit YFB on the 400 genes ranked highest by the absolute standardized Cox score statistic. | 30 | 0 | 0.250 | 0.582 |
 
-Share targeting could not compute a weight from its pilot, which had no usable survival-active program. The means use all finite values.
+Share targeting could not compute a weight from its pilot, which had no usable survival-active program. The means use all finite values. At Cox power 10, conservative curvature and retries with smaller survival updates increased convergence from 25 of 30 to 30 of 30 in the primary condition.
 
 <!-- Source: primary results and candidate definitions in 2026-11-28-survival-supervision-screen-findings.md; saved summary.csv in survival_candidate_screen_2026-11-28. -->
 
