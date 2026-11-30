@@ -18,9 +18,9 @@ Do not edit presentation/, paper/, results/ or code/, or any earlier chapter
 Read first:
 1. AGENTS.md (progress-book rules: human-writer skill, punctuation in prose).
 2. ~/.claude/skills/human-writer/SKILL.md.
-3. docs/progress_book/chapters/2026-11-20.qmd and 2026-11-13.qmd for structure and
-   tone. The November 13 chapter opens with the week's questions and a short answer
-   to each; use that opening.
+3. docs/progress_book/chapters/2026-11-06.qmd (executive summary format) and
+   2026-11-20.qmd (Rashid Lab update section, the filled-in November 19 one) for
+   structure and tone.
 4. Sources for this week (the only sources for numbers):
    - docs/findings/2026-11-20-supervision-influence-brainstorm-findings.md
      (diagnosis, candidate list, and the success definition added 2026-11-23)
@@ -37,12 +37,23 @@ Write docs/progress_book/chapters/2026-11-30.qmd with these sections:
 
 # November 30, 2026
 
-Opening: two or three sentences on the period (prelim preparation took most of
-it; one registered simulation screen and its follow-up were run on November 28).
-Then the week's questions with short answers, as in the November 13 chapter, e.g.
-"Can any of the eight candidate changes recover a weak prognostic program under
-realistic survival signal?", "Does the answer depend on the 0.7 recovery
-cutoff?", "What happens to the PDAC fits?"
+One or two sentences on what the chapter covers (prelim preparation took most of
+the period; one registered simulation screen and its follow-up ran on November 28).
+
+## Executive summary
+Follow the November 6 chapter: a short "Where things stand" paragraph, then a
+numbered "Key progress" list of three or four items, each a bold one-line finding
+followed by one or two sentences with its main number.
+
+## Rashid Lab Meeting Update (December 3rd, 2026)
+Follow the filled-in November 19 section of the November 20 chapter: a short
+"Progress" subsection on what changed since that meeting (the candidate screen
+and its follow-up, in plain terms for the lab), and an "Open issues and where
+feedback would help" subsection. Include the recovery cutoff there: the 0.7
+correlation rule has no recorded rationale, the counts at lower cutoffs are in
+the evaluation report, and guidance from the lab or the literature on a
+defensible cutoff would help. Keep this section to what the lab needs; the
+tables go in the next section.
 
 ## Survival supervision: the November 28 candidate screen
 - Problem in two or three sentences: at w_S = 1 the expression likelihood
@@ -78,6 +89,10 @@ Carry the November 20 open items forward, updated: stronger loading supervision
 first, multimodal balance paused, and anything new the findings list.
 
 Rules:
+- Keep the chapter concise. State each finding and number plainly, once. No
+  scene-setting, no restating a point in different words, no rhetorical
+  questions, no contrast framings ("not X, but Y"), no lists of three for
+  rhythm, no closing summary lines that repeat the section.
 - Every number comes from the sources above, with the file named in a comment or
   footnote the way earlier chapters cite sources. Never invent a number; if a
   value you want is not in a saved file, leave it out and list it in your report.
