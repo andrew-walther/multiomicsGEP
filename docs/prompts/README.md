@@ -4,6 +4,7 @@ Paste-in prompts, briefs and session handoffs.
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
+| 2026-11-29 | [codex-supervision-followup-review-prompt](2026-11-29-codex-supervision-followup-review-prompt.md) | Fresh Codex session independently reviews the November 29 follow-up, fixes confirmed issues and five reporting items, adds compute and grid options to the draft registration | active |
 | 2026-11-29 | [codex-supervision-review-followup-prompt](2026-11-29-codex-supervision-review-followup-prompt.md) | After the chapter fixes: Codex adds the permutation-paired, matching, survival-share and PDAC stability diagnostics from saved fits, leads the supervision report and the November 30 chapter with the permutation contrast, and drafts a fresh-simulation registration | active |
 | 2026-11-29 | [progress-chapter-11-30-fixes-prompt](2026-11-29-progress-chapter-11-30-fixes-prompt.md) | Codex fixes the November 30 executive summary, lab update and table row, adds the architecture backup to the Rashid Lab deck, redeploys the book, pushes the working branch and ports the notebook to main | active |
 | 2026-11-29 | [progress-chapter-11-30-prompt](2026-11-29-progress-chapter-11-30-prompt.md) | Codex writes the November 30 progress book chapter (the November 28 supervision screen and follow-up; brief prelim notes), renders the book, marks the ROADMAP item | active |
