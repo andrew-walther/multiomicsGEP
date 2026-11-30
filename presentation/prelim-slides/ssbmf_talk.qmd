@@ -544,3 +544,17 @@ Use when asked Q-15, Q-16. Per-program precision shares from 29% to 97% (C4:482)
 
 Use when asked Q-01. Each point is joint minus two-step validation concordance for one dataset. Lines join means for each expression variance share over the four ordered simulation settings. The scatterplots in III.9 show the two original concordance values for each dataset. This post-submission rank-five summary uses SIM5 metrics.csv and cell_summary.csv.
 :::
+
+## Where survival enters the factorization {data-menu-title="III-B17"}
+
+<img src="../../docs/progress_book/figures/supervision-states.svg" alt="Architecture diagrams for the historical YFB benchmark with loading feedback off, the single-modality model with Cox feedback, and a proposed extension with shared patient scores across modalities" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:700px!important;object-fit:contain">
+
+<p style="text-align:center;font-size:0.67em;margin:0.4em 0">In the working signed YFB fit, survival has little influence on the loadings at unit weight.</p>
+
+::: {.notes}
+[0.0 min | running 16.0]
+
+In the historical benchmark, the Cox model used projected expression and feedback to the gene loadings was turned off. The working fit uses signed loadings and lets the Cox term enter their updates through $YF$. At unit weight the expression likelihood supplies almost all of the loading precision. The proposed multimodal extension shares patient scores across data types and estimates separate loadings for each.
+
+<!-- Sources: progress book current project state, Model architecture, and November 30 chapter, Survival supervision. -->
+:::
