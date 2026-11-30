@@ -74,6 +74,8 @@ test_files <- c(
   "tests/test_yfb_simulation_units.R",
   "tests/test_yfb_diagnostic_controls.R",
   "tests/test_yfb_joint_beta.R",
+  "tests/test_survival_gate_permutation_review.R",
+  "tests/test_survival_gate_pdac_diagnostics.R",
   "tests/test_survival_block_weight.R",
   "tests/test_projection_centering.R",
   "tests/test_feature_groups_yfb.R",

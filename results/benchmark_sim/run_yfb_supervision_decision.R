@@ -66,7 +66,8 @@ yfb_decision_data <- function(seed,p,share,truth_mode="legacy") {
     training_component3=outer(a*d$training$L[,3],F[,3]/sdtr),training_eta=ot$eta,
     prepared_share=sum(scale(sweep(a*S,2,sdtr,"/"),scale=FALSE)^2)/sum(scale(Y,scale=FALSE)^2),
     time=ot$time,event=ot$event,tv=ov$time,ev=ov$event,
-    truth=truth,oracle=ov$eta,actual_share=sum((a*Sc)^2)/sum(scale(tr,scale=FALSE)^2))
+    truth=truth,structural_truth=sweep(F,1,sdtr,"/"),
+    oracle=ov$eta,actual_share=sum((a*Sc)^2)/sum(scale(tr,scale=FALSE)^2))
 }
 
 #' Recompute per-factor loading precision shares at a saved final state

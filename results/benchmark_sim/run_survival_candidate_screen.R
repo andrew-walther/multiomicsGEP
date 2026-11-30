@@ -63,21 +63,39 @@ ss_effective_loadings <- function(op, strength, F) {
 }
 
 #' Match columns by maximum summed absolute Pearson loading correlation
-#' @param F,reference Same-size loading matrices with K columns.
-#' @return Mean best one-to-one similarity over live candidate factors.
+#' @param F,reference Loading matrices on the same features. The reference has
+#'   at least as many columns as there are live columns of F.
+#' @param return_match Return the reference column index for each live column of
+#'   F instead of the mean absolute correlation.
+#' @return Mean one-to-one similarity, or integer reference indices.
 #' @examples
 #' # ss_aligned_loading(F, reference)
-ss_aligned_loading <- function(F, reference) {
+ss_aligned_loading <- function(F, reference, return_match = FALSE) {
   live <- which(colSums(F^2) > 1e-8)
   if (!length(live)) return(NA_real_)
   r <- abs(suppressWarnings(cor(F[, live, drop = FALSE], reference)))
   r[!is.finite(r)] <- 0
   K <- ncol(reference)
-  # K = 5 in this study. Enumerate unique assignments, including dead reference slots.
+  if (length(live) > K) stop("Not enough reference columns for a one-to-one match.")
+  # At K = 5, enumerate unique assignments, including dead reference slots.
   index <- as.matrix(expand.grid(rep(list(seq_len(K)), length(live))))
   index <- index[apply(index, 1, anyDuplicated) == 0L, , drop = FALSE]
-  max(rowSums(matrix(r[cbind(rep(seq_along(live), each = nrow(index)), c(index))],
-                     nrow = nrow(index)))) / length(live)
+  scores <- rowSums(matrix(r[cbind(rep(seq_along(live), each = nrow(index)), c(index))],
+                          nrow = nrow(index)))
+  if (return_match) return(as.integer(index[which.max(scores), ]))
+  max(scores) / length(live)
+}
+
+#' Reconstruct the expression and survival for a cell of the candidate screen
+#' @param seed Saved dataset seed.
+#' @param cell One of primary, preserve, positive, or null.
+#' @return Standardized expression, outcomes and planted structural loadings
+#'   from the original generator. The caller applies the null survival permutation.
+#' @examples
+#' # ss_cell_data(11L, "primary")
+ss_cell_data <- function(seed, cell) {
+  s14_data(seed, if (cell == "preserve") .001 else .0005,
+           if (cell == "positive") "strong" else "real_like")
 }
 
 # Fit adapters ----
@@ -235,9 +253,7 @@ ss_task <- function(item, grid, cfg, out) {
     return(cached)
   }
   K <- 5L
-  share <- if (item$cell == "preserve") .001 else .0005
-  strength <- if (item$cell == "positive") "strong" else "real_like"
-  data <- s14_data(item$seed, share, strength)
+  data <- ss_cell_data(item$seed, item$cell)
   train <- data$Y
   # Undo the generator's validation-specific units before applying training
   # standardization. Multiplying by this ratio gives both cohorts raw / SD_train.

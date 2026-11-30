@@ -6,6 +6,7 @@
 # Dependencies: survival, ebnm, yaml, parallel and repository YFB helpers
 # Run: Rscript results/benchmark_sim/run_survival_gate_pdac.R train [workers]
 #      Rscript results/benchmark_sim/run_survival_gate_pdac.R external
+#      Rscript results/benchmark_sim/run_survival_gate_pdac.R diagnostics
 # ============================================================
 # Run from the repository root. Fold fits can use fork workers on macOS/Linux
 # with one BLAS thread per worker. Patient-level data and trained models stay
@@ -17,6 +18,7 @@
 source("results/benchmark_sim/run_survival_candidate_screen.R")
 source("results/benchmark_sim/run_yfb_supervised_real.R")
 source("results/benchmark_sim/supervision_candidate_alternatives.R")
+source("results/benchmark_sim/summarize_survival_gate_sensitivity.R")
 source("code/lb_yfb_study.R")
 source("results/benchmark_sim/score_lb_yfb_external.R")
 
@@ -171,6 +173,195 @@ pdac_gate_train <- function(input, frozen, out, workers, cfg, comparisons) {
   invisible(NULL)
 }
 
+# Saved-fit diagnostics ----
+
+#' Compare each pair of fold-specific ridge directions
+#' @param directions Matrix with genes in rows and outer folds in columns.
+#' @param k Number of genes ranked by absolute loading. Ties use the fixed gene order.
+#' @return One row per fold pair with absolute Pearson correlation and top-gene overlap.
+#' @examples
+#' pdac_gate_direction_pairs(cbind(1:5, 5:1, c(2, 4, 1, 3, 5)), k = 2)
+pdac_gate_direction_pairs <- function(directions, k = 50L) {
+  stopifnot(ncol(directions) >= 2L, k > 0L, k <= nrow(directions),
+            all(is.finite(directions)), all(apply(directions, 2L, stats::sd) > 0))
+  pairs <- utils::combn(ncol(directions), 2L)
+  top <- lapply(seq_len(ncol(directions)), function(j) {
+    order(abs(directions[, j]), decreasing = TRUE)[seq_len(k)]
+  })
+  data.frame(fold = pairs[1L, ], other_fold = pairs[2L, ],
+    abs_r = abs(stats::cor(directions))[t(pairs)],
+    overlap = vapply(seq_len(ncol(pairs)), function(i) {
+      length(intersect(top[[pairs[1L, i]]], top[[pairs[2L, i]]]))
+    }, integer(1)))
+}
+
+#' Define exchangeability blocks closed under each saved training and discovery set
+#' @param fold Original outer validation fold labels.
+#' @param cohort Original cohort labels.
+#' @param discovery Logical matrix of patient membership in every saved discovery subset.
+#' @return Factor whose levels define the joint permutation blocks.
+#' @examples
+#' pdac_gate_outcome_blocks(c(1, 1, 2), c("A", "A", "A"), cbind(c(FALSE, FALSE, TRUE)))
+pdac_gate_outcome_blocks <- function(fold, cohort, discovery) {
+  stopifnot(length(fold) == nrow(discovery), length(cohort) == nrow(discovery),
+            !anyNA(fold), !anyNA(cohort), !anyNA(discovery))
+  membership <- drop(discovery %*% 2^(seq_len(ncol(discovery)) - 1L))
+  interaction(fold, cohort, membership, drop = TRUE)
+}
+
+#' Draw one common permutation of outcome indices within the exchangeability blocks
+#' @param block Factor defining the exchangeability blocks.
+#' @return Integer indices in patient order. The same index applies to time and event.
+#' @examples
+#' pdac_gate_permute_outcomes(factor(c("a", "b", "a", "b", "c")))
+pdac_gate_permute_outcomes <- function(block) {
+  where <- seq_along(block)
+  for (rows in split(where, block)) where[rows] <- rows[sample.int(length(rows))]
+  where
+}
+
+#' Re-estimate the ridge gene direction on the same expression and outcomes as its offset
+#' @param X Centered discovery-set expression.
+#' @param scores Fixed discovery-set expression-program scores used in the Cox offset.
+#' @param time,event Discovery-set outcomes, observed or permuted in pairs.
+#' @param lambda Ridge penalty on the gene direction.
+#' @param cfg Project configuration with optimizer limits.
+#' @return Numeric gene direction. Stops when either Cox optimization fails.
+#' @examples
+#' # pdac_gate_ridge_direction(X, scores, time, event, 10000, cfg)
+pdac_gate_ridge_direction <- function(X, scores, time, event, lambda, cfg) {
+  offset <- ss_alt_cox(scores, time, event)
+  if (!offset$converged) stop("Four-program discovery Cox fit failed: ", toString(offset$warnings))
+  ridge <- ss_alt_ridge(X, time, event, drop(scores %*% offset$beta),
+                      lambda, cfg$cavi$max_iter, cfg$cavi$tol)
+  if (!ridge$converged) stop("Discovery ridge Cox fit failed: ", ridge$flag)
+  ridge$direction
+}
+
+#' Recover the fixed discovery design and compare the saved five-program score with a refit
+#' @param fold Saved outer-fold record.
+#' @param d Prepared PDAC training input in original patient and gene order.
+#' @param lambda Ridge penalty from the saved specification.
+#' @param cfg Project configuration.
+#' @return Saved direction, expression scores and rows needed for the null, the two
+#'   span R² values, and held-out concordance for saved and refit score specifications.
+#' @examples
+#' # pdac_gate_diagnostic_fold(folds[[2L]], d, 10000, cfg)
+pdac_gate_diagnostic_fold <- function(fold, d, lambda, cfg) {
+  tr <- which(d$fold != fold$fold)
+  te <- which(d$fold == fold$fold)
+  saved <- fold$fits$separate
+  design <- saved[c("training_rows", "coefficient_rows")]
+  stopifnot(isTRUE(saved$converged), length(te) > 0L,
+            identical(sort(as.integer(unlist(design, use.names = FALSE))), seq_along(tr)))
+  Y <- lb_yfb_study_scale(d$X, d$cohort, tr, "zscore")
+  discovery <- tr[saved$training_rows]
+  coefficient <- tr[saved$coefficient_rows]
+  X <- scale(Y[discovery, , drop = FALSE], center = TRUE, scale = FALSE)
+  K <- ncol(saved$F)
+  fifth <- saved$F[, K]
+  four <- saved$F[, -K, drop = FALSE]
+  full <- fold$fits$twostep$F
+  stopifnot(identical(unname(four), unname(full[, -K, drop = FALSE])))
+  scores <- X %*% four
+  observed <- pdac_gate_ridge_direction(X, scores, d$time[discovery], d$status[discovery],
+                                       lambda, cfg)
+  if (!isTRUE(all.equal(unname(fifth), unname(observed), tolerance = 1e-8)))
+    stop("Saved ridge direction was not reproduced in outer fold ", fold$fold)
+
+  # Both score models estimate their coefficients on the saved disjoint subset.
+  Z <- Y %*% four
+  refit <- ss_alt_cox(Z[coefficient, , drop = FALSE], d$time[coefficient], d$status[coefficient])
+  if (!refit$converged) stop("Four-program coefficient refit failed in fold ", fold$fold)
+  risk <- pdac_gate_risk(Y, list(separate = saved))
+  risk$refit_four <- drop(Z %*% refit$beta)
+  cv <- vapply(risk, function(eta) {
+    lb_yfb_study_concordance(eta[te], d$time[te], d$status[te], d$cohort[te])$C_within
+  }, numeric(1))
+  saved_cv <- fold$metrics$C_within[match(c("separate", "separate_drop5"), fold$metrics$arm)]
+  stopifnot(all(is.finite(cv)), isTRUE(all.equal(unname(cv[1:2]), saved_cv, tolerance = 1e-12)))
+  list(discovery = discovery, X = X, scores = scores, fifth = fifth,
+       span = c(four_expression = gate_span_r2(fifth, four), full_ebmf = gate_span_r2(fifth, full)),
+       cv = c(cv, five_minus_refit = cv[["separate"]] - cv[["refit_four"]],
+                   five_minus_deletion = cv[["separate"]] - cv[["separate_drop5"]]))
+}
+
+#' Audit PDAC direction stability, novelty and training-only concordance
+#' @param input Ignored prepared PDAC data with raw genes and outer fold labels.
+#' @param frozen Ignored saved fit state from the original PDAC follow-up.
+#' @param out Aggregate output directory.
+#' @param cfg Project configuration.
+#' @return The aggregate diagnostic table, invisibly. The CSV includes only fold-level
+#'   and across-fold summaries, without patient outcomes or patient-level scores.
+#' @examples
+#' # pdac_gate_direction_stability(input, frozen, out, cfg)
+pdac_gate_direction_stability <- function(input, frozen, out, cfg) {
+  d <- readRDS(input)
+  saved <- readRDS(frozen)
+  folds <- Filter(function(fold) fold$fold > 0L, saved$folds)
+  stopifnot(identical(saved$genes, d$genes), ncol(d$X) == length(d$genes),
+            identical(vapply(folds, function(fold) as.integer(fold$fold), integer(1)), 1:5))
+  lambda <- 10000
+  replicates <- 20L
+  set.seed(291128L)
+  source("code/fit_yfb_supervised.R")
+  review <- lapply(folds, pdac_gate_diagnostic_fold, d = d, lambda = lambda, cfg = cfg)
+
+  directions <- vapply(review, `[[`, numeric(ncol(d$X)), "fifth")
+  observed <- pdac_gate_direction_pairs(directions)
+  metrics <- c("abs_r", "overlap")
+  observed_mean <- colMeans(observed[, metrics])
+  discovery <- vapply(review, function(item) seq_along(d$fold) %in% item$discovery,
+                      logical(length(d$fold)))
+  block <- pdac_gate_outcome_blocks(d$fold, d$cohort, discovery)
+  null_mean <- vapply(seq_len(replicates), function(draw) {
+    index <- pdac_gate_permute_outcomes(block)
+    null <- vapply(review, function(item) {
+      permuted <- index[item$discovery]
+      pdac_gate_ridge_direction(item$X, item$scores, d$time[permuted], d$status[permuted],
+                               lambda, cfg)
+    }, numeric(ncol(d$X)))
+    colMeans(pdac_gate_direction_pairs(null)[, metrics])
+  }, numeric(length(metrics)))
+
+  # Tidy output keeps raw fold and permutation summaries alongside their means.
+  span <- vapply(review, `[[`, numeric(2L), "span")
+  cv <- vapply(review, `[[`, numeric(5L), "cv")
+  rows <- data.frame(
+    section = c(rep("fold_pair", nrow(observed) * length(metrics)),
+                rep("span", length(span)), rep("cv", length(cv)),
+                rep("null_mean", length(null_mean))),
+    metric = c(rep(metrics, each = nrow(observed)), rep(rownames(span), ncol(span)),
+               rep(rownames(cv), ncol(cv)), rep(metrics, replicates)),
+    fold = c(rep(observed$fold, length(metrics)), rep(1:5, each = nrow(span)),
+             rep(1:5, each = nrow(cv)), rep(NA_integer_, length(null_mean))),
+    other_fold = c(rep(observed$other_fold, length(metrics)),
+                   rep(NA_integer_, length(span) + length(cv) + length(null_mean))),
+    draw = c(rep(NA_integer_, nrow(observed) * length(metrics) + length(span) + length(cv)),
+             rep(seq_len(replicates), each = length(metrics))),
+    estimate = c(unlist(observed[, metrics], use.names = FALSE), c(span), c(cv), c(null_mean)))
+  n_upper <- rowSums(null_mean >= observed_mean)
+  summary_values <- list(
+    observed_mean = observed_mean, null_median = apply(null_mean, 1L, stats::median),
+    null_q025 = apply(null_mean, 1L, stats::quantile, probs = 0.025),
+    null_q975 = apply(null_mean, 1L, stats::quantile, probs = 0.975),
+    null_at_or_above = n_upper, null_upper_tail = (n_upper + 1L) / (replicates + 1L),
+    span_mean = rowMeans(span), cv_mean = rowMeans(cv),
+    cv_paired_se = apply(cv[c("five_minus_refit", "five_minus_deletion"), ], 1L, stats::sd) / sqrt(ncol(cv)),
+    analytical_baseline = c(overlap = 50^2 / ncol(d$X)),
+    exchangeable_patients = c(permutation = sum(duplicated(block) | duplicated(block, fromLast = TRUE))))
+  summaries <- do.call(rbind, lapply(names(summary_values), function(section) {
+    values <- summary_values[[section]]
+    data.frame(section, metric = names(values), fold = NA_integer_, other_fold = NA_integer_,
+               draw = NA_integer_, estimate = unname(values))
+  }))
+  result <- rbind(rows, summaries)
+  dir.create(out, showWarnings = FALSE, recursive = TRUE)
+  write.csv(result, file.path(out, "pdac_direction_stability.csv"), row.names = FALSE)
+  print(summaries[, c("section", "metric", "estimate")], row.names = FALSE)
+  invisible(result)
+}
+
 # External validation ----
 
 #' Score frozen fits in the five historical S-12 external series
@@ -247,7 +438,7 @@ if (sys.nframe() == 0L) {
   Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1, VECLIB_MAXIMUM_THREADS = 1)
   args <- commandArgs(TRUE)
   stopifnot(length(args) %in% 1:2)
-  phase <- match.arg(args[1L], c("train", "external"))
+  phase <- match.arg(args[1L], c("train", "external", "diagnostics"))
   workers <- if (length(args) == 2L) as.integer(args[2L]) else 1L
   stopifnot(!is.na(workers), workers >= 1L)
   cfg <- yaml::read_yaml("config/globals.yml")
@@ -258,5 +449,6 @@ if (sys.nframe() == 0L) {
     separate_minus_w1 = c("separate", "w1"), separate_minus_twostep = c("separate", "twostep"),
     fifth_deletion = c("separate", "separate_drop5"))
   if (phase == "train") pdac_gate_train(input, frozen, out, workers, cfg, comparisons)
-  else pdac_gate_external(frozen, out, cfg, comparisons)
+  else if (phase == "external") pdac_gate_external(frozen, out, cfg, comparisons)
+  else pdac_gate_direction_stability(input, frozen, out, cfg)
 }

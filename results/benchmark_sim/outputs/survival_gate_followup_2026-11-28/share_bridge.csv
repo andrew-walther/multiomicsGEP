@@ -1,0 +1,7 @@
+"cell","datasets","datasets_with_share","mean_directional_share","missing_moments","oracle_C","observed_oracle_C","pdac_CV_C"
+"positive",30,0,NA,"EL, EL2, EBeta2",0.923085293281003,0.934910189327576,NA
+"preserve",30,0,NA,"EL, EL2, EBeta2",0.675150162341412,0.690340475890624,NA
+"primary",30,0,NA,"EL, EL2, EBeta2",0.68022199342924,0.695810861100148,NA
+"PDAC_separate",5,NA,NA,"",NA,NA,0.635525667825821
+"PDAC_twostep",5,NA,NA,"",NA,NA,0.645196141995928
+"PDAC_w1",5,NA,NA,"",NA,NA,0.65457106299609
