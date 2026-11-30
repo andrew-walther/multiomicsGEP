@@ -311,12 +311,12 @@ window.Quarto = {
 <section id="executive-summary" class="level2" data-number="17.1">
 <h2 data-number="17.1" class="anchored" data-anchor-id="executive-summary"><span class="header-section-number">17.1</span> Executive summary</h2>
 <p><strong>Where things stand.</strong> At realistic survival signal, none of the tested changes gave survival enough influence on the gene loadings to recover the weak prognostic program. The working model is signed YFB at <span class="math inline">\(K = 5\)</span>, called SSBMF in the prelim documents. The survival weight stays at <span class="math inline">\(w_S = 1\)</span>. The next step is to strengthen survival supervision of the loadings.</p>
-<!-- Sources: current-state.qmd and November 20 chapter for the working fit and terminology; 2026-11-28-survival-supervision-screen-findings.md and summary.csv and paired.csv in survival_candidate_screen_2026-11-28 for items 1 and 2; 2026-11-28-survival-supervision-evaluation-report.qmd and pdac_external_pooled.csv, recovery_thresholds.csv and pdac_structure.csv in survival_gate_followup_2026-11-28 for the PDAC comparison and items 3 and 4. -->
+<!-- Sources: current-state.qmd and November 20 chapter for the working fit and terminology; 2026-11-28-survival-supervision-screen-findings.md and summary.csv and paired.csv in survival_candidate_screen_2026-11-28 for items 1 and 2; 2026-11-28-survival-supervision-evaluation-report.qmd and pdac_external_pooled.csv, permutation_contrast.csv and pdac_structure.csv in survival_gate_followup_2026-11-28 for the PDAC comparison and items 3 and 4. -->
 <p><strong>Key progress</strong></p>
 <ol type="1">
 <li><strong>No candidate recovered the weak program at realistic survival signal.</strong> Each of the seven fitted candidates recovered 0 of 30 at the 0.7 cutoff, and share targeting could not compute a weight. In the positive control with much stronger survival signal, unit-weight YFB recovered 11 of 30 and EBMF plus Cox recovered none.</li>
 <li><strong>The separate ridge-Cox direction improved simulated prediction without recovering the program.</strong> Mean held-out C increased by 0.016 over unit-weight YFB (descriptive 95% paired interval 0.001 to 0.030), and mean loading correlation with the planted program was 0.230. In the exploratory PDAC comparison, it had the lowest external C, 0.617 compared with 0.633 for EBMF plus Cox.</li>
-<li><strong>At lower cutoffs, unit-weight YFB aligned with the planted program more often than EBMF plus Cox.</strong> At 0.25, the counts were 12 for YFB and 3 for EBMF plus Cox. This comparison is descriptive and uses a cutoff outside the study’s recovery rule.</li>
+<li><strong>Survival shifted the unit-weight YFB loadings toward the planted program.</strong> With real and permuted survival, mean best-match loading correlations were 0.226 and 0.141 (paired difference 0.086, 95% interval 0.061 to 0.113), and top-50 planted-gene precision was 0.292 and 0.207 (difference 0.085, interval 0.052 to 0.121). EBMF plus Cox gave the same mean correlation of 0.140 with either outcome assignment. These comparisons are descriptive and outside the study’s recovery rule.</li>
 <li><strong>The PDAC gene programs still match the unsupervised programs.</strong> In the full training fits, the mean aligned loading correlation between YFB and EBMF was 0.999996.</li>
 </ol>
 </section>
@@ -331,8 +331,8 @@ window.Quarto = {
 </section>
 <section id="open-issues-and-where-feedback-would-help" class="level3" data-number="17.2.2">
 <h3 data-number="17.2.2" class="anchored" data-anchor-id="open-issues-and-where-feedback-would-help"><span class="header-section-number">17.2.2</span> Open issues and where feedback would help</h3>
-<p>The study used a 0.7 cutoff for the absolute correlation between the planted and estimated gene loadings. We have no recorded rationale for that value. The <a href="https://github.com/andrew-walther/multiomicsGEP/blob/c2d64360/docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd">evaluation report</a> gives the counts at lower cutoffs. Guidance from the lab or the literature on a defensible cutoff would help.</p>
-<!-- Sources: 2026-11-28-survival-supervision-screen-findings.md, the simulation plan, and 2026-11-28-survival-supervision-evaluation-report.qmd. Meeting date from the chapter brief and the December lab deck in commit 61aee625. -->
+<p>In the next simulation, we propose comparing how closely the loadings match the planted program and how many top-ranked genes are planted markers before and after permuting survival. We would report coefficient activity and risk direction separately and calibrate one cell to the share of loading precision that comes from survival in PDAC. Would that comparison convince the lab that survival changes the programs, and how large a change would matter?</p>
+<!-- Sources: 2026-11-29-supervision-fresh-simulation-plan.md and 2026-11-28-survival-supervision-evaluation-report.qmd. -->
 </section>
 </section>
 <section id="survival-supervision-the-november-28-candidate-screen" class="level2" data-number="17.3">
@@ -450,6 +450,45 @@ Figure&nbsp;17.1: Mean loading correlation with the planted program and mean hel
 </section>
 <section id="recovery-cutoff-sensitivity" class="level3" data-number="17.3.3">
 <h3 data-number="17.3.3" class="anchored" data-anchor-id="recovery-cutoff-sensitivity"><span class="header-section-number">17.3.3</span> Recovery cutoff sensitivity</h3>
+<p>We compared the original and permuted survival outcomes for the same 30 expression datasets. The table gives original minus permuted means with 95% paired bootstrap intervals over seeds. The loading measure uses Fisher z of the best-match absolute correlation. EBMF plus Cox had identical loadings across pairs, giving zero change and making the differences against EBMF equal to the changes shown.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Change in Fisher z</th>
+<th style="text-align: right;">Change in top-50 precision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EBMF plus Cox</td>
+<td style="text-align: right;">0.000 (0.000 to 0.000)</td>
+<td style="text-align: right;">0.000 (0.000 to 0.000)</td>
+</tr>
+<tr class="even">
+<td>Unit-weight YFB</td>
+<td style="text-align: right;">+0.093 (0.066 to 0.124)</td>
+<td style="text-align: right;">+0.085 (0.052 to 0.121)</td>
+</tr>
+<tr class="odd">
+<td>Separate ridge-Cox direction</td>
+<td style="text-align: right;">+0.100 (0.075 to 0.124)</td>
+<td style="text-align: right;">+0.085 (0.051 to 0.120)</td>
+</tr>
+<tr class="even">
+<td>Cox screen</td>
+<td style="text-align: right;">+0.214 (0.196 to 0.231)</td>
+<td style="text-align: right;">+0.164 (0.133 to 0.193)</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/permutation_contrast.csv">Saved permutation contrasts</a> · <a href="https://github.com/andrew-walther/multiomicsGEP/blob/a5c9f7feba1807ef6755c1ba23289d91316cf311/docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd">Evaluation report</a></p>
+<!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd and permutation_contrast.csv. -->
 <p>The figure varies the loading correlation cutoff while keeping the coefficient activity and sign rules fixed. It uses the same simulated datasets and fitted programs at each cutoff.</p>
 <div id="fig-nov30-cutoffs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of recovery counts by loading correlation cutoff for five methods. Counts fall as the cutoff increases. All methods shown have zero at the study cutoff of 0.70.">
 <figure class="quarto-float quarto-float-fig figure">
@@ -461,7 +500,7 @@ Figure&nbsp;17.2: Number of simulated programs recovered at each saved loading c
 </figcaption>
 </figure>
 </div>
-<p>YFB gained six over EBMF plus Cox at a cutoff of about 0.299. With activity and sign still required, the largest gain over both signed references was four for the Cox gene screen near 0.188 and two for the separate program near 0.173. The separate arm reached the six-dataset margin near 0.203 only when the activity requirement was dropped. These are descriptive results from the same fits.</p>
+<p>YFB gained six over EBMF plus Cox at a cutoff of about 0.299. With activity and sign still required, the largest gain over both signed references was four for the Cox gene screen near 0.188 and two for the separate program near 0.173. The separate arm reached the six-dataset margin near 0.203 only when the activity requirement was dropped. The 0.25 and 0.299 cutoffs were chosen after we inspected the fits. These are descriptive results from the same fits.</p>
 <!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd; recovery_thresholds.csv and recovery_breakpoints.csv in survival_gate_followup_2026-11-28. -->
 </section>
 <section id="exploratory-pdac-follow-up" class="level3" data-number="17.3.4">
@@ -479,6 +518,8 @@ Figure&nbsp;17.3: Mean within-cohort training cross-validation C and external C,
 </div>
 <p>The separate arm’s external C was 0.0161 lower than EBMF plus Cox (95% paired donor-bootstrap interval for the difference −0.0301 to −0.0015). Its added coefficient was active in two of five folds.</p>
 <!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd; pdac_cv_summary.csv, pdac_external_pooled.csv and pdac_structure.csv in survival_gate_followup_2026-11-28. -->
+<p>YFB’s within-cohort CV gain of 0.0094 over EBMF plus Cox came with a full-training loading correlation of 0.999996, pointing to Cox coefficient estimation. Across folds, the ridge direction had mean absolute correlation 0.514 and top-50 overlap of 8.4 genes, compared with permutation medians of 0.488 and 6.85.</p>
+<!-- Sources: pdac_cv_paired.csv, pdac_structure.csv and pdac_direction_stability.csv in survival_gate_followup_2026-11-28. -->
 </section>
 </section>
 <section id="recent-decisions" class="level2" data-number="17.4">
@@ -494,10 +535,10 @@ Figure&nbsp;17.3: Mean within-cohort training cross-validation C and external C,
 <h2 data-number="17.5" class="anchored" data-anchor-id="open-items"><span class="header-section-number">17.5</span> Open items</h2>
 <ul>
 <li>Develop stronger loading supervision first. Require weak-program recovery, specificity and convergence before PDAC training CV.</li>
-<li>Before running fresh simulations, choose the minimum absolute correlation between the planted and estimated gene loadings that counts as recovery. Specify the Cox coefficient activity and sign requirements as well. Report the correlations and the fraction of top-ranked genes that are planted markers alongside the recovery count.</li>
+<li>Review the <a href="https://github.com/andrew-walther/multiomicsGEP/blob/4f734b17af30a9510bd43c0bdcc515ee2be80fb5/docs/plans/2026-11-29-supervision-fresh-simulation-plan.md">draft fresh-simulation registration</a>, including the effect sizes that would matter and the PDAC calibration. It awaits Andrew’s approval.</li>
 <li>Keep work on balancing expression and methylation paused until the supervision work has a direction.</li>
 </ul>
-<!-- Sources: current-state.qmd, November 20 open items and 2026-11-28-survival-supervision-evaluation-report.qmd. -->
+<!-- Sources: current-state.qmd, November 20 open items, 2026-11-29-supervision-fresh-simulation-plan.md and 2026-11-28-survival-supervision-evaluation-report.qmd. -->
 
 
 </section>
