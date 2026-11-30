@@ -338,7 +338,7 @@ The entries below retain dated implementation and evaluation history.
   chapter, mainly the survival-supervision weight candidates run on 2026-11-28
   (`docs/findings/2026-11-28-survival-supervision-screen-findings.md`, the evaluation report in
   `docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd`, commits
-  `f2573836` and `c2d64360`). Not started (added 2026-11-29).
+  `f2573836` and `c2d64360`). Prompt: `docs/prompts/2026-11-29-progress-chapter-11-30-prompt.md`. Not started (added 2026-11-29).
 - [ ] **Keep the fit stable at large survival weights.** Real-data loadings move only at
   `w_S` near 10⁴ (S-15), and fits above about 40 stop converging (S-9, S-13). This is the main
   open methods problem.
