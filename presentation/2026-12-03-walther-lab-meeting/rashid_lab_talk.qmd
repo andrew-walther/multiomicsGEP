@@ -961,6 +961,22 @@ $$
 <!-- Submitted Chapter 4, Table tab:programs and lines 389–449. -->
 :::
 
+## Joint supervised fitting allows survival to inform the factorization {.backup-slide data-menu-title="B: Two-step versus joint fitting" data-footer-part="Backup"}
+
+<img src="figures/two-step-vs-joint.svg" alt="Two-step EBMF learns gene loadings F from expression alone, then Cox uses projected expression YF with F fixed. Joint SSBMF fits the expression and Cox survival terms together, so both contribute to the estimate of F." style="display:block;margin:0 auto;width:1610px;max-width:100%;height:auto">
+
+<p class="box" style="box-sizing:border-box;width:94%;margin:0.35em auto 0;text-align:center">Survival supervision can help recover prognostic programs that explain little expression variance.</p>
+
+::: {.notes}
+- In the two-step approach, empirical Bayes matrix factorization (EBMF) learns the gene loadings F from expression alone. The Cox regression then uses the projection YF and estimates β with F fixed.
+
+- Survival-supervised Bayesian matrix factorization (SSBMF) fits the expression reconstruction and the Cox survival model in one objective. The joint fit shown here is the YF-based formulation used in this talk. Both rows use the same expression matrix and survival vectors. In the joint fit, the Cox term can change the shared loadings F and therefore the projected scores YF.
+
+- A program can have a strong association with survival and explain little expression variance. Survival can help recover that program by influencing which loadings the joint model learns. The simulation later shows where this happens.
+
+<!-- Adapted from Two-step versus joint fitting in the SSBMF Progress Notebook. See Wang and Stephens (2021) for EBMF. -->
+:::
+
 ## Backup &middot; Where survival enters the factorization {.backup-slide data-menu-title="B: Model architecture" data-footer-part="Backup"}
 
 <img src="../prelim-slides/figures/supervision-states.svg" alt="Three models showing where survival can influence the gene loadings" style="display:block;margin:0 auto;width:auto!important;height:875px!important;max-width:100%;max-height:875px!important;object-fit:contain">
