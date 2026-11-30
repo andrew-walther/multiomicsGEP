@@ -314,8 +314,8 @@ window.Quarto = {
 <p><strong>Key progress</strong></p>
 <ol type="1">
 <li><strong>No candidate recovered the weak program at realistic survival signal.</strong> Each of the seven fitted candidates recovered 0 of 30 at the 0.7 cutoff, and share targeting could not compute a weight. In the positive control with much stronger survival signal, unit-weight YFB recovered 11 of 30 and EBMF plus Cox recovered none.</li>
-<li><strong>The separate ridge-Cox direction improved simulated prediction without recovering the program.</strong> Mean held-out C increased by 0.016 over unit-weight YFB (descriptive 95% paired interval 0.001 to 0.030), and mean loading correlation with the planted program was 0.230. In the exploratory PDAC comparison, it had the lowest external C, 0.617 compared with 0.633 for EBMF plus Cox.</li>
-<li><strong>Survival produced a small shift in the YFB loadings.</strong> Mean best-match loading correlation rose from 0.141 with permuted survival to 0.226 with real survival, corresponding to about 2% and 5% shared variance. The Fisher z shift was +0.093 (95% paired interval 0.066 to 0.124). The separate ridge-Cox direction shifted by +0.100 and the Cox screen moved more than twice as far as YFB (+0.214). EBMF plus Cox had identical loadings under both outcome assignments. YFB’s top-50 planted-gene precision rose from 0.207 to 0.292 (paired difference +0.085, 95% interval 0.052 to 0.121). These comparisons are descriptive and outside the study’s recovery rule.</li>
+<li><strong>The separate ridge-Cox direction improved simulated prediction without recovering the program.</strong> Mean held-out C increased by 0.016 over unit-weight YFB (descriptive 95% paired interval 0.001 to 0.030). Its mean best-match loading correlation was 0.230, and the added column’s mean absolute correlation was 0.206. In the exploratory PDAC comparison, this arm had the lowest external C, 0.617 compared with 0.633 for EBMF plus Cox.</li>
+<li><strong>Survival produced a small shift in the YFB loadings.</strong> Mean best-match loading correlation rose from 0.141 with permuted survival to 0.226 with real survival. Mean shared variance rose from 2.9% to 6.9%, averaging squared correlations across datasets. The Fisher z shift was +0.093 (95% paired interval 0.066 to 0.124). The separate ridge-Cox direction shifted by +0.100 and the Cox screen by +0.214. EBMF plus Cox had identical loadings under both outcome assignments. YFB’s top-50 planted-gene precision rose from 0.207 to 0.292 (paired difference +0.085, 95% interval 0.052 to 0.121). These comparisons are descriptive and outside the study’s recovery rule.</li>
 <li><strong>The PDAC gene programs still match the unsupervised programs.</strong> In the full training fits, the mean aligned loading correlation between YFB and EBMF was 0.999996.</li>
 </ol>
 </section>
@@ -330,7 +330,7 @@ window.Quarto = {
 </section>
 <section id="open-issues-and-where-feedback-would-help" class="level3" data-number="17.2.2">
 <h3 data-number="17.2.2" class="anchored" data-anchor-id="open-issues-and-where-feedback-would-help"><span class="header-section-number">17.2.2</span> Open issues and where feedback would help</h3>
-<p>In the next simulation, we propose comparing how closely the loadings match the planted program and how many top-ranked genes are planted markers before and after permuting survival. We would report coefficient activity and risk direction separately and calibrate one cell to the share of loading precision that comes from survival in PDAC. Would that comparison convince the lab that survival changes the programs, and how large a change would matter?</p>
+<p>In the next simulation, we propose comparing how closely the loadings match the planted program and how many top-ranked genes are planted markers before and after permuting survival. We would report coefficient activity and risk direction separately and use the saved PDAC precision-share bound as a reference for one simulation cell. Would that comparison convince the lab that survival changes the programs, and how large a change would matter?</p>
 <!-- Sources: 2026-11-29-supervision-fresh-simulation-plan.md and 2026-11-28-survival-supervision-evaluation-report.qmd. -->
 </section>
 </section>
@@ -488,7 +488,7 @@ Figure&nbsp;17.1: Mean loading correlation with the planted program and mean hel
 </table>
 <p><a href="https://github.com/andrew-walther/multiomicsGEP/blob/4243e15f4dfeb61587248f34e5d2423b0bf811e3/results/benchmark_sim/outputs/survival_gate_followup_2026-11-28/permutation_contrast.csv">Saved permutation contrasts</a> · <a href="https://github.com/andrew-walther/multiomicsGEP/blob/main/docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd">Evaluation report</a></p>
 <!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd and permutation_contrast.csv. -->
-<p>Methods that use survival to estimate loadings or choose genes are expected to move toward a planted program that influences survival. The Cox screen moved more than twice as far as YFB on the Fisher z scale. The YFB shift corresponds to a rise from about 2% to 5% shared variance when we square the mean best-match correlations.</p>
+<p>Methods that use survival to estimate loadings or choose genes are expected to move toward a planted program that influences survival. The Cox screen moved more than twice as far as YFB on the Fisher z scale.</p>
 <!-- Sources: permutation_contrast.csv, Fisher z and absolute correlation rows. -->
 <p>The figure varies the loading correlation cutoff while keeping the coefficient activity and sign rules fixed. It uses the same simulated datasets and fitted programs at each cutoff.</p>
 <div id="fig-nov30-cutoffs" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of recovery counts by loading correlation cutoff for five methods. Counts fall as the cutoff increases. All methods shown have zero at the study cutoff of 0.70.">
@@ -506,22 +506,22 @@ Figure&nbsp;17.2: Number of simulated programs recovered at each saved loading c
 </section>
 <section id="exploratory-pdac-follow-up" class="level3" data-number="17.3.4">
 <h3 data-number="17.3.4" class="anchored" data-anchor-id="exploratory-pdac-follow-up"><span class="header-section-number">17.3.4</span> Exploratory PDAC follow-up</h3>
-<p>We compared the fixed specifications on five saved TCGA and CPTAC training folds and scored the frozen full-training fits on the five previously used external series. External C uses comparable pairs within each series and weights by their counts.</p>
+<p>We compared the fixed specifications on five saved TCGA and CPTAC training folds and scored the frozen full-training fits on the five previously used external series. The historical D4 gene panel used expression from patients later held out in CV. Fold scaling and model fitting used the training complement, so the CV results are conditional on the fixed panel. External C uses comparable pairs within each series and weights by their counts.</p>
 <div id="fig-nov30-pdac" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Training and external concordance were 0.645 and 0.633 for EBMF plus Cox, 0.655 and 0.628 for unit-weight YFB, and 0.636 and 0.617 for the separate ridge-Cox program.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nov30-pdac-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="../figures/2026-11-30/pdac-concordance.png" class="img-fluid figure-img" alt="Training and external concordance were 0.645 and 0.633 for EBMF plus Cox, 0.655 and 0.628 for unit-weight YFB, and 0.636 and 0.617 for the separate ridge-Cox program.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nov30-pdac-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;17.3: Mean within-cohort training cross-validation C and external C, weighted by the number of comparable pairs within each series. Unit-weight YFB had the highest training CV C. EBMF plus Cox had the highest external C.
+Figure&nbsp;17.3: Within-cohort training CV C averaged across folds. External C is weighted by the number of comparable pairs in each series. Unit-weight YFB had the highest training CV C. EBMF plus Cox had the highest external C.
 </figcaption>
 </figure>
 </div>
 <p>The separate arm’s external C was 0.0161 lower than EBMF plus Cox (95% paired donor-bootstrap interval for the difference −0.0301 to −0.0015). Its added coefficient was active in two of five folds.</p>
 <!-- Sources: 2026-11-28-survival-supervision-evaluation-report.qmd; pdac_cv_summary.csv, pdac_external_pooled.csv and pdac_structure.csv in survival_gate_followup_2026-11-28. -->
-<p>YFB’s within-cohort CV gain of 0.0094 over EBMF plus Cox came with a full-training loading correlation of 0.999996. That pattern is consistent with a gain from Cox coefficient estimation. The fifth ridge-Cox term gained 0.0099 in CV over the refit four-program model (descriptive fold SE 0.0054). In the saved external comparison, keeping it instead of deleting it at fixed coefficients changed pair-weighted C by −0.0205.</p>
+<p>YFB’s within-cohort CV gain of 0.0094 over EBMF plus Cox came with a full-training loading correlation of 0.999996. That pattern is consistent with a gain from Cox coefficient estimation. The fifth ridge-Cox term gained 0.0099 in CV over the refit four-program model (descriptive fold SE 0.0054). With coefficients fixed, retaining the fifth term changed C by +0.0088 in CV (descriptive fold SE 0.0090) and −0.0205 externally (95% paired donor-bootstrap interval −0.0428 to +0.0026).</p>
 <!-- Sources: pdac_cv_paired.csv, pdac_structure.csv, pdac_direction_stability.csv and pdac_external_pooled.csv in survival_gate_followup_2026-11-28. -->
-<p>Across folds, the mean absolute correlation of the ridge direction was 0.514 and the top-50 lists shared 8.4 genes on average. The permutation medians were 0.488 and 6.85. Six of 20 draws reached the observed correlation and one reached the observed overlap. With 20 draws the smallest plus-one p-value is about 0.05, so one draw gives about 0.10.</p>
+<p>Across folds, the mean absolute correlation of the ridge direction was 0.514 and the top-50 lists shared 8.4 genes on average. The permutation medians were 0.488 and 6.85. Six of 20 draws reached the observed correlation and one reached the observed overlap, giving plus-one upper tails of 0.333 and 0.095. Each shuffle holds the design fixed, preserves shared patients and breaks the pairing between outcomes and all expression predictors within the permutation blocks. The upper tails describe stability under that benchmark.</p>
 <!-- Source: pdac_direction_stability.csv in survival_gate_followup_2026-11-28. -->
 </section>
 </section>
@@ -539,7 +539,7 @@ Figure&nbsp;17.3: Mean within-cohort training cross-validation C and external C,
 <ul>
 <li>Develop stronger loading supervision first. Require weak-program recovery, specificity and convergence before PDAC training CV.</li>
 <li>Review the <a href="https://github.com/andrew-walther/multiomicsGEP/blob/ssbmf/survival-supervision-yfb/docs/plans/2026-11-29-supervision-fresh-simulation-plan.md">draft fresh-simulation registration</a>, including the effect sizes that would matter, the PDAC calibration and the grid size. It awaits Andrew’s approval.</li>
-<li>Quantify the simulation-to-PDAC precision-share comparison (A3) once the required posterior moments are available. The primary cell’s oracle C of 0.680 suggests only modestly stronger signal by concordance. That estimate uses the true risk for uncensored pairs, while PDAC CV uses fitted scores and comparable pairs under censoring.</li>
+<li>Quantify the simulation-to-PDAC precision-share comparison (A3) once the required posterior moments are available. The primary cell’s oracle C of 0.680 uses true risks under an uncensored model. The PDAC CV estimates use fitted scores and comparable pairs under censoring. The relative strength of the underlying survival signal remains unresolved.</li>
 <li>Keep work on balancing expression and methylation paused until the supervision work has a direction.</li>
 </ul>
 <!-- Sources: current-state.qmd, November 20 open items, 2026-11-29-supervision-fresh-simulation-plan.md, 2026-11-28-survival-supervision-evaluation-report.qmd and share_bridge.csv. -->

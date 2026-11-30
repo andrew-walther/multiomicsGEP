@@ -39,8 +39,9 @@ Share targeting could not compute a weight.
 With expression held fixed, real survival produced a small shift in the
 unit-weight YFB loadings toward the planted program. Mean best-match
 absolute correlation rose from 0.141 under permutation to 0.226 with
-real survival. Squaring those correlations gives about 2% and 5% shared
-variance. The Cox screen moved more than twice as far on the Fisher z
+real survival. Mean shared variance, calculated by squaring the best-match
+correlation within each dataset before averaging, rose from 2.9% to 6.9%.
+The Cox screen moved more than twice as far on the Fisher z
 scale (+0.214 versus +0.093 for YFB), and the separate ridge-Cox arm
 changed by +0.100. EBMF plus Cox had identical loadings before and after
 permutation. The cutoff curve describes the same fits under less
@@ -113,11 +114,9 @@ The oracle concordance implied by the true simulated log hazards was 0.680
 in the primary cell, 0.675 in preservation and 0.923 in the very-strong-signal
 cell. These are expected uncensored concordances, obtained by averaging the
 probability that the higher-hazard patient fails first over validation pairs.
-The fixed PDAC models had within-cohort CV C from 0.636 to 0.655. The primary
-cell's oracle C of 0.680 suggests that its signal was only modestly stronger
-by concordance. The two figures estimate different quantities. The oracle
-uses the true log hazard for uncensored pairs. PDAC CV estimates concordance
-of fitted scores among comparable pairs under censoring.
+The fixed PDAC models had within-cohort CV C from 0.636 to 0.655, based on
+fitted scores among comparable pairs under censoring. The relative strength
+of the underlying survival signal remains unresolved.
 
 The saved canonical checkpoints retain loading means, coefficient means and
 gene precisions. They lack the patient score means and second moments
@@ -256,14 +255,18 @@ Across the ten fold pairs, mean absolute loading correlation was 0.514 and
 mean top-50 overlap was 8.4 genes. The corresponding permutation medians
 were 0.488 and 6.85. Six of 20 draws reached the observed correlation
 and one reached the observed overlap. The minimum plus-one permutation
-p-value with 20 draws is about 0.05. The observed upper tails were about
-0.33 for correlation and 0.10 for overlap.
+p-value with 20 draws is 0.048. The observed upper tails were 0.333 for
+correlation and 0.095 for overlap.
 
 The benchmark holds the event-stratified partitions fixed and shuffles
-outcomes within cohort, outer fold and shared discovery membership. This
-preserves dependence from shared patients. The shuffle also removes
-survival associations with the four inherited programs. Two independent
-random lists of 50 genes would overlap by 1.13 genes on average.
+outcomes within cohort, outer fold and shared discovery membership. Of
+273 patients, 228 belonged to blocks that allowed outcome exchange. The
+same outcome assignment is used for a patient wherever that patient
+appears. The shuffle breaks the pairing between outcomes and all expression
+predictors within blocks, including the four inherited programs, while
+retaining between-block differences. The upper tails therefore describe
+stability under this conditional benchmark. Two independent random lists
+of 50 genes would overlap by 1.13 genes on average.
 
 Mean fold-to-fold correlation was higher than the earlier fold-to-full
 mean of 0.447. The full-training fit used a separately selected discovery
