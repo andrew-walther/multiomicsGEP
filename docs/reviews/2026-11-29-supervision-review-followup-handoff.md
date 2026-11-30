@@ -123,3 +123,74 @@ the treatment of fits without an active program, and the feasibility of
 132 paired seeds per cell. The sample size targets 90% joint power for
 three endpoints under the proposed planning alternatives. Smaller effects
 would reduce power. The fresh simulation awaits approval.
+
+## Independent review (2026-11-29)
+
+1. **Moderate. PDAC cross-validation conditions on the historical gene panel.**
+   `results/benchmark_sim/run_lf_prior_comparison.R:201` and
+   `results/benchmark_sim/run_yfb_supervised_real.R:72` derive D4 using
+   outcome-free expression summaries from the full historical training
+   cohorts, including patients later held out in CV.
+   `results/benchmark_sim/run_survival_gate_pdac.R:34` uses only the outer
+   training complement for scaling and fit estimation. The inner split
+   separates survival outcomes for direction discovery and coefficient
+   estimation, with expression from both subsets used for scaling and
+   inherited loadings. The report should identify this as a fixed-panel
+   internal comparison and qualify the attribution of YFB's CV gain to Cox
+   coefficient estimation. The saved comparison does not hold loadings
+   constant while varying the coefficients.
+
+2. **Moderate. The ridge permutation benchmark has a coarse tail and tests
+   global outcome reassignment.**
+   `results/benchmark_sim/run_survival_gate_pdac.R:205` and `:314` apply a
+   common shuffle of intact time and event pairs within cohort, outer fold
+   and discovery-membership blocks. This preserves discovery event counts
+   and reuse of outcomes across folds. The null conditions on the saved
+   outcome-stratified partitions, assumes exchangeability within blocks and
+   removes associations with the inherited programs as well as any added
+   direction. It is a descriptive stability benchmark. The plus-one tail
+   estimates at `:346` are 7/21 for correlation and 2/21 for overlap. The
+   minimum is 1/21, so one exceedance gives about 0.10. Report the resolution
+   and distinguish this benchmark from the four-program incremental CV
+   comparison.
+   `docs/plans/2026-11-29-supervision-fresh-simulation-plan.md:108` leaves
+   the number of draws and the diagnostic workload open. Set the draw
+   count in the draft and account for the additional diagnostic fits.
+
+3. **Low. The two stability means use different reference directions.**
+   `results/benchmark_sim/run_survival_gate_pdac.R:86` compares each fold
+   with the separately estimated full-training direction. Its five absolute
+   correlations average 0.447. At `:310` the ten fold-to-fold correlations
+   average 0.514. The full-training and fold discovery samples are selected
+   separately. From the frozen state, the full discovery sample shares
+   54–59 patients with each fold discovery sample. The fold pairs share
+   44–60. The full discovery sample does not contain the fold discovery
+   samples, and the overlap counts alone cannot explain the difference.
+   Each direction also uses its own outer-training scaling and inherited
+   expression loadings. Both saved statistics reproduce.
+
+4. **Verified. The four-program refit is a matched CV comparator.**
+   `results/benchmark_sim/run_survival_gate_pdac.R:250` uses the same
+   coefficient-estimation patients, Cox specification and held-out
+   within-cohort concordance for the four- and five-program scores.
+   Independent Cox-only refits reproduced the saved five-program
+   coefficients and the two concordance summaries. The fifth term gained
+   0.0099 (descriptive SE 0.0054) against the refit. Fixed-coefficient
+   deletion asks how much the frozen score relies on the term. Its external
+   contrast was −0.0205 for retaining the term, taken from the saved table.
+
+5. **Verified. Seed pairing, transformations and matches reproduce.**
+   `results/benchmark_sim/run_survival_candidate_screen.R:274` permutes
+   time and event pairs after generating the expression. At
+   `results/benchmark_sim/summarize_survival_gate_sensitivity.R:189`, both
+   expression matrices replay identically within seed and the saved
+   expression-only loadings match exactly. At `:110` and `:234`, the
+   bootstrap resamples whole seeds, with common indices for both outcome
+   assignments and all arms. Fisher z is applied to each absolute
+   correlation before differencing. For the saved pairs, independently
+   enumerating distinct assignments and fitting a regression with an
+   intercept reproduced the optimal assignments' objective and the span
+   R². The assigned weak-program column was nonconstant in every fit.
+   The checked reported values agree with the CSVs. A3 remains unanswered
+   because the saved canonical fits lack the required moments. Oracle C
+   and fitted PDAC CV C estimate different quantities.
