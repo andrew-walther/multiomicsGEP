@@ -8,6 +8,7 @@ Current priorities are maintained in the [roadmap](../../ROADMAP.md).
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
+| 2026-11-29 | [supervision-fresh-simulation-plan](2026-11-29-supervision-fresh-simulation-plan.md) | Fresh paired survival-permutation study with prespecified loading and gene-precision effects | draft, awaiting Andrew’s approval |
 | 2026-11-28 | [survival-supervision-screen-plan](2026-11-28-survival-supervision-screen-plan.md) | Paired evaluation of eight candidate changes for weak prognostic program recovery at realistic survival signal | evaluated on the supervision branch; no candidate qualified for PDAC training CV |
 | 2026-11-19 | [near-threshold-k5-rerun-plan](2026-11-19-near-threshold-k5-rerun-plan.md) | Rerun of the near-threshold simulation at K = 5 with four survival-signal settings (real-data-like to very strong), two-step against supervised w_S = 1, plus loading similarity between the fits; descriptive figure for the November 20 notebook | complete 2026-11-19; all 240 fits converged; supervision changes loadings and C only with strong survival signal |
 | 2026-11-14 | [bounded-risk-supervision-plan](2026-11-14-bounded-risk-supervision-plan.md) | S-17: fixed prior on the standardized survival coefficients (ridge, Laplace) so large survival weights can converge; real-data training CV, program structure, simulation null check | complete, merged 2026-11-14 (`14c500e7`); stable only at share 0.05 with loadings unchanged; Steps 2–3 not reached; paused |
