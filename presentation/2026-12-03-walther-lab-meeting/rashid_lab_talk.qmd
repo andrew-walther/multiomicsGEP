@@ -127,10 +127,10 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 
 ## EBMF can miss a program that explains little expression variance {data-menu-title="SSBMF and EBMF" data-footer-part="Background"}
 
-<img src="../prelim-slides/figures/rashid_matrix_workflow.png" alt="Matrix workflows for EBMF followed by Cox, and SSBMF with survival informing shared loadings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:635px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_matrix_workflow.png" alt="The two-step Cox fit uses the expression projection YF with fixed loadings. In SSBMF a dashed arrow from the Cox term back to F shows that survival can change the loadings during fitting." style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:635px!important;object-fit:contain">
 
-- EBMF uses expression to estimate the programs. A Cox model then treats those program scores as known.
-- SSBMF estimates the gene loadings and survival coefficients together.
+- Both Cox models use expression projected onto the gene loadings, $YF$.
+- The two-step fit holds $F$ fixed. The dashed arrow shows how the Cox term can update $F$ in SSBMF.
 
 <p class="fig-note">Empirical Bayes matrix factorization (Wang and Stephens 2021). DeSurv (Young 2026) supervises nonnegative matrix factorization with a Cox loss.</p>
 
@@ -139,9 +139,11 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 
 - Cell composition can explain more expression variation than a prognostic program.
 
-- We use EBMF as shorthand for empirical Bayes matrix factorization followed by a Cox fit. SSBMF stands for survival-supervised Bayesian matrix factorization. Its survival term can change the gene loadings.
+- We use EBMF as shorthand for empirical Bayes matrix factorization followed by a Cox fit. SSBMF stands for survival-supervised Bayesian matrix factorization.
 
-<!-- Submitted Chapter 4, lines 51–55 and 95–99. -->
+- The arrow marks a route for survival to affect the loadings. The results later in the talk show how little the loadings changed in PDAC at unit survival weight.
+
+<!-- Submitted Chapter 4, lines 51–55 and 95–99. The notebook's two-step versus joint fitting diagram separates the Cox step from loading estimation. -->
 :::
 
 ## The model writes expression as patient scores times gene loadings {data-menu-title="Expression model" data-footer-part="Methods"}
