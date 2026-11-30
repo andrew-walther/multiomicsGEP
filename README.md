@@ -108,6 +108,14 @@ PDAC_DATA_ROOT="$PWD/data/PDAC_data" Rscript results/benchmark_sim/run_survival_
 quarto render docs/findings/2026-11-28-survival-supervision-evaluation-report.qmd
 ```
 
+Rebuild the [November 30 progress book figures](docs/progress_book/chapters/2026-11-30.qmd)
+from the saved aggregate CSVs with ggplot2. This command requires no fit
+checkpoints or patient-level data.
+
+```sh
+Rscript docs/progress_book/figures/plot_2026-11-30.R
+```
+
 The experimental [share-target weight calculator](code/share_targeted_ws.R)
 inverts the gene-precision-weighted directional curvature ratio at a converged
 training state. Recalibration tracks the loading selected at the unit-weight
