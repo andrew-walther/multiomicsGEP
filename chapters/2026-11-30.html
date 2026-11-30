@@ -310,13 +310,14 @@ window.Quarto = {
 <!-- Dates: meeting schedule in the chapter brief; git log c2fb4102, f2573836 and c2d64360 for the screen and follow-up. -->
 <section id="executive-summary" class="level2" data-number="17.1">
 <h2 data-number="17.1" class="anchored" data-anchor-id="executive-summary"><span class="header-section-number">17.1</span> Executive summary</h2>
-<p><strong>Where things stand.</strong> The working model is signed YFB at <span class="math inline">\(K = 5\)</span> and <span class="math inline">\(w_S = 1\)</span>, where <span class="math inline">\(w_S\)</span> is the power on the Cox partial likelihood. The prelim documents call this fit SSBMF.</p>
-<!-- Sources: current-state.qmd for rank and weight; November 20 chapter for prelim terminology; screen findings and summary.csv for items 1 and 2; evaluation report and pdac_structure.csv for item 3. -->
+<p><strong>Where things stand.</strong> At realistic survival signal, none of the tested changes gave survival enough influence on the gene loadings to recover the weak prognostic program. The working model is signed YFB at <span class="math inline">\(K = 5\)</span>, called SSBMF in the prelim documents. The survival weight stays at <span class="math inline">\(w_S = 1\)</span>. The next step is to strengthen survival supervision of the loadings.</p>
+<!-- Sources: current-state.qmd and November 20 chapter for the working fit and terminology; 2026-11-28-survival-supervision-screen-findings.md and summary.csv and paired.csv in survival_candidate_screen_2026-11-28 for items 1 and 2; 2026-11-28-survival-supervision-evaluation-report.qmd and pdac_external_pooled.csv, recovery_thresholds.csv and pdac_structure.csv in survival_gate_followup_2026-11-28 for the PDAC comparison and items 3 and 4. -->
 <p><strong>Key progress</strong></p>
 <ol type="1">
-<li><strong>Convergence improved with revised survival updates.</strong> The fitter used conservative Cox curvature and retried sweeps with smaller survival updates when they lowered the objective. At the same survival weight, five more fits converged in the primary simulation condition with these changes.</li>
-<li><strong>The signed model recovered the weak program under much stronger survival signal.</strong> In the positive control, YFB recovered it in 11 of 30 datasets and EBMF plus Cox recovered it in none.</li>
-<li><strong>The working PDAC gene programs closely matched the unsupervised programs.</strong> The mean aligned loading correlation between YFB and EBMF was 0.999996 in the full training fits.</li>
+<li><strong>No candidate recovered the weak program at realistic survival signal.</strong> Each of the seven fitted candidates recovered 0 of 30 at the 0.7 cutoff, and share targeting could not compute a weight. In the positive control with much stronger survival signal, unit-weight YFB recovered 11 of 30 and EBMF plus Cox recovered none.</li>
+<li><strong>The separate ridge-Cox direction improved simulated prediction without recovering the program.</strong> Mean held-out C increased by 0.016 over unit-weight YFB (descriptive 95% paired interval 0.001 to 0.030), and mean loading correlation with the planted program was 0.230. In the exploratory PDAC comparison, it had the lowest external C, 0.617 compared with 0.633 for EBMF plus Cox.</li>
+<li><strong>At lower cutoffs, unit-weight YFB aligned with the planted program more often than EBMF plus Cox.</strong> At 0.25, the counts were 12 for YFB and 3 for EBMF plus Cox. This comparison is descriptive and uses a cutoff outside the study’s recovery rule.</li>
+<li><strong>The PDAC gene programs still match the unsupervised programs.</strong> In the full training fits, the mean aligned loading correlation between YFB and EBMF was 0.999996.</li>
 </ol>
 </section>
 <section id="rashid-lab-meeting-update-december-3rd-2026" class="level2" data-number="17.2">
@@ -325,7 +326,7 @@ window.Quarto = {
 <h3 data-number="17.2.1" class="anchored" data-anchor-id="progress"><span class="header-section-number">17.2.1</span> Progress</h3>
 <ul>
 <li>The fitted candidates recovered none of the weak programs in the realistic-signal simulation at the study cutoff.</li>
-<li>The separate ridge-Cox direction improved prediction in simulation. Its stability and performance in PDAC gave little evidence of a reproducible prognostic program.</li>
+<li>The separate ridge-Cox direction improved prediction in simulation. In PDAC, the added coefficient was active in 2 of 5 training folds. Its pair-weighted external C was 0.0161 below EBMF plus Cox (95% paired donor-bootstrap interval for the difference −0.0301 to −0.0015).</li>
 </ul>
 </section>
 <section id="open-issues-and-where-feedback-would-help" class="level3" data-number="17.2.2">
@@ -411,10 +412,10 @@ Figure&nbsp;17.1: Mean loading correlation with the planted program and mean hel
 <tr class="odd">
 <td>Share-targeted weight</td>
 <td>Use a unit-weight pilot to target a 1% survival share of loading precision.</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">Undefined</td>
-<td style="text-align: right;">Undefined</td>
+<td style="text-align: right;">Not fit</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
 </tr>
 <tr class="even">
 <td>Tempered expression likelihood</td>
@@ -442,7 +443,7 @@ Figure&nbsp;17.1: Mean loading correlation with the planted program and mean hel
 </tr>
 </tbody>
 </table>
-<p>Share targeting could not compute a weight from its pilot, which had no usable survival-active program. The means use all finite values.</p>
+<p>Share targeting could not compute a weight from its pilot, which had no usable survival-active program. The means use all finite values. At Cox power 10, conservative curvature and retries with smaller survival updates increased convergence from 25 of 30 to 30 of 30 in the primary condition.</p>
 <!-- Source: primary results and candidate definitions in 2026-11-28-survival-supervision-screen-findings.md; saved summary.csv in survival_candidate_screen_2026-11-28. -->
 <p>The separate ridge-Cox arm gained 0.016 in mean held-out C over signed unit-weight YFB (descriptive 95% paired interval 0.001 to 0.030). Deleting the added term while keeping the other coefficients fixed reduced its mean held-out C to 0.561. The added loading aligned weakly with the planted program, with mean absolute correlation of 0.206.</p>
 <!-- Sources: screen findings and paired.csv and separate_attribution.csv in survival_candidate_screen_2026-11-28. -->
