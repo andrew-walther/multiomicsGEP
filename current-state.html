@@ -251,6 +251,12 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">November 20, 2026</span></span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/2026-11-30.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">November 30, 2026</span></span></a>
+  </div>
+</li>
     </ul>
     </div>
 </nav>
@@ -307,7 +313,7 @@ window.Quarto = {
 </header>
 
 
-<p>Updated November 19, 2026. The working model is YFB at K = 5 with point-Laplace scores and loadings, per-program Normal survival coefficients, pooled TCGA and CPTAC training, per-cohort z-scores on 2,218 genes and w_S = 1. The <a href="./chapters/2026-11-13.html">November 13 chapter</a> reports the current evidence.</p>
+<p>Updated November 28, 2026. The working model is YFB at K = 5 with point-Laplace scores and loadings, per-program Normal survival coefficients, pooled TCGA and CPTAC training, per-cohort z-scores on 2,218 genes and w_S = 1. The <a href="./chapters/2026-11-30.html">November 30 chapter</a> reports the current evidence.</p>
 <section id="research-status" class="level2">
 <h2 class="anchored" data-anchor-id="research-status">Research status</h2>
 <table class="caption-top table">
@@ -350,9 +356,19 @@ window.Quarto = {
 <td>Neither adopted. Only small targets converged, and the loadings did not change. w_S = 1 stays</td>
 </tr>
 <tr class="odd">
+<td>Done</td>
+<td>Eight candidate supervision fixes</td>
+<td>Zero of 30 weak-program recoveries under realistic survival for each candidate in the <a href="../findings/2026-11-28-survival-supervision-screen-findings.md">November 28 screen</a></td>
+</tr>
+<tr class="even">
+<td>Done</td>
+<td>Exploratory recovery and PDAC follow-up</td>
+<td>Recovery sensitivity, fixed-arm training CV and external scoring reported in the <a href="../findings/2026-11-28-survival-supervision-evaluation-report.qmd">evaluation report</a></td>
+</tr>
+<tr class="odd">
 <td>Next</td>
 <td>Stronger loading supervision (first priority)</td>
-<td>Diagnose where large-weight fits diverge, then bound the score and loading scale with stable fits</td>
+<td>Require weak-program recovery, specificity and convergence before PDAC training CV</td>
 </tr>
 <tr class="even">
 <td>Paused</td>
@@ -503,10 +519,10 @@ Inspect the fixed diagnostic replays
 </section>
 <section id="completed-results" class="level2">
 <h2 class="anchored" data-anchor-id="completed-results">Completed Results</h2>
-<progress value="14" max="25" aria-label="Evidence items completed">
-14 of 25
+<progress value="16" max="27" aria-label="Evidence items completed">
+16 of 27
 </progress>
-<p><strong>14 of 25 evidence items documented.</strong> Each line of this checklist counts once. Checked historical or diagnostic items have a saved result, even when it was negative. Open items describe evidence still needed for the survival-supervised method. Publication readiness depends on recovery, false activity, convergence and the final evidence, not on this count.</p>
+<p><strong>16 of 27 evidence items documented.</strong> Each line of this checklist counts once. Checked historical or diagnostic items have a saved result, even when it was negative. Open items describe evidence still needed for the survival-supervised method. Publication readiness depends on recovery, false activity, convergence and the final evidence, not on this count.</p>
 <p><strong>Re-verification required.</strong> Many checked results use the historical <span class="math inline">\(\alpha_F=0\)</span> fit, which turns off survival feedback into the molecular loadings. Once a supervised fit meets the recovery, false-activity and convergence criteria, re-verify the completed results against that fit before carrying them forward as evidence for the final method.</p>
 <section id="methodology" class="level3">
 <h3 class="anchored" data-anchor-id="methodology">Methodology</h3>
@@ -522,6 +538,8 @@ Inspect the fixed diagnostic replays
 <ul class="task-list">
 <li><label><input type="checkbox" checked="">Complete the corrected shared-loading grid and report recovery, false activity, and nonconvergence. The tested weights did not meet all criteria.</label></li>
 <li><label><input type="checkbox" checked="">Complete matched mechanism diagnostics with fixed and adaptive noise and explicit stall reporting. See the <a href="./chapters/2026-10-30.html">October 30 evidence</a>.</label></li>
+<li><label><input type="checkbox" checked="">Evaluate eight candidate changes in the realistic survival setting. None passed the recovery gate. See the <a href="../findings/2026-11-28-survival-supervision-screen-findings.md">November 28 screen</a>.</label></li>
+<li><label><input type="checkbox" checked="">Compare recovery definitions and run the fixed exploratory PDAC validation pipeline. See the <a href="../findings/2026-11-28-survival-supervision-evaluation-report.qmd">evaluation report</a>.</label></li>
 <li><label><input type="checkbox">Show final-method recovery and held-out discrimination under strong, weak, and mixed prognostic signals against matched unsupervised and survival baselines. Include rank recovery and replicate uncertainty.</label></li>
 <li><label><input type="checkbox">Verify null false activity, convergence across seeds, and stability across restarts. Use a null design with zero survival signal. Partly done: Permuted-survival nulls (0.2 to 1.1 false actives per dataset).</label></li>
 </ul>
