@@ -1,46 +1,29 @@
 # About this notebook {.unnumbered}
 
-Running record of SSBMF project progress with one chapter per advisor meeting. Each chapter covers what changed in the method, what was run to
-validate it (on real cohorts and on simulation), whether the new results
-make sense, and what's still open. Figures and tables that came up in
-discussion are included directly. Anything that needs the full statistical
-detail is linked out under that chapter's "Deep dive."
+This notebook records the methods, results and open questions discussed at
+each advisor meeting. Chapters retain the model settings used at the time.
 
-For a complete session-by-session build log (every script, test, and
-decision), see `PROJECT_STATUS.qmd` at the repo root. This notebook is the
-meeting-facing summary of that log.
-
-Open the [current project state](current-state.qmd) for priorities, milestones
-and examples from the saved results.
-
-Chapters are listed in the sidebar in date order. Click a date to jump
-to that meeting.
-
-The [November 13 chapter](chapters/2026-11-13.qmd) reports the working rank-5 model,
-its rebuilt exhibits, prior comparisons, methylation results, and the initial
-expression–methylation evaluation. The joint comparison is descriptive and not
-validated by simulation. Earlier chapters preserve their own configurations and results.
+Start with the [current project state](current-state.qmd) for the working
+model and research priorities. The [November 30 chapter](chapters/2026-11-30.qmd)
+shows which supervision changes were tried, how the recovery cutoff affected
+the simulation results and how the fixed models performed in pancreatic cancer.
 
 ## Project synopsis
 
-Supervised Bayesian Matrix Factorization (SSBMF) jointly factorizes a genomics matrix
-(gene expression) and a patient survival outcome, so the resulting gene expression
-programs (GEPs) are chosen to be both genomically coherent *and* prognostically
-relevant. Standard unsupervised factorization (PCA, NMF) has no reason
-to recover clinically meaningful structure.
+Survival-supervised Bayesian matrix factorization (SSBMF) models gene
+expression with $Y = LF^\top + E$ and patient survival with a Cox model.
+The working form, YFB, uses the Cox predictor $\eta = (YF)\beta$. The
+same gene loading matrix $F$ defines the expression programs and the
+projection used to score a new patient.
 
-- **Model:** $Y = LF^\top + E$ (genomics) coupled to a Cox proportional hazards model
-  on survival, fit by Coordinate Ascent Variational Inference (CAVI) with Empirical
-  Bayes Normal Means (EBNM) sub-updates for sparsity.
-- **Working form:** YFB (`code/fit_ssbmf_yfb.R`), $\eta = (YF)\beta$. The
-  survival predictor is computed directly from observed expression, avoiding train/test
-  projection mismatch.
-- **Data:** PDAC patient cohorts spanning RNA-seq and microarray platforms
-  (TCGA-PAAD and CPTAC for training, with 5 independent cohorts held out for external validation).
-- **Research question:** does coupling factorization to survival find real prognostic
-  structure, and is that structure worth the added model complexity? Evaluated against
-  three baselines: DeSurv (a published joint method), a two-step
-  factorize-then-Cox baseline, and unsupervised EBMF.
+The working fit uses five signed programs and unit survival weight.
+It trains on TCGA and CPTAC pancreatic ductal adenocarcinoma (PDAC) data.
+Five external series are used to score fixed models. Some PACA-AU donors
+appear in more than one series.
 
-For the full model specification and math, see `PROJECT_STATUS.qmd` at the repo root or
-the project `README.md`.
+The main comparison is with empirical Bayes matrix factorization (EBMF)
+followed by Cox regression. In PDAC, the working YFB loadings closely match
+the EBMF loadings. The immediate goal is to recover weak prognostic programs
+under realistic survival signal with stable fits and low false activity.
+Work on balancing expression and methylation is paused while we address
+single-modality supervision.
