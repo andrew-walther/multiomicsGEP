@@ -2120,30 +2120,13 @@ overflow: hidden!important;
 display:block!important;
 }</style></aside>
 </section>
-<section id="section-1" class="slide level2 section-divider" data-background-color="#13294B" data-menu-title="Backup slides" data-footer-part>
+<section id="section-1" class="slide level2 section-divider" data-background-color="#13294B" data-menu-title="Backup" data-footer-part>
 <h2></h2>
 <div class="center">
 <div class="divider-inner">
-<p>Backup slides <span class="divider-sub">Supporting Methodology &amp; Results</span></p>
+<p>Backup <span class="divider-sub">Supporting Methodology &amp; Results</span></p>
 </div>
 </div>
-<script>
-(() => {
-  const divider = document.currentScript.closest("section");
-  const update = () => {
-    const visibility = Reveal.getCurrentSlide() === divider ? "hidden" : "";
-    Reveal.getRevealElement().querySelectorAll(".footer, .slide-number")
-      .forEach(element => { element.style.visibility = visibility; });
-  };
-  const bind = () => {
-    Reveal.on("ready", update);
-    Reveal.on("slidechanged", update);
-    if (Reveal.isReady()) update();
-  };
-  if (window.Reveal) bind();
-  else window.addEventListener("load", bind, { once: true });
-})();
-</script>
 </section>
 <section id="backup-questions-for-the-lab" class="slide level2 backup-slide" data-menu-title="B: Lab questions" data-footer-part="Backup">
 <h2>Backup · Questions for the lab</h2>
