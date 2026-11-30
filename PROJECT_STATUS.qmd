@@ -114,8 +114,11 @@ fold-pair agreement was compatible with its permutation benchmark and
 its external concordance was lowest among the fixed arms. The
 [rendered evaluation report](docs/findings/2026-11-28-survival-supervision-evaluation-report.html)
 and the [November 30 chapter](docs/progress_book/chapters/2026-11-30.qmd)
-summarize the evidence. A fresh paired simulation is in draft and awaits
-approval.
+summarize the evidence. The independent review confirmed the saved contrasts.
+The simulation-to-PDAC precision-share comparison remains open because the
+simulation checkpoints lack the required posterior moments. The draft fresh
+paired simulation uses the saved PDAC upper bound as a reference and awaits
+approval of its design.
 
 ## Prelim Chapter 4 review (2026-11-15)
 

@@ -187,19 +187,17 @@ and EBMF was 0.999996 on the full PDAC training data. In the November 28
 simulation, the separate ridge-Cox direction improved mean held-out C by
 0.016 over unit-weight YFB. Its loading aligned weakly with the planted
 program. The paired survival contrast for YFB gave a small shift from
-0.141 to 0.226 in mean best-match correlation, equivalent to about 2% and
-5% shared variance when squared. The Cox screen moved more than twice as
+0.141 to 0.226 in mean best-match correlation. Mean squared correlation
+rose from 2.9% to 6.9%. The Cox screen moved more than twice as
 far on the Fisher z scale (+0.214 versus +0.093). EBMF plus Cox had identical
 loadings with real and permuted survival.
 
 In PDAC, the fifth ridge-Cox term gained 0.0099 in CV over the refit
-four-program model (descriptive fold SE 0.0054). Keeping it in the frozen
-external score instead of deleting it at fixed coefficients gave a change
-of −0.0205 in pair-weighted C. The saved simulation moments cannot answer
-how much loading precision survival supplied (A3). The primary cell's
-oracle C of 0.680 suggests only modestly stronger signal by concordance.
-It measures expected concordance using the true uncensored risks, while
-the PDAC CV estimates use fitted scores and comparable pairs under censoring.
+four-program model (descriptive fold SE 0.0054). With coefficients fixed,
+retaining the fifth term changed C by +0.0088 in CV (descriptive fold SE
+0.0090) and −0.0205 externally (95% paired donor-bootstrap interval
+−0.0428 to +0.0026). The saved simulation checkpoints lack the moments
+needed to quantify how much loading precision survival supplied (A3).
 The [November 30 chapter](chapters/2026-11-30.qmd) shows the paired
 permutation contrast, cutoff sensitivity and PDAC comparisons.
 

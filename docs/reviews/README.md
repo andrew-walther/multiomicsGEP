@@ -4,7 +4,7 @@ Reports from independent reviewers, and external advice recorded as received.
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
-| 2026-11-29 | [supervision-review-followup-handoff](2026-11-29-supervision-review-followup-handoff.md) | Review the saved-fit permutation, matching and PDAC ridge diagnostics and the fresh simulation draft | ready for independent review |
+| 2026-11-29 | [supervision-review-followup-handoff](2026-11-29-supervision-review-followup-handoff.md) | Review the saved-fit permutation, matching and PDAC ridge diagnostics and the fresh simulation draft | independent review complete. Scientific verdict stands and draft awaits approval |
 | 2026-11-14 | [bounded-risk-resume-handoff](2026-11-14-bounded-risk-resume-handoff.md) | Requested usage pause, preserved S-17 cases and exact resume commands | historical pause record; superseded by completed final handoff |
 | 2026-11-14 | [bounded-risk-handoff](2026-11-14-bounded-risk-handoff.md) | S-17 fixed-prior convergence gates, implementation, provenance and review checks | complete under registered stop; independent review passes; no new model or external scoring |
 | 2026-11-13 | [share-targeted-weight-resume-handoff](2026-11-13-share-targeted-weight-resume-handoff.md) | Historical usage pause, preserved task and exact resume command | superseded by completed final handoff; retained as provenance |

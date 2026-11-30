@@ -194,3 +194,38 @@ would reduce power. The fresh simulation awaits approval.
    The checked reported values agree with the CSVs. A3 remains unanswered
    because the saved canonical fits lack the required moments. Oracle C
    and fitted PDAC CV C estimate different quantities.
+
+## Independent follow-up on the revised reporting
+
+The saved YFB loadings from seeds 11–40 gave mean best-match correlations
+of 0.141 after permutation and 0.226 with the original outcomes. The mean
+of the seed-level squared correlations was 2.89% and 6.94%, respectively.
+The reported Fisher z and top-50 precision contrasts and paired bootstrap
+intervals reproduced. The report and chapter now give the mean of the
+squared correlations.
+
+From the frozen PDAC loadings, the ten fold-pair correlations averaged
+0.514 and the five fold-to-full correlations averaged 0.447. Shared
+discovery memberships numbered 44–60 for fold pairs and 54–59 for
+fold-to-full pairs. Independently counting comparable pairs within cohorts
+reproduced the 20 fold concordances for the four frozen scores. The refit contrast
+was +0.0099. With coefficients fixed, retaining the fifth term gave +0.0088
+in CV and −0.0205 externally. The external paired donor-bootstrap interval
+was −0.0428 to +0.0026. The PDAC permutation tails reproduced at 7/21 for
+correlation and 2/21 for overlap. They describe the fixed-design stability
+benchmark, which permutes outcomes relative to every expression predictor
+within each block.
+
+The timing estimate was 12.7 serial hours for the full grid and 3.8 for
+the reduced grid, before reuse, calibration and the stability diagnostic.
+Using the saved paired standard deviations gave the proposed sample sizes
+of 72, 132 and 95 for the three endpoints. The draft now identifies the
+0.015% PDAC precision share as an upper bound and the simulation oracle
+range as a design target. The grid, pilot eligibility, acceptable distance
+from the share bound, discovery split policy, fit validity rules and
+stability sample still require approval. The relative survival signal
+strength and the precision-share comparison remain unresolved.
+
+The November 28 advancement verdict stands. Further model development
+remains subject to the registered recovery, false-activity and convergence
+criteria.
