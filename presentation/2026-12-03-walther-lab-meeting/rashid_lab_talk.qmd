@@ -157,63 +157,57 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 <!-- Submitted Chapter 4, lines 51–55 and 95–99. The notebook's two-step versus joint fitting diagram separates the Cox step from loading estimation. -->
 :::
 
-## The model writes expression as patient scores times gene loadings {data-menu-title="Expression model" data-footer-part="Methods"}
+## The model writes expression as scores times loadings, with signed point-Laplace priors {data-menu-title="Expression model and priors" data-footer-part="Methods"}
 
+::: {style="font-size: 0.9em; margin: -0.3em 0 -0.3em;"}
 $$
-\mathbf Y=\mathbf L\mathbf F^{\mathsf T}+\mathbf E,\qquad E_{ij}\sim\mathrm N(0,\tau_j^{-1}),\qquad h_i(t)=h_0(t)e^{\eta_i}
+\underbrace{\mathbf Y=\mathbf L\mathbf F^{\mathsf T}+\mathbf E\vphantom{\tau_j^{-1}}}_{\text{expression model}},\qquad \underbrace{E_{ij}\sim\mathrm N(0,\tau_j^{-1})}_{\text{gene-specific noise}},\qquad \underbrace{h_i(t)=h_0(t)e^{\eta_i}\vphantom{\tau_j^{-1}}}_{\text{Cox model}}
 $$
+:::
 
-::: {.full-model-table}
+::: {style="display: flex; gap: 1em; align-items: stretch;"}
+
+::: {.full-model-table style="flex: 1; font-size: 0.92em;"}
 
 | Quantity | Dimensions | Meaning |
-|---|---|---|
-| $\mathbf Y$ | $n\times p$ | Standardized expression |
+|:---|:---:|:---|
+| $\mathbf Y$ | $n\times p$ | Standardized within cohort |
 | $\mathbf L$ | $n\times K$ | Patient scores |
 | $\mathbf F$ | $p\times K$ | Signed gene loadings |
 | $\boldsymbol\beta$ | $K$ | Cox coefficients |
 | $\tau_j$ | Scalar | Noise precision for gene $j$ |
-| $\eta_i$ | Scalar | Log relative hazard for patient $i$ |
+| $\eta_i$ | Scalar | Patient log-risk score, $(\mathbf Y\mathbf F)\boldsymbol\beta$ |
 
 :::
-::: {.notes}
-[1.25 min | running 6.5]
 
-- Rows of Y are patients and columns are genes. One column of each factor matrix represents the same program.
+::: {.card style="flex: 1.25; margin: 0; align-self: flex-start; font-size: 0.88em;"}
+**Priors**
 
-- Each gene has its own residual variance. Tau j is its inverse. The hazard for patient i is the baseline hazard times the exponential of the risk score.
-
-<!-- Submitted Chapter 4, lines 75–89. -->
+- Prior $g$ on entries of $\mathbf L$, $\mathbf F$: <span style="white-space: nowrap;">$g=\pi_0\delta_0+(1-\pi_0)\operatorname{Laplace}(\lambda)$</span>
+- $\pi_0$ (point mass at zero) and $\lambda$ (Laplace rate) are estimated by empirical Bayes for each program
+- Cox coefficients: $\beta_k\sim\mathrm N(0,\sigma_k^2)$
 :::
 
-## We chose signed point-Laplace priors over nonnegative priors {data-menu-title="Signed priors" data-footer-part="Methods"}
+:::
 
-$$
-g=\pi_0\delta_0+(1-\pi_0)\operatorname{Laplace}(\lambda)
-\quad\text{for entries of }\mathbf L\text{ and }\mathbf F,
-\qquad \beta_k\sim\mathrm N(0,\sigma_k^2).
-$$
+::: {.card .navy style="margin: 0.5em 0 0; font-size: 0.88em;"}
+**Why signed priors:** expression is z-standardized within each cohort and has negative values. At rank five, training cross-validation concordance was 0.519 with the nonnegative point-exponential prior and 0.655 with the signed point-Laplace prior.
+:::
 
-- Gene-specific noise precisions have closed-form updates.
-
-<div class="cards two">
-<div class="card"><h3><span class="big-stat">0.519</span></h3>Nonnegative point-exponential prior</div>
-<div class="card navy"><h3><span class="big-stat">0.655</span></h3>Signed point-Laplace prior</div>
-</div>
-
-A nonnegative prior needs nonnegative input. Every nonnegative input we tried lowered concordance.
-
-<p class="fig-note">The two concordances above are from training cross-validation at rank five. The four nonnegative inputs were compared at rank seven (backup). Concordance measures the probability of ranking a comparable patient pair in the correct survival order.</p>
+<p class="fig-note"><strong>Baseline hazard $h_0(t)$:</strong> left unspecified because it drops out of the Cox partial likelihood.<br><strong>Concordance:</strong> probability of ranking a comparable patient pair in the correct survival order.</p>
 
 ::: {.notes}
-[1 min | running 7.5]
+[2.25 min | running 7.5]
 
-- We estimate the prior parameters separately by program using empirical Bayes. A point mass allows zero loadings and the Laplace component allows either sign.
+- Rows of Y are patients and columns are genes. One column of each factor matrix represents the same program. Each gene has its own residual variance, and tau j is its inverse. The hazard for patient i is the baseline hazard times the exponential of the risk score. The risk score uses the expression projected onto the loadings, Y F beta, and the scores L are fit only to reconstruct expression, so a new patient is scored directly from their expression.
 
-- Within-cohort z-standardization removes mean expression differences between TCGA-PAAD and CPTAC and leaves negative values. The point-Laplace prior fits that signed input.
+- The prior on each entry of L and F is a point mass at zero plus a Laplace component. We estimate the mixing proportion and rate separately for each program by empirical Bayes. The point mass allows zero loadings, and the Laplace component allows either sign. Cox coefficients have a Normal prior with an estimated variance.
 
-- At rank seven, we tried dividing by each gene’s within-cohort SD, with and without cohort strata, shifting each gene’s z-scores to start at zero, and ranking genes within each patient before scaling. All four gave lower concordance, and at most one of five folds converged for each input. With the uncentered inputs, one program tracked cohort membership almost perfectly, with correlations from 0.998 to 1.000.
+- Within-cohort z-standardization removes mean expression differences between TCGA-PAAD and CPTAC and leaves negative values, which the point-Laplace prior fits. A nonnegative prior needs nonnegative input. At rank seven we tried dividing by each gene’s within-cohort SD, with and without cohort strata, shifting each gene’s z-scores to start at zero, and ranking genes within each patient before scaling. All four gave lower concordance, and at most one of five folds converged for each input. With the uncentered inputs, one program tracked cohort membership almost perfectly, with correlations from 0.998 to 1.000. The backup slide “Why signed loadings” has the table.
 
-<!-- Submitted Chapter 4, lines 105–109, 499, 795 and 817–835. -->
+- The cost of signed programs is interpretation: each program contrasts two sets of genes instead of listing one additive set.
+
+<!-- Submitted Chapter 4, lines 75–89, 105–109, 499, 795 and 817–835. Merges the earlier expression-model slide and signed-priors slide. The pi0 and lambda table is a planned backup slide. -->
 :::
 
 ## Survival enters through a Cox model on expression projected onto the loadings {data-menu-title="Cox model" data-footer-part="Methods"}
