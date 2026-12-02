@@ -199,3 +199,6 @@
 
 /* Preprocessing slide: white text in the navy take-home box. */
 .reveal section[data-menu-title="Expression preprocessing"] .take-home p { color: #fff; margin: 0; }
+
+/* Program recovery slide: white text in the navy take-home box. */
+.reveal section[data-menu-title="Program recovery"] .take-home p { color: #fff; margin: 0; }

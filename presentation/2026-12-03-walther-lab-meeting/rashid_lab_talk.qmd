@@ -428,7 +428,7 @@ $$
 <!-- November 20 progress book, near-threshold simulation. Rank-five rerun postdates November 15 submission. Risk SD and hazard ratio per SD computed in make_schematics.R from the simulation generator. -->
 :::
 
-## The largest concordance gains occur with strong survival {data-menu-title="Concordance gains" data-footer-part="Results"}
+## Concordance gains from supervision occur with strong survival signal {data-menu-title="Concordance gains" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_near_threshold_paired_c.png" alt="Paired validation concordance for SSBMF and EBMF in each simulated dataset, by survival strength, with the realistic-survival cloud and the 0.05% very-strong points outlined" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:600px!important;object-fit:contain">
 
@@ -452,36 +452,26 @@ $$
 <!-- Rank-five cell_summary.csv and November 20 progress book; submitted Chapter 4, lines 707–717. -->
 :::
 
-## SSBMF recovers the faintest program in some strong-survival datasets {data-menu-title="Program recovery" data-footer-part="Results"}
+## SSBMF recovers the faintest planted program when survival is strong {data-menu-title="Program recovery" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_threshold_recovery.png" alt="Counts of replicates recovering the planted prognostic program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_faint_recovery_loading.png" alt="Absolute correlation with the planted loadings for each dataset at the 0.05 percent variance share, with recovery counts by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+::: {.take-home style="margin-top: 0.5em; font-size: 0.88em;"}
+With strong survival, a supervised factorization can recover a low-variance program that EBMF misses.
+:::
 
 ::: {.notes}
-[1 min | running 17]
+[1.5 min | running 17.5]
 
-- At the smallest share, SSBMF recovery was zero, zero, three, and four out of ten. EBMF had zero in all four settings. At larger shares both arms recovered the program in eight to ten of ten data sets.
+- Each panel is one survival strength at the faintest planted share, 0.05% of expression variance. Each point is a simulated dataset and shows the absolute correlation between the planted loadings and the best-matching fitted program. Diamonds mark the medians. A dataset counts as recovered when that correlation is at least 0.7 and the matched program is survival-active with the correct coefficient sign.
+
+- At this share SSBMF recovery was zero, zero, three, and four out of ten as survival strengthened. EBMF had zero in all four settings. The SSBMF median correlation rose from 0.228 through 0.299 and 0.433 to 0.540. The EBMF median was 0.102 throughout, because the expression matrix is the same across survival settings and EBMF uses expression alone.
+
+- At the larger shares, 0.1% and 0.2%, both methods recovered the program in eight to ten of ten datasets. Those panels are in the backup slides.
 
 - Recovery requires absolute loading correlation of at least 0.7, the correct direction, and a coefficient at least 1.96 posterior standard deviations from zero for SSBMF or 1.96 Cox standard errors for EBMF.
 
-<!-- Rank-five cell_summary.csv; submitted Chapter 4, line 119 (recovery rule). -->
-:::
-
-## In simulation, survival supervision improves loading recovery as survival strengthens {data-menu-title="Loading correlations" data-footer-part="Results"}
-
-<img src="../prelim-slides/figures/rashid_near_threshold_loading_r.png" alt="Median absolute correlation with the planted loading vector at each survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
-
-<p class="fig-note">Dashed line marks |r| = 0.7. Recovery also requires a survival-active coefficient with the correct sign (Chapter 4, line 119).</p>
-
-::: {.notes}
-[1 min | running 18]
-
-- At 0.05%, the SSBMF median correlation rises from 0.228 through 0.299 and 0.433 to 0.540.
-
-- The EBMF median is 0.102 throughout. The expression matrix is the same across survival settings and EBMF uses expression alone.
-
-- At the larger shares both methods give much higher correlations.
-
-<!-- Rank-five metrics.csv, abs_r; November 20 progress book. -->
+<!-- Rank-five cell_summary.csv and metrics.csv (abs_r); November 20 progress book; submitted Chapter 4, line 119 (recovery rule). -->
 :::
 
 ## With w<sub>S</sub> = 1, SSBMF risk scores varied too little in a separate simulation {data-menu-title="Simulation calibration" data-footer-part="Results"}
@@ -958,6 +948,34 @@ $$
 - Use for repeat-to-repeat variation in the rank-five simulation.
 
 <!-- November 20 progress book and rank-five cell summary. -->
+:::
+
+## Backup &middot; Recovery counts by variance share and survival setting {.backup-slide data-menu-title="B: Recovery counts" data-footer-part="Backup"}
+
+<img src="../prelim-slides/figures/rashid_threshold_recovery.png" alt="Counts of replicates recovering the planted prognostic program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+::: {.notes}
+- At the smallest share, SSBMF recovery was zero, zero, three, and four out of ten. EBMF had zero in all four settings. At larger shares both arms recovered the program in eight to ten of ten data sets.
+
+- Recovery requires absolute loading correlation of at least 0.7, the correct direction, and a coefficient at least 1.96 posterior standard deviations from zero for SSBMF or 1.96 Cox standard errors for EBMF.
+
+<!-- Rank-five cell_summary.csv; submitted Chapter 4, line 119 (recovery rule). -->
+:::
+
+## Backup &middot; Loading correlation by variance share and survival setting {.backup-slide data-menu-title="B: Loading correlations" data-footer-part="Backup"}
+
+<img src="../prelim-slides/figures/rashid_near_threshold_loading_r.png" alt="Median absolute correlation with the planted loading vector at each survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+<p class="fig-note">Dashed line marks |r| = 0.7. Recovery also requires a survival-active coefficient with the correct sign (Chapter 4, line 119).</p>
+
+::: {.notes}
+- At 0.05%, the SSBMF median correlation rises from 0.228 through 0.299 and 0.433 to 0.540.
+
+- The EBMF median is 0.102 throughout. The expression matrix is the same across survival settings and EBMF uses expression alone.
+
+- At the larger shares both methods give much higher correlations.
+
+<!-- Rank-five metrics.csv, abs_r; November 20 progress book. -->
 :::
 
 ## Backup &middot; Program 2 risk groups by external series {.backup-slide data-menu-title="B: Program 2 tertiles" data-footer-part="Backup"}
