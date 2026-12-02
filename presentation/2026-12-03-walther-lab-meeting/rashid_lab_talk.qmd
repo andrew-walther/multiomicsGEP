@@ -622,12 +622,16 @@ $$
 
 ## Program loadings are enriched for known pancreatic cancer expression signatures {data-menu-title="Gene-set enrichment" data-footer-part="Results"}
 
-<div style="display: flex; gap: 1.2em; align-items: center;">
-<img src="../prelim-slides/figures/rashid_enrichment_nes.png" alt="Enrichment of published gene sets at the poles of Programs 2, 4 and 5" style="flex: 2.2; min-width: 0; max-height: 760px; object-fit: contain;">
-<div style="flex: 1;"><div class="card" style="margin: 0 0 0.6em; font-size: 0.78em; line-height: 1.35;"><strong>Question:</strong> do the programs match known pancreatic cancer biology?<br><strong>Rows:</strong> published gene sets (Bailey, DeSurv and Hallmark; ADEX is aberrantly differentiated endocrine exocrine)<br><strong>Columns:</strong> the survival-active programs<br><strong>Cells:</strong> enrichment of a gene set among a program's largest positive or negative loadings (normalized enrichment score, NES)</div><div class="take-home" style="text-align: center; font-size: 0.8em;">Program 2 contrasts classical-like genes (protective pole) with basal-like and EMT genes (adverse pole).</div></div>
+<div style="display: flex; gap: 1em; align-items: center;">
+<img src="../prelim-slides/figures/rashid_enrichment_nes.png" alt="Enrichment of published gene sets at the poles of Programs 2, 4 and 5" style="flex: 3.3; min-width: 0; max-height: 760px; object-fit: contain;">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 0.7em;">
+<div class="card" style="margin: 0; font-size: 0.74em; text-align: center;"><strong>Question</strong><div style="margin-top: 0.25em;">Do the programs align with known pancreatic cancer biology?</div></div>
+<div class="card navy" style="margin: 0; font-size: 0.74em; text-align: center;"><strong>NES (Normalized<br>Enrichment Score)</strong><div style="margin-top: 0.25em;">How strongly a gene set sits among a program's largest loadings: positive (red) at the positive pole, negative (blue) at the negative pole (Subramanian 2005)</div></div>
+<div class="card amber" style="margin: 0; font-size: 0.74em; text-align: center;"><strong>Takeaway</strong><div style="margin-top: 0.25em;">Program 2 contrasts classical-like genes (protective pole) with basal-like and EMT genes (adverse pole)</div></div>
+</div>
 </div>
 
-<p class="src">Subramanian 2005, Korotkevich 2016, Liberzon 2015, Bailey 2016, Young 2026.</p>
+<p class="src">ADEX is aberrantly differentiated endocrine exocrine. Preranked gene set enrichment: Subramanian 2005, fgsea (Korotkevich 2016). Gene sets: Liberzon 2015 (Hallmark), Bailey 2016, Young 2026 (DeSurv).</p>
 
 ::: {.notes}
 [1 min | running 25.75]
