@@ -502,18 +502,39 @@ $$
 
 ## Survival contributed little to the PDAC loadings at unit weight {data-menu-title="Loading precision" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_pdac_precision.png" alt="Survival share of loading precision in the rank-five PDAC fit" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:650px!important;object-fit:contain">
+::: {.card style="margin: 0.2em 0 0.5em; font-size: 0.8em;"}
+**Unit weight (w<sub>S</sub> = 1):** the Cox term enters the objective without any scaling relative to the expression term.
 
-<div class="take-home" style="text-align: center;">Matched loading correlations exceed 0.99999.</div>
+**Loading precision:** inverse of the uncertainty in a gene's loading (adds components from expression and survival).
+:::
+
+::: {style="display: flex; gap: 1.2em; align-items: center;"}
+::: {style="flex: 1.25; text-align: center;"}
+<p style="margin: 0 0 0.2em; font-weight: 700; font-size: 0.8em;">Survival share of loading precision</p>
+<img src="../prelim-slides/figures/rashid_pdac_precision.png" alt="Survival share of loading precision for the five SSBMF programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:500px!important;object-fit:contain">
+:::
+::: {style="flex: 1; text-align: center;"}
+<p style="margin: 0 0 0.2em; font-weight: 700; font-size: 0.8em;">Loading correlation, SSBMF with EBMF</p>
+<img src="../prelim-slides/figures/rashid_program_correspondence.png" alt="Correlation between SSBMF and EBMF loadings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:460px!important;object-fit:contain">
+:::
+:::
+
+<div class="take-home" style="margin-top: 0.5em; text-align: center; font-size: 0.88em;">Supervision barely moved the loadings: each SSBMF program matches one EBMF program with correlation above 0.99.</div>
 
 ::: {.notes}
-[1 min | running 20.5]
+[1.25 min | running 20.75]
 
-- The median share of loading precision attributable to survival was about one part per million.
+- At unit weight the Cox term enters the objective without any scaling relative to the expression term. Loading precision is the inverse of the uncertainty in a gene's loading and adds components from expression and survival. The left panel shows the survival part as a share of the total, on a log scale.
 
-- Each SSBMF program has a matching EBMF program. The largest absolute correlation between nonmatching programs was 0.12. Programs 2, 4 and 5 are survival-active. Program 2 is the main prognostic program. Program 3 is inactive, and Program 1 has a zero coefficient, which accounts for its small survival share.
+- The five programs: Program 2 is protective at its positive pole, and the positive poles of Programs 4 and 5 are adverse. These three are survival-active. Program 3 has a positive coefficient below the activity threshold, and Program 1 has a coefficient that the fit estimated at zero, which accounts for its survival share of about 3 in 10<sup>15</sup>. Survival-active means that the posterior mean coefficient is at least 1.96 posterior standard deviations from zero.
 
-<!-- Submitted Chapter 4, lines 292 and 882. -->
+- Among the three active programs the survival share ranged from 0.7 to 2.5 parts per million, and Program 3 was 0.2 parts per million. The share scales with the squared coefficient, which was small, and with the program's variance share.
+
+- The right panel compares the SSBMF loadings with those of the EBMF fit (w<sub>S</sub> = 0). Matched loading correlations ranged from 0.999994 to 0.9999997, and the largest correlation between non-matching programs was 0.12. The 50 largest genes agreed in 49 or 50 of 50 for every program.
+
+- The full correspondence heatmap was a backup slide and is now shown here at reduced size.
+
+<!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
 :::
 
 ## SSBMF and EBMF rank survival similarly across external PDAC series {data-menu-title="External performance" data-footer-part="Results"}

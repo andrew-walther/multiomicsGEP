@@ -491,9 +491,9 @@ pdac <- read.csv(file.path(rank5_dir, "s15/programs_full_fit.csv"))
 stopifnot(nrow(pdac) == 5L, all(pdac$survival_precision_share > 0))
 pdac_plot <- ggplot(pdac, aes(survival_precision_share, factor(k))) +
   geom_point(size = 4.4, colour = blue) +
-  scale_y_discrete(labels = c("1 (zero coefficient)", "2 (main prognostic)", "3 (inactive)", "4 (active)", "5 (active)")) +
+  scale_y_discrete(labels = c("1 (zero coefficient)", "2 (protective)", "3 (inactive)", "4 (adverse)", "5 (adverse)")) +
   scale_x_log10(breaks = 10^seq(-15, -5, 2), labels = scales::label_log()) +
-  labs(x = "Median survival share of loading precision (log scale)", y = "Program") +
+  labs(x = "Median survival share of loading precision (log scale)", y = "SSBMF programs") +
   theme_minimal(base_size = 20) +
   theme(text = element_text(colour = navy), panel.grid.minor = element_blank())
 save_exhibit("rashid_pdac_precision", function() print(pdac_plot), 11, 5.5)
