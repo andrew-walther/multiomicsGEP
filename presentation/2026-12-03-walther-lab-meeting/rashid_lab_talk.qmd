@@ -695,75 +695,39 @@ $$
 
 ## The proposed extension shares patient scores across expression and methylation {data-menu-title="Multimodal model" data-footer-part="Discussion"}
 
-$$
-\mathbf Y_1\approx \mathbf L\mathbf F_1^{\mathsf T},\qquad
-\mathbf Y_2\approx \mathbf L\mathbf F_2^{\mathsf T}
-$$
+<div style="font-size: 0.85em; margin: -0.3em 0 -0.2em;">
 
 $$
-\mathbf Z=\mathbf Y_1\mathbf F_1+\mathbf Y_2\mathbf F_2,\qquad
+\mathbf Y_n\approx \mathbf L\mathbf F_n^{\mathsf T},\qquad
+\mathbf Z=\sum_{n}\mathbf Y_n\mathbf F_n,\qquad
 \boldsymbol\eta=\mathbf Z\boldsymbol\beta
 $$
 
-<div class="cards two">
-<div class="card"><h3>Expression</h3>2,218 genes in the combined fit.</div>
-<div class="card navy"><h3>Methylation</h3>10,000 CpG sites selected from 182,934 eligible sites.</div>
 </div>
 
-Each modality has its own point-Laplace prior on its loadings.
+<p style="text-align: center; margin: 0 0 0.2em;">$n$ indexes data types; each modality has its own point-Laplace prior on the loadings.</p>
+
+<p style="text-align: center; margin: 0 0 0.5em;">Results are from matched TCGA expression and methylation, 144 patients.</p>
+
+<div class="cards two" style="margin-bottom: 0.4em;">
+<div class="card amber"><h3>Feature-count imbalance</h3><ul style="margin: 0; padding-left: 1.6em;"><li>10,000 CpG sites (from 182,934 eligible) against 2,218 genes</li><li>Methylation supplied 29&ndash;97% of shared-score precision across the five programs</li></ul></div>
+<div class="card navy"><h3>Methylation-specific program</h3><ul style="margin: 0; padding-left: 1.6em;"><li>One program recurred across site counts</li><li>Expression scores explained little of it (R&sup2; 0.06, 0.04)</li><li>Top gene sets: allograft rejection, TNF-&alpha; signaling</li></ul></div>
+</div>
+
+<div class="card" style="margin: 0; background: #E8F3E8; border: 2px solid #3E7D3E;"><strong>Prediction:</strong> held-out concordance did not improve with the addition of methylation data.</div>
 
 ::: {.notes}
 [1 min | running 30.75]
 
-- Each data type has its own loadings and loading prior. Shared patient scores link the matrices.
+- Each data type has its own loadings and loading prior. Shared patient scores link the matrices. The proposal uses both projections in the survival risk score.
 
-- The proposal uses both projections in the survival risk score.
-
-<!-- Submitted Chapter 4, lines 201–209, 453, 459 and 482. -->
-:::
-
-## Methylation shares variation with expression and also identifies a distinct program {data-menu-title="Matched TCGA" data-footer-part="Discussion"}
-
-<div class="cards two">
-<div class="card"><h3>Shared variation</h3>The first two canonical correlations between methylation and expression scores were 0.90–0.92 and 0.85–0.88.</div>
-<div class="card navy"><h3>Methylation-specific variation</h3>One program recurred across site counts. Expression scores explained little of it (R² 0.06 and 0.04). Allograft rejection and TNF-α signaling were its strongest gene sets.</div>
-</div>
-
-| Fit | Mean held-out C | Difference from expression (SE) |
-|:---|---:|---:|
-| Expression alone | 0.591 | — |
-| Methylation alone | 0.545 | — |
-| Both, separate priors | 0.531 | −0.060 (0.024) |
-| Both, pooled prior | 0.536 | −0.055 (0.030) |
-
-<p class="fig-note">Three expression folds stopped at 300 sweeps. Refit to convergence, expression C was 0.582 versus 0.50–0.55 for methylation alone across site counts. These comparisons are descriptive. CpG selection and imputation used all 144 patients.</p>
-
-::: {.notes}
-[1 min | running 31.75]
-
-- The two strongest directions of variation are similar across expression and methylation. The correlations are from an in-sample comparison of ranked scores across the methylation fits.
+- The combined fit used 2,218 genes and 10,000 CpG sites selected from 182,934 eligible sites. Methylation supplied 29% to 97% of score precision across the five programs. The share measures reconstruction precision. It does not measure explained variance or contribution to survival prediction. These program numbers are specific to the combined fit. Down-weighting methylation emptied its loading blocks before balancing the shared scores.
 
 - At 100,000 sites and at all eligible sites, the clearest methylation-specific program was almost unexplained by the five expression scores. Its strongest gene sets point to an immune component.
 
-- The prediction comparison is descriptive. It used matched patients on the same folds, and site screening and imputation preceded the fold split. Next we will look at how much each assay contributes to the precision of the shared scores.
+- Canonical correlations, the held-out concordance table and the precision figure are in the backup slides.
 
-<!-- Submitted Chapter 4, lines 453–476. -->
-:::
-
-## Methylation supplied over 80% of shared-score precision in three programs {data-menu-title="Shared-score precision" data-footer-part="Discussion"}
-
-<img src="../prelim-slides/figures/chapter_methylation_precision.png" alt="Share of shared-score precision from each data type by program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
-
-<p class="fig-note">Across the five programs, methylation contributed 29–97% of shared-score precision with 10,000 sites and 2,218 genes. The bars measure reconstruction precision. Combined-fit program numbers refer to a separate factorization.</p>
-
-::: {.notes}
-[1 min | running 32.75]
-
-- Methylation supplied 29% to 97% of score precision across the five programs with 10,000 sites and 2,218 genes.
-
-- The share measures reconstruction precision. It does not measure explained variance or contribution to survival prediction. These program numbers are specific to the combined fit. Down-weighting methylation emptied its loading blocks before balancing the shared scores.
-
-<!-- Submitted Chapter 4, line 482. -->
+<!-- Submitted Chapter 4, lines 201–209, 453–482. -->
 :::
 
 ## Stronger survival supervision and balanced shared scores are the next steps {data-menu-title="Limitations and next steps" data-footer-part="Discussion"}
@@ -1248,4 +1212,43 @@ Moved from the main deck (2026-12-02); redundant with the signed-loadings heatma
 - Top panel. The historical two-step benchmark learns gene loadings from expression and uses the projected scores in Cox regression. Survival does not feed back into the loadings.
 - Middle panel. The working single-modality SSBMF fit, called YFB in the code, uses the projected scores YF in the Cox model. The Cox term can then enter the update for the gene loadings F.
 - Bottom panel. The proposed multimodal extension shares patient scores across data types and estimates separate loadings for each type.
+:::
+
+## Backup &middot; Matched TCGA fits: shared variation and held-out concordance {.backup-slide data-menu-title="B: Matched TCGA" data-footer-part="Backup"}
+
+The first two canonical correlations between methylation and expression scores were 0.90&ndash;0.92 and 0.85&ndash;0.88.
+
+| Fit | Mean held-out C | Difference from expression (SE) |
+|:---|---:|---:|
+| Expression alone | 0.591 | — |
+| Methylation alone | 0.545 | — |
+| Both, separate priors | 0.531 | −0.060 (0.024) |
+| Both, pooled prior | 0.536 | −0.055 (0.030) |
+
+<p class="fig-note">Three expression folds stopped at 300 sweeps. Refit to convergence, expression C was 0.582 versus 0.50–0.55 for methylation alone across site counts. These comparisons are descriptive. CpG selection and imputation used all 144 patients.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02).
+
+- The correlations are from an in-sample comparison of ranked scores across the methylation fits.
+
+- The prediction comparison is descriptive. It used matched patients on the same folds, and site screening and imputation preceded the fold split.
+
+<!-- Submitted Chapter 4, lines 453–476. -->
+:::
+
+## Backup &middot; Methylation supplied over 80% of shared-score precision in three programs {.backup-slide data-menu-title="B: Shared-score precision" data-footer-part="Backup"}
+
+<img src="../prelim-slides/figures/chapter_methylation_precision.png" alt="Share of shared-score precision from each data type by program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+<p class="fig-note">Across the five programs, methylation contributed 29–97% of shared-score precision with 10,000 sites and 2,218 genes. The bars measure reconstruction precision. Combined-fit program numbers refer to a separate factorization.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02).
+
+- Methylation supplied 29% to 97% of score precision across the five programs with 10,000 sites and 2,218 genes.
+
+- The share measures reconstruction precision. It does not measure explained variance or contribution to survival prediction. These program numbers are specific to the combined fit. Down-weighting methylation emptied its loading blocks before balancing the shared scores.
+
+<!-- Submitted Chapter 4, line 482. -->
 :::
