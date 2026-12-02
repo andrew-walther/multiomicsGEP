@@ -193,3 +193,6 @@
 
 /* Survival weight slide: white text in the navy take-home box. */
 .reveal section[data-menu-title="Survival weight"] .take-home p { color: #fff; margin: 0; }
+
+/* Coordinate ascent slide: white text in the navy take-home box. */
+.reveal section[data-menu-title="Coordinate ascent"] .take-home p { color: #fff; margin: 0; }
