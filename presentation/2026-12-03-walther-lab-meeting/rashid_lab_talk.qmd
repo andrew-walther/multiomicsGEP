@@ -705,7 +705,7 @@ Backup
 
 ## Backup &middot; Joint supervised fitting allows survival to inform the factorization {.backup-slide data-menu-title="B: Two-step versus joint fitting" data-footer-part="Backup"}
 
-<img src="figures/two-step-vs-joint.svg" alt="Two-step EBMF learns gene loadings F from expression alone, then Cox uses projected expression YF with F fixed. Joint SSBMF fits the expression and Cox survival terms together, so both contribute to the estimate of F." style="display:block;margin:0 auto;width:1610px;max-width:100%;height:auto">
+<img src="../prelim-slides/figures/two-step-vs-joint.svg" alt="Two-step EBMF learns gene loadings F from expression alone, then Cox uses projected expression YF with F fixed. Joint SSBMF fits the expression and Cox survival terms together, so both contribute to the estimate of F." style="display:block;margin:0 auto;width:1610px;max-width:100%;height:auto">
 
 <p class="box" style="box-sizing:border-box;width:94%;margin:0.35em auto 0;text-align:center">Survival supervision can help recover prognostic programs that explain little expression variance.</p>
 
