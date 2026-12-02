@@ -20,7 +20,7 @@ sets <- data.frame(
   set = c("Bailey_ADEX", "DeSurv_D1_ClassicalTumor", "DeSurv_D3_BasalLikeTumor", "DeSurv_D2_StromalImmune",
           "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION", "HALLMARK_ALLOGRAFT_REJECTION",
           "HALLMARK_INTERFERON_GAMMA_RESPONSE", "HALLMARK_MITOTIC_SPINDLE", "HALLMARK_G2M_CHECKPOINT"),
-  label = c("Bailey ADEX", "DeSurv D1 classical", "DeSurv D3 basal-like", "DeSurv D2 stromal/immune", "Hallmark EMT",
+  label = c("Bailey ADEX", "DeSurv D1 classical", "DeSurv D3 basal-like", "DeSurv D2 proCAF stroma", "Hallmark EMT",
             "Hallmark allograft rejection", "Hallmark interferon-γ response", "Hallmark mitotic spindle",
             "Hallmark G2/M checkpoint"),
   source = c("Bailey", rep("DeSurv", 3), rep("Hallmark", 5)))

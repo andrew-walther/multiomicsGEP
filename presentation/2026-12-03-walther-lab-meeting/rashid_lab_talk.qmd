@@ -1164,7 +1164,7 @@ Moved from the main deck (2026-12-02); per-series version of the pooled Program 
 | 2 | DeSurv D1 classical tumor | 2.67 | DeSurv D3 basal-like tumor | −2.49 |
 | 4 | Bailey ADEX | 2.75 | Hallmark allograft rejection | −2.40 |
 | 4 | Reactome pancreatic acinar cell lineage | 2.42 | Hallmark interferon gamma response | −2.14 |
-| 5 | DeSurv D2 stromal immune | 2.78 | Hallmark epithelial–mesenchymal transition | −2.26 |
+| 5 | DeSurv D2 proCAF stroma | 2.78 | Hallmark epithelial–mesenchymal transition | −2.26 |
 | 5 | Hallmark mitotic spindle | 2.49 | DeSurv D1 classical tumor | −1.89 |
 
 <p class="fig-note">All adjusted <i>p</i>-values are below 0.001.</p>
@@ -1183,7 +1183,7 @@ Moved from the main deck (2026-12-02); per-series version of the pooled Program 
 | 4 | Bailey ADEX | 0.73 | 0.50 to 0.77 |
 | 4 | Collisson exocrine-like | 0.73 | 0.47 to 0.75 |
 | 4 | Bailey immunogenic | −0.29 | −0.63 to −0.12 |
-| 5 | DeSurv stromal-immune | 0.18 | −0.08 to 0.14 |
+| 5 | DeSurv D2 proCAF stroma | 0.18 | −0.08 to 0.14 |
 
 ::: {.notes}
 - Use when asked how the program scores align with published subtypes. We average standardized expression across the available genes for each signature and correlate those averages with program scores.
