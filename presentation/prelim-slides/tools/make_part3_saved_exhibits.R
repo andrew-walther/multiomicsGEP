@@ -70,7 +70,7 @@ sets <- c("Bailey_ADEX", "DeSurv_D1_ClassicalTumor", "DeSurv_D3_BasalLikeTumor",
           "DeSurv_D2_StromalImmune", "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",
           "HALLMARK_ALLOGRAFT_REJECTION", "HALLMARK_INTERFERON_GAMMA_RESPONSE",
           "HALLMARK_MITOTIC_SPINDLE", "HALLMARK_G2M_CHECKPOINT")
-set_labels <- c("Bailey ADEX", "DeSurv D1 classical", "DeSurv D3 basal-like", "DeSurv D2 stromal/immune",
+set_labels <- c("Bailey ADEX", "DeSurv D1 classical", "DeSurv D3 basal-like", "DeSurv D2 proCAF stroma",
                 "Hallmark EMT", "Hallmark allograft rejection", "Hallmark interferon-γ response",
                 "Hallmark mitotic spindle", "Hallmark G2/M checkpoint")
 e <- subset(enr, program %in% c(2, 4, 5) & set %in% sets)
