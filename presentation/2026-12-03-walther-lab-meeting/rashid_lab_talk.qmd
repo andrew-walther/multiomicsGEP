@@ -94,14 +94,17 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 
 ## Bulk expression combines signals from different cells in a tumor {data-menu-title="Bulk expression" data-footer-part="Background"}
 
+<div style="position: relative; width: fit-content; margin: 0 auto;">
 <img src="../prelim-slides/figures/schematic_bulk_expression.png" alt="Illustrative mixtures of malignant, stromal and immune cells contributing to bulk tumor expression" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:755px!important;object-fit:contain">
+<div class="callout-center" style="position: absolute; left: 58%; top: 75%; width: 40%; margin: 0; font-size: 1em;">Each row of the expression matrix is one tumor sample's expression across all genes.</div>
+</div>
 
 <p class="fig-note">Illustration of bulk expression as a mixture of cell types (Moffitt 2015, Raphael 2017).</p>
 
 ::: {.notes}
 [0.75 min | running 3.25]
 
-- Each gene measurement combines expression from malignant cells, fibroblasts, and immune cells.
+- One row of the expression matrix is one tumor sample: its expression across all genes. Each gene measurement in that row combines expression from malignant cells, fibroblasts, and immune cells.
 
 - A high measurement could reflect a change in cell composition or a change in expression within those cells.
 
