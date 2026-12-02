@@ -149,24 +149,43 @@ limits <- c(0.46, 0.97)
 plot_range <- range(c(paired$c_validation.sup, paired$c_validation.two))
 stopifnot("Saved validation C falls outside scatter plot limits" =
             all(plot_range >= limits[1], plot_range <= limits[2]))
+# Outline the two panels the slide discusses: the whole cloud at realistic
+# survival and the 0.05% share at very strong survival. Each outline is the
+# normal-theory ellipse of the plotted points (90% for realistic survival, 80% for very strong).
+paired$panel_short <- factor(
+  sprintf("%s\ntrue-risk C %.2f", panel_labels[paired$setting], oracle[paired$setting]),
+  levels = sprintf("%s\ntrue-risk C %.2f", panel_labels, oracle)
+)
+outline_realistic <- paired[paired$setting == 1L, ]
+outline_very_strong <- paired[paired$setting == 4L & paired$share_lab == "0.05%", ]
+stopifnot(nrow(outline_realistic) == 30L, nrow(outline_very_strong) == 10L)
+
 scatter <- ggplot(
   paired,
   aes(c_validation.two, c_validation.sup, colour = share_lab, shape = share_lab)
 ) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#52514e") +
-  geom_point(size = 3.1, alpha = 0.85) +
-  facet_wrap(~ panel, ncol = 2) +
+  geom_point(size = 3.4, alpha = 0.85) +
+  stat_ellipse(data = outline_realistic, aes(c_validation.two, c_validation.sup), type = "norm", level = 0.9,
+               inherit.aes = FALSE, colour = "#13294B", linewidth = 1.1) +
+  stat_ellipse(data = outline_very_strong, aes(c_validation.two, c_validation.sup), type = "norm", level = 0.8,
+               inherit.aes = FALSE, colour = "#13294B", linewidth = 1.1) +
+  facet_wrap(~ panel_short, nrow = 1) +
   scale_colour_manual(values = share_colors, name = "Planted variance share") +
   scale_shape_manual(values = share_shapes, name = "Planted variance share") +
+  scale_x_continuous(breaks = seq(0.5, 0.9, 0.2)) +
+  scale_y_continuous(breaks = seq(0.5, 0.9, 0.2)) +
   coord_cartesian(xlim = limits, ylim = limits, expand = FALSE) +
   labs(x = "Validation C, EBMF", y = "Validation C, SSBMF") +
   plot_theme +
   theme(
     legend.position = "bottom",
-    legend.text = element_text(size = 14),
-    legend.title = element_text(size = 14),
-    strip.text = element_text(face = "bold"),
-    panel.spacing = grid::unit(18, "pt")
+    legend.text = element_text(size = 15),
+    legend.title = element_text(size = 15),
+    strip.text = element_text(face = "bold", size = 16),
+    axis.title = element_text(size = 17),
+    aspect.ratio = 1,
+    panel.spacing = grid::unit(14, "pt")
   )
 
 
@@ -240,7 +259,7 @@ for (extension in c("pdf", "png")) {
   scatter_file <- file.path(out_dir, paste0("rashid_near_threshold_paired_c.", extension))
   ggsave(gain_file, gain_plot, device = device, width = 11, height = 6, dpi = 190)
   recovery_file <- file.path(out_dir, paste0("rashid_threshold_recovery.", extension))
-  ggsave(scatter_file, scatter, device = device, width = 13.5, height = 7.5, dpi = 190)
+  ggsave(scatter_file, scatter, device = device, width = 15, height = 5.6, dpi = 190)
   ggsave(recovery_file, recovery, device = device, width = 12.5, height = 5.6, dpi = 190)
   ggsave(file.path(out_dir, paste0("rashid_near_threshold_loading_r.", extension)), loading_plot, device = device, width = 14, height = 6, dpi = 190)
   files <- c(gain_file, scatter_file, recovery_file)
