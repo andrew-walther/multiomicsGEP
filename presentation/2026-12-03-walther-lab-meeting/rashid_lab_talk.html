@@ -2508,8 +2508,11 @@ overflow: hidden!important;
 display:block!important;
 }</style></aside>
 </section>
-<section id="backup-with-ws-1-ssbmf-risk-scores-varied-too-little-in-a-separate-simulation" class="slide level2 backup-slide" data-menu-title="B: Simulation calibration" data-footer-part="Backup">
-<h2>Backup · With w<sub>S</sub> = 1, SSBMF risk scores varied too little in a separate simulation</h2>
+<section id="backup-at-ws-1-ssbmf-ranked-well-but-understated-risk-differences" class="slide level2 backup-slide" data-menu-title="B: Simulation calibration" data-footer-part="Backup">
+<h2>Backup · At w<sub>S</sub> = 1, SSBMF ranked well but understated risk differences</h2>
+<div class="card" style="margin: 0.2em 0 0.5em; font-size: 0.85em;">
+<p><strong>Calibration slope:</strong> the coefficient from a Cox model of validation survival on the risk score. A slope of 1 means score differences match the hazard differences seen in the data. A slope above 1 means the observed hazard differences were larger than the scores imply, so the scores are too close together.</p>
+</div>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -2541,17 +2544,18 @@ display:block!important;
 </tr>
 </tbody>
 </table>
-<div class="take-home" style="text-align: center;">
-A slope of 1 is calibrated. A slope above 1 means the risk scores vary too little.
+<div class="take-home" style="text-align: center; font-size: 0.88em;">
+Validation C was 0.94 to 0.99, so the ranking was accurate. The joint coefficient update shrinks the coefficients, which compresses the scores.
 </div>
 <p class="fig-note">
 The fixed-weight SSBMF simulation and the EBMF comparison use the same generator. The EBMF estimates come from the cross-validated-weight study (Chapter 4, lines 229 and 234–246).
 </p>
 <aside class="notes">
-<p>[0.75 min | running 18.75]</p>
 <ul>
-<li><p>In a separate fixed-weight study with the same generator, SSBMF had median slopes of 1.45, 2.16, and 3.23, compared with 0.96 to 1.16 for EBMF.</p></li>
-<li><p>Slopes above one indicate risk scores that vary too little. We need to check calibration when choosing a weight.</p></li>
+<li><p>The calibration slope comes from a Cox model of validation survival on the risk score. A slope of 1 means that score differences match the hazard differences in the data. A slope above 1 means the observed hazard differences were larger than the scores imply.</p></li>
+<li><p>In the fixed-weight simulation at w<sub>S</sub> = 1, SSBMF had median slopes of 1.45, 2.16, and 3.23 across the three variance shares, compared with 0.96 to 1.16 for EBMF followed by Cox.</p></li>
+<li><p>The ranking was still accurate, with validation concordance of 0.94 to 0.99, so only the scale of the scores was affected. Chapter 4 attributes the compression to the joint coefficient update, which shrinks each coefficient under a Normal prior with an estimated variance.</p></li>
+<li><p>The slope matters when choosing a weight, because a weight that improves concordance could still leave the scores poorly scaled.</p></li>
 </ul>
 <!-- Submitted Chapter 4, lines 229 and 243–246. -->
 <style type="text/css">
