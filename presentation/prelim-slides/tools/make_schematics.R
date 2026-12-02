@@ -254,8 +254,7 @@ draw_bulk_expression <- function() {
   text(51.2, 27.3, "Pool RNA", cex = 1.25)
   draw_matrix(78, 24, 1, 9, blue, dx = 4, dy = 5.5)
   text(78, 31.3, "Genes", cex = 1.25, font = 2)
-  text(78, 15.8, "One row per tumor", cex = 1.42, font = 2)
-  text(78, 10.3, "RNA comes from all cell types", cex = 1.2, col = gray)
+  text(78, 15.8, "One row per sample (tumor)", cex = 1.42, font = 2)
 }
 
 #' Illustrate how a signed gene program assigns a score to each patient.
