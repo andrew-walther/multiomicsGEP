@@ -383,6 +383,8 @@ draw_multimodal_extension <- function() {
 }
 
 #' Draw the training and external expression preprocessing sequence.
+#' Two lanes read left to right: the training cohorts fix the gene list and
+#' the external series reuse it.
 #' @return Invisibly NULL; draws the sequence on the current device.
 #' @examples
 #' \dontrun{save_schematic("rashid_preprocessing", draw_preprocessing)}
@@ -391,21 +393,45 @@ draw_preprocessing <- function() {
   fit <- readRDS("results/benchmark_sim/outputs/k5_working_2026-11-12/s11/fits/size_D4_N2218_w1_f0.rds")
   stopifnot(length(dat$sets$size3000) == 3000L, length(dat$d4) == 2218L,
             setequal(dat$d4, fit$genes), !anyDuplicated(fit$genes))
-  headings <- c("Log-transform", "Mean & variance screen", "Intersect", "Standardize", "External series")
-  detail <- c("RNA-seq cohorts, once",
-              paste("Rank by mean and variance.", "Keep the 3,000 lowest rank sums", "per training cohort.", sep = intToUtf8(10)),
-              paste("Retain 2,218 genes", "shared by both training cohorts.", sep = intToUtf8(10)),
-              "Scale within each cohort.",
-              paste("Use the same genes.", "Set missing genes to 0,", "the standardized cohort mean.", sep = intToUtf8(10)))
-  x <- c(17, 50, 83, 33.5, 66.5)
-  y <- c(32, 32, 32, 13.5, 13.5)
-  for (i in seq_along(x)) {
-    rect(x[i] - 15.6, y[i] - 8, x[i] + 15.6, y[i] + 8,
-         col = if (i == 3) blue_light else gray_light, border = line, lwd = 1.5)
-    text(x[i], y[i] + 3.6, headings[i], font = 2, cex = 1.40)
-    text(x[i], y[i] - 2.0, detail[i], cex = 1.06)
+  n_screen <- format(length(dat$sets$size3000), big.mark = ",")
+  n_genes <- format(length(dat$d4), big.mark = ",")
+  nl <- intToUtf8(10)
+  x <- c(13.5, 37.5, 62.5, 86.5)
+  half_width <- 10.8
+  draw_lane <- function(y, title, headings, detail, shaded) {
+    text(2, y + 9.6, title, font = 2, cex = 1.4, adj = 0, col = blue)
+    for (i in seq_along(x)) {
+      rect(x[i] - half_width, y - 7, x[i] + half_width, y + 7,
+           col = if (i %in% shaded) blue_light else gray_light,
+           border = line, lwd = 1.5)
+      text(x[i], y + 4.2, headings[i], font = 2, cex = 1.32)
+      text(x[i], y - 1.6, detail[i], cex = 1.12)
+      if (i < length(x)) {
+        arrows(x[i] + half_width + 0.6, y, x[i + 1] - half_width - 0.6, y,
+               length = 0.09, lwd = 2, col = gray)
+      }
+    }
   }
-  text(50, 2.5, "Screen adapted from DeSurv (Young 2026)", cex = 1.2, col = gray)
+  scale_text <- paste("Scale each gene to", "mean 0, SD 1", "within each cohort", sep = nl)
+  draw_lane(
+    32.5, "Training cohorts",
+    c("Log-transform", "Screen genes", "Intersect", "Standardize"),
+    c("RNA-seq cohorts",
+      paste("Rank genes by mean", "and by variance. Keep", paste("the", n_screen, "smallest"),
+            "rank sums per cohort", sep = nl),
+      paste(paste("Retain", n_genes, "genes"), "shared by both", "training cohorts", sep = nl),
+      scale_text),
+    shaded = 3)
+  draw_lane(
+    10.5, "External cohorts",
+    c("Log-transform", "Standardize", "Restrict", "Zero-fill"),
+    c("RNA-seq cohorts",
+      scale_text,
+      paste(paste("Filter to the", n_genes), "training genes", sep = nl),
+      paste("Set missing gene", "expression to 0", "(standardized", "cohort mean)", sep = nl)),
+    shaded = 3)
+  arrows(x[3], 25.0, x[3], 17.9, length = 0.12, lwd = 3, col = orange)
+  text(x[3] + 1.6, 21.5, "gene list", adj = 0, cex = 1.2, font = 2, col = orange)
   invisible(NULL)
 }
 
