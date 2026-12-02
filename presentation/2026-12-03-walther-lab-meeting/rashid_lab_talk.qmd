@@ -647,24 +647,6 @@ $$
 <!-- Submitted Chapter 4, lines 416–439 and saved programs_enrichment.csv. -->
 :::
 
-## Program 2 contrasts classical-like and basal-like expression {data-menu-title="Program 2 poles" data-footer-part="Results"}
-
-<img class="fig-full" src="../prelim-slides/figures/rashid_program2_loadings.png" alt="Signed and scaled loadings for Program 2’s positive and negative genes" style="max-height: 680px;">
-
-<p class="fig-note">Loadings are divided by the largest absolute Program 2 loading. The positive pole is classical-like and the negative pole is basal-like (Young 2026, Moffitt 2015).</p>
-
-::: {.notes}
-[1 min | running 26.75]
-
-- The Program 2 coefficient is −0.372 per training standard deviation. Its positive pole has ADEX enrichment 3.56 and classical DeSurv enrichment 2.67.
-
-- The negative pole has epithelial–mesenchymal transition enrichment −2.88 and basal-like DeSurv enrichment −2.49. The Moffitt basal score has Spearman correlation −0.68.
-
-- Programs 4 and 5 were active in three and two of the five training folds.
-
-<!-- Submitted Chapter 4, lines 386–449. -->
-:::
-
 ## Signed loadings show how selected genes contribute across programs {data-menu-title="Signed loadings" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_programs_heatmap.png" alt="Selected positive and negative gene loadings for each of the five programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
@@ -961,6 +943,33 @@ Moved from the main deck (2026-12-02); per-series version of the pooled Program 
 - Higher Program 2 scores had a protective association in Dijk, Moffitt, PACA-AU array, PACA-AU RNA-seq, and Puleo in the separate continuous-score models.
 
 <!-- Submitted Chapter 4, lines 894–921 and sup_external_km_program_2_median_k5.pdf. -->
+:::
+
+## Backup &middot; Programs 2 and 4 each contrast two sets of genes {.backup-slide data-menu-title="B: Program 2 and 4 poles" data-footer-part="Backup"}
+
+<img class="fig-full" src="../prelim-slides/figures/rashid_program_loadings_p2_p4.png" alt="Top ten genes at each pole of Programs 2 and 4, as loadings divided by the largest absolute loading" style="max-height: 600px;">
+
+<div style="display: flex; gap: 2.2%; margin-top: 0.3em; font-size: 0.74em;">
+<div class="card amber" style="flex: 1; margin: 0;"><strong>Program 2</strong> (Young 2026, Moffitt 2015)<ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (protective) is classical-like</li>
+<li>Negative pole (adverse) is basal-like and glycolytic</li></ul></div>
+<div class="card amber" style="flex: 1; margin: 0;"><strong>Program 4</strong><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (adverse) holds pancreatic digestive-enzyme genes</li>
+<li>Negative pole (protective) holds B-cell and other immune genes</li></ul></div>
+</div>
+
+::: {.notes}
+Moved from the main deck (2026-12-02); redundant with the signed-loadings heatmap. Use when asked which genes define each pole.
+
+- Each program is a contrast between two sets of genes, and its sign is arbitrary, so the poles are named after what the fit shows. The bars give each gene's loading divided by the largest absolute loading in that program, for the ten genes with the largest loadings at each pole.
+
+- The Program 2 coefficient is −0.372 per training standard deviation, so its positive pole is protective. That pole has ADEX enrichment 3.56 and classical DeSurv enrichment 2.67. The negative pole is the adverse one, with epithelial–mesenchymal transition enrichment −2.88 and basal-like DeSurv enrichment −2.49; its top genes include glycolysis genes (LDHA, PGK1, ENO2, SLC2A1). The Moffitt basal score has Spearman correlation −0.68.
+
+- The Program 4 coefficient is 0.209, so its positive pole is adverse. That pole is made of pancreatic digestive-enzyme genes (the trypsin, elastase and carboxypeptidase families), the acinar genes behind the ADEX enrichment. The negative pole is protective and holds B-cell and other immune genes.
+
+- Programs 4 and 5 were active in three and two of the five training folds.
+
+<!-- Submitted Chapter 4, lines 386–449. -->
 :::
 
 ## Backup &middot; Program 4 has an acinar pole {.backup-slide data-menu-title="B: Program 4 pole" data-footer-part="Backup"}
