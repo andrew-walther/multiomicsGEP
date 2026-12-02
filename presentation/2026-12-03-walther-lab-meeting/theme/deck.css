@@ -185,3 +185,8 @@
 .reveal section[data-menu-title="Expression model and priors"] table col:nth-child(1) { width: 17% !important; }
 .reveal section[data-menu-title="Expression model and priors"] table col:nth-child(2) { width: 19% !important; }
 .reveal section[data-menu-title="Expression model and priors"] table col:nth-child(3) { width: 64% !important; }
+.reveal section[data-menu-title="Cox model"] p { margin: 0.15em 0; }
+.reveal section[data-menu-title="Cox model"] ul { margin: 0.1em 0; }
+.reveal section[data-menu-title="Cox model"] li { margin: 0.1em 0; line-height: 1.25; }
+.reveal section[data-menu-title="Cox model"] .math.display { margin: 0.2em 0; }
+.reveal section[data-menu-title="Cox model"] .card ul { margin: 0.1em 0 0 1em; padding: 0; }

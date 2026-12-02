@@ -157,7 +157,7 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 <!-- Submitted Chapter 4, lines 51–55 and 95–99. The notebook's two-step versus joint fitting diagram separates the Cox step from loading estimation. -->
 :::
 
-## The model writes expression as scores times loadings, with signed point-Laplace priors {data-menu-title="Expression model and priors" data-footer-part="Methods"}
+## Expression is modeled as patient scores times gene loadings, with point-Laplace priors {data-menu-title="Expression model and priors" data-footer-part="Methods"}
 
 ::: {style="font-size: 0.9em; margin: -0.3em 0 -0.3em;"}
 $$
@@ -185,7 +185,6 @@ $$
 
 - Prior $g$ on entries of $\mathbf L$, $\mathbf F$: <span style="white-space: nowrap;">$g=\pi_0\delta_0+(1-\pi_0)\operatorname{Laplace}(\lambda)$</span>
 - $\pi_0$ (point mass at zero) and $\lambda$ (Laplace rate) are estimated by empirical Bayes for each program
-- Cox coefficients: $\beta_k\sim\mathrm N(0,\sigma_k^2)$
 :::
 
 :::
@@ -201,7 +200,7 @@ $$
 
 - Rows of Y are patients and columns are genes. One column of each factor matrix represents the same program. Each gene has its own residual variance, and tau j is its inverse. The hazard for patient i is the baseline hazard times the exponential of the risk score. The risk score uses the expression projected onto the loadings, Y F beta, and the scores L are fit only to reconstruct expression, so a new patient is scored directly from their expression.
 
-- The prior on each entry of L and F is a point mass at zero plus a Laplace component. We estimate the mixing proportion and rate separately for each program by empirical Bayes. The point mass allows zero loadings, and the Laplace component allows either sign. Cox coefficients have a Normal prior with an estimated variance.
+- The prior on each entry of L and F is a point mass at zero plus a Laplace component. We estimate the mixing proportion and rate separately for each program by empirical Bayes. The point mass allows zero loadings, and the Laplace component allows either sign.
 
 - Within-cohort z-standardization removes mean expression differences between TCGA-PAAD and CPTAC and leaves negative values, which the point-Laplace prior fits. A nonnegative prior needs nonnegative input. At rank seven we tried dividing by each gene’s within-cohort SD, with and without cohort strata, shifting each gene’s z-scores to start at zero, and ranking genes within each patient before scaling. All four gave lower concordance, and at most one of five folds converged for each input. With the uncentered inputs, one program tracked cohort membership almost perfectly, with correlations from 0.998 to 1.000. The backup slide “Why signed loadings” has the table.
 
@@ -212,25 +211,39 @@ $$
 
 ## Survival enters through a Cox model on expression projected onto the loadings {data-menu-title="Cox model" data-footer-part="Methods"}
 
+::: {style="font-size: 1.02em;"}
 $$
-\begin{gathered}
-\mathbf{Z}=\mathbf{Y}\mathbf{F}, \qquad \eta_i=\textstyle\sum_k z_{ik}\beta_k,\qquad
-\beta_k\sim\mathrm{N}(0,\sigma_k^2)\\[0.85em]
-\ell_{\mathrm{Cox}}(\boldsymbol\eta)=\sum_i\delta_i\left[\eta_i-
-\log\sum_{l:t_l\geq t_i} e^{\eta_l}\right]
-\end{gathered}
+\underbrace{\boldsymbol\eta=\mathbf{Y}\mathbf{F}\boldsymbol\beta\vphantom{\sum_{l:t_l\geq t_i}}}_{\text{patient log-risk scores}}\qquad
+\underbrace{\beta_k\sim\mathrm{N}(0,\sigma_k^2)\vphantom{\sum_{l:t_l\geq t_i}}}_{\text{coefficient prior}}\qquad
+\underbrace{\ell_{\mathrm{Cox}}(\boldsymbol\eta)=\sum_i\delta_i\left[\eta_i-
+\log\sum_{l:t_l\geq t_i} e^{\eta_l}\right]}_{\text{Cox partial log-likelihood}}
 $$
-
-::: {.take-home}
-**New patient** $\eta_{\mathrm{new}}=\mathbf y_{\mathrm{new}}^{\mathsf T}\mathbf F\boldsymbol\beta$
 :::
 
-The Cox likelihood compares the patient who died with the patients still at risk.
+::: {style="display: flex; gap: 1.2em; align-items: flex-start; margin-top: 1em;"}
+
+::: {style="flex: 1.5; font-size: 1.05em;"}
+- **Event indicator:** $\delta_i$; the sum over $l$ runs over the patients at risk at patient $i$'s time $t_i$
+- **Cox likelihood:** compares the patient who died with the patients still at risk
+:::
+
+::: {.card style="flex: 1; margin: 0; font-size: 1em;"}
+**New patient:** $\eta_{\mathrm{new}}=\mathbf y_{\mathrm{new}}^{\mathsf T}\mathbf F\boldsymbol\beta$
+
+- Scored directly from expression with the stored loadings and coefficients
+- Expression is projected onto the loadings through $\mathbf Y\mathbf F$
+:::
+
+:::
+
+::: {.card .navy style="margin: 0.8em 0 0; font-size: 1em; text-align: center;"}
+Larger $\eta_i$ (patient log-risk score) means a greater hazard of an event.
+:::
 
 ::: {.notes}
 [1 min | running 8.5]
 
-- We project expression onto the gene loadings, then multiply by the Cox coefficients. The partial likelihood compares the patient who died with the patients still at risk.
+- We project expression onto the gene loadings, then multiply by the Cox coefficients, which have a Normal prior with an estimated variance. A larger risk score means a greater hazard of an event. The partial likelihood compares the patient who died with the patients still at risk.
 
 - For a new patient we apply the stored loadings and coefficients to their expression.
 
