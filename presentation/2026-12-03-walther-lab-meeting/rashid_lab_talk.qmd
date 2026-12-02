@@ -365,7 +365,7 @@ $$
 
 - We log-transform RNA-seq once. Within each training cohort, we rank genes by mean and variance, add their ranks, and retain the genes with the smallest sums. We use their intersection in both cohorts and standardize expression within each cohort.
 
-- Every external series uses the same genes. Zero represents the cohort mean after standardization, which is what we assign to genes absent from a series.
+- Every external cohort uses the same genes. Zero represents the cohort mean after standardization, which is what we assign to genes absent from a cohort.
 
 - External cohorts are processed the same way, except that they do not choose genes. Each is log-transformed where needed and standardized within its own cohort, which makes a patient's score relative to the other patients in that cohort. We then keep the 2,218 training genes. Any gene missing from a cohort is set to zero, the standardized cohort mean, so it contributes nothing to the projection.
 
@@ -379,10 +379,10 @@ $$
 ## SSBMF is evaluated in simulated data and external PDAC cohorts {data-menu-title="Data" data-footer-part="Results"}
 
 ::: {style="max-width: 1620px; margin: 0 auto;"}
-<img src="../prelim-slides/figures/rashid_cohorts.png" alt="Simulation design, PDAC training cohorts and external validation series" style="display:block;width:100%!important;height:auto!important">
+<img src="../prelim-slides/figures/rashid_cohorts.png" alt="Simulation design, PDAC training cohorts and external validation cohorts" style="display:block;width:100%!important;height:auto!important">
 
 ::: {.card style="margin: 0.4em 0 0 44.5%; width: 54.5%; font-size: 0.8em;"}
-**Shared donors:** the two PACA-AU series share 47 donors, and PACA-AU RNA-seq contains one repeated donor (616 records from 568 donors). Bootstrap intervals resample donors together.
+**Shared donors:** the two PACA-AU cohorts share 47 donors, and PACA-AU RNA-seq contains one repeated donor (616 records from 568 donors). Bootstrap intervals resample donors together.
 :::
 :::
 
@@ -399,9 +399,9 @@ $$
 
 - PDAC training uses 144 TCGA-PAAD patients and 129 CPTAC patients, with 139 deaths among the 273 patients.
 
-- The external set contains 616 records from 568 donors. We made all modeling choices with the training data and then scored the five external series with the frozen fits.
+- The external set contains 616 records from 568 donors. We made all modeling choices with the training data and then scored the five external cohorts with the frozen fits.
 
-- The two PACA-AU series share 47 donors, and the RNA-seq series includes a repeated donor. The donor bootstrap keeps records from the same donor together.
+- The two PACA-AU cohorts share 47 donors, and the RNA-seq cohort includes a repeated donor. The donor bootstrap keeps records from the same donor together.
 
 <!-- Submitted Chapter 4, lines 170, 174, 184 and 646; near-threshold run cell_summary.csv (12 cells, 10 datasets each). -->
 :::
@@ -493,7 +493,7 @@ $$
 
 - We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank five on their own and one selected rank ten.
 
-- We checked choices in simulation and used five-fold cross-validation on the two training cohorts to select the model. The five external series scored the frozen fit.
+- We checked choices in simulation and used five-fold cross-validation on the two training cohorts to select the model. The five external cohorts scored the frozen fit.
 
 - Pruning lost the planted program in simulation. For weights one through fifty, the training partial log-likelihood varied by 0.635. We kept weight one.
 
@@ -537,9 +537,9 @@ $$
 <!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
 :::
 
-## SSBMF and EBMF have the same external concordance in all five PDAC series {data-menu-title="External performance" data-footer-part="Results"}
+## SSBMF and EBMF have the same external concordance in all five PDAC cohorts {data-menu-title="External performance" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_external_performance.png" alt="External concordance and calibration slopes with intervals for SSBMF and EBMF in five series" class="fig-full" style="max-height: 610px;">
+<img src="../prelim-slides/figures/rashid_external_performance.png" alt="External concordance and calibration slopes with intervals for SSBMF and EBMF in five cohorts" class="fig-full" style="max-height: 610px;">
 
 <div class="take-home" style="text-align: center;">Mean C 0.630 (SSBMF), 0.631 (EBMF); paired difference −0.001 (−0.010 to 0.008).<br>Calibration slope near 1 indicates scores match observed hazard differences.</div>
 
@@ -548,9 +548,9 @@ $$
 ::: {.notes}
 [1.25 min | running 21.75]
 
-- The mean gives equal weight to the five series. For the paired interval we resample donors together across the PACA-AU series.
+- The mean gives equal weight to the five cohorts. For the paired interval we resample donors together across the PACA-AU cohorts.
 
-- Concordance measures ranking. Calibration slopes differ across series: both fits overstated the hazard differences in Moffitt (slopes 0.35 and 0.33) and understated them in PACA-AU RNA-seq (1.85 and 1.60). The SSBMF slopes were 6% to 16% larger than the EBMF slopes in every series.
+- Concordance measures ranking. Calibration slopes differ across cohorts: both fits overstated the hazard differences in Moffitt (slopes 0.35 and 0.33) and understated them in PACA-AU RNA-seq (1.85 and 1.60). The SSBMF slopes were 6% to 16% larger than the EBMF slopes in every cohort.
 
 - Concordance was also similar to the alternatives trained on the same 273 patients: mean 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST. The paired intervals for their differences with SSBMF include zero (backup slide "B: Comparators"). EBMF at ranks 15 and 40 had lower concordance than the rank-5 SSBMF fit.
 
@@ -561,30 +561,30 @@ $$
 
 <div style="display: flex; gap: 1.2em; align-items: center;">
 <img src="../prelim-slides/figures/rashid_pooled_risk_km.png" alt="Pooled external Kaplan–Meier curves for lower and higher SSBMF risk groups" style="flex: 2; min-width: 0; max-height: 740px; object-fit: contain;">
-<div style="flex: 1;"><div class="card" style="margin: 0 0 0.6em; font-size: 0.8em; line-height: 1.35;"><strong>Cutpoint:</strong> 0.618 training SD, set on training data and applied to every series<br><strong>Log-rank:</strong> tests whether the two survival curves differ<br><strong>Schoenfeld:</strong> tests whether the hazard ratio stays constant over follow-up</div><div class="take-home" style="text-align: center; font-size: 0.85em;">Higher-risk patients had shorter survival: hazard ratio 1.69 (1.34 to 2.14).</div></div>
+<div style="flex: 1;"><div class="card" style="margin: 0 0 0.6em; font-size: 0.8em; line-height: 1.35;"><strong>Cutpoint:</strong> 0.618 training SD, set on training data and applied to every cohort<br><strong>Log-rank:</strong> tests whether the two survival curves differ<br><strong>Schoenfeld:</strong> tests whether the hazard ratio stays constant over follow-up</div><div class="take-home" style="text-align: center; font-size: 0.85em;">Higher-risk patients had shorter survival: hazard ratio 1.69 (1.34 to 2.14).</div></div>
 </div>
 
-<p class="fig-note">616 patients and 414 deaths from five series. Log-rank test and hazard ratio are stratified by series and unadjusted. Per-series curves are in the backup slides.</p>
+<p class="fig-note">616 patients and 414 deaths from five cohorts. Log-rank test and hazard ratio are stratified by cohort and unadjusted. Per-cohort curves are in the backup slides.</p>
 
 ::: {.notes}
 [1 min | running 22.75]
 
 - The risk score is the sum of the five program scores weighted by their training coefficients. The cutpoint maximized the log-rank statistic on out-of-fold training scores and marked 59 of 273 training patients as higher risk.
 
-- Expression is standardized within each series, so a high-risk label marks a score that is high within its series and the share above the cutpoint depends on each series' case mix.
+- Expression is standardized within each cohort, so a high-risk label marks a score that is high within its cohort and the share above the cutpoint depends on each cohort's case mix.
 
 - Stratified log-rank p was below 0.001. The Schoenfeld test gave p = 0.023, so the hazard ratio is an average over follow-up. With confidence intervals that account for repeated donors, the hazard ratio was 1.69 (1.31 to 2.18).
 
-- The hazard ratio exceeded one in four of the five series (backup slide "B: Fixed-cutpoint survival").
+- The hazard ratio exceeded one in four of the five cohorts (backup slide "B: Fixed-cutpoint survival").
 :::
 
-## Programs 2 and 4 separate external survival when the series are pooled {data-menu-title="Program survival" data-footer-part="Results"}
+## Programs 2 and 4 separate external survival when the cohorts are pooled {data-menu-title="Program survival" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_pooled_program_km.png" alt="Pooled external Kaplan–Meier curves for lower and higher Program 2 and Program 4 risk groups" style="max-height: 620px;">
 
 <div class="take-home" style="text-align: center;">Higher-risk groups had shorter survival for both programs. Schoenfeld tests indicate the hazard ratio changed over follow-up.</div>
 
-<p class="fig-note">616 patients and 414 deaths from five series. Each series is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by series and unadjusted.</p>
+<p class="fig-note">616 patients and 414 deaths from five cohorts. Each cohort is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by cohort and unadjusted.</p>
 
 ::: {.notes}
 [1.25 min | running 24.0]
@@ -595,16 +595,16 @@ $$
 
 - The Schoenfeld test of proportional hazards gave p = 0.033 for Program 2 and p = 0.008 for Program 4. The curves separate early and move closer after about 36 months, so the hazard ratio is an average over follow-up.
 
-- The intervals treat records as independent, and 47 donors are shared between the two PACA-AU series, so they are somewhat too narrow. Program 5 is also adverse in training but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
+- The intervals treat records as independent, and 47 donors are shared between the two PACA-AU cohorts, so they are somewhat too narrow. Program 5 is also adverse in training but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
 
-- Per-series curves are in the backup slides. Tests from `tools/make_fig_pooled_program_km.R`.
+- Per-cohort curves are in the backup slides. Tests from `tools/make_fig_pooled_program_km.R`.
 :::
 
-## Program 2 was protective and Program 4 adverse in all five series {data-menu-title="External hazard ratios" data-footer-part="Results"}
+## Program 2 was protective and Program 4 adverse in all five cohorts {data-menu-title="External hazard ratios" data-footer-part="Results"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_external_program_hr_boxed.png" alt="Unadjusted series-specific hazard ratios for matched SSBMF and EBMF programs, with Program 2 all below 1 and Program 4 all above 1" style="max-height: 770px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_external_program_hr_boxed.png" alt="Unadjusted cohort-specific hazard ratios for matched SSBMF and EBMF programs, with Program 2 all below 1 and Program 4 all above 1" style="max-height: 770px;">
 
-<p class="fig-note">The boxes mark hazard ratios below 1 (Program 2) and above 1 (Program 4). Point estimates fall inside the box in all five series. Three Program 2 intervals exclude 1. Each Cox regression includes one program score, with no other program or clinical covariate. The dashed line marks a hazard ratio of 1.</p>
+<p class="fig-note">The boxes mark hazard ratios below 1 (Program 2) and above 1 (Program 4). Point estimates fall inside the box in all five cohorts. Three Program 2 intervals exclude 1. Each Cox regression includes one program score, with no other program or clinical covariate. The dashed line marks a hazard ratio of 1.</p>
 
 <p class="fig-note">SSBMF and EBMF estimates nearly overlap. The largest absolute difference is 0.00604 (Program 5, PACA-AU RNA-seq).</p>
 
@@ -615,7 +615,7 @@ $$
 
 - Three Program 2 intervals exclude one. For PACA-AU RNA-seq the upper limit is 0.998.
 
-- Program 4 points toward higher hazard in all five. Program 5 varies by series. These are unadjusted associations.
+- Program 4 points toward higher hazard in all five. Program 5 varies by cohort. These are unadjusted associations.
 
 <!-- Submitted Chapter 4, lines 894–915. -->
 :::
@@ -672,16 +672,16 @@ $$
 <!-- Submitted Chapter 4, line 444 and original ranked loading construction. -->
 :::
 
-## Survival supervision helped in the strongest simulation settings {data-menu-title="Take-home" data-footer-part="Discussion"}
+## Survival supervision helped in simulation when survival was strongly tied to a program {data-menu-title="Take-home" data-footer-part="Discussion"}
 
-<div class="take-home" style="text-align: center;">At w<sub>S</sub> = 1, SSBMF recovered a faint program when simulated survival was much stronger than in PDAC. Both PDAC fits found the same programs and had similar concordance.</div>
+<div class="take-home" style="margin-bottom: 0.3em;"><ul style="margin: 0; padding-left: 1.4em; text-align: left; color: #fff;"><li style="color: #fff;">SSBMF recovered a faint program when simulated survival was much stronger than in PDAC.</li><li style="color: #fff;">Both unsupervised and supervised PDAC fits found the same programs with similar concordance.</li></ul></div>
 
-<div class="cards two">
-<div class="card"><h3>Simulation</h3>At 0.05% of expression variance and true-risk C of 0.95, SSBMF recovered the program in 4 of 10 data sets and EBMF in 0 of 10. Neither fit recovered it at true-risk C of 0.69, the setting closest to PDAC.</div>
-<div class="card navy"><h3>PDAC</h3>Mean external C was 0.630 for SSBMF and 0.631 for EBMF. Program 2 hazard ratios were below one in all five series. Three intervals excluded one.</div>
+<div class="cards two" style="margin-top: 0.4em; margin-bottom: 0.3em;">
+<div class="card"><h3>Simulation</h3><ul style="margin: 0; padding-left: 1.6em;"><li>Program carried 0.05% of expression variance</li><li>True-risk C of 0.95: SSBMF recovered it in 4 of 10 data sets, EBMF in 0 of 10</li><li>True-risk C of 0.69, the setting closest to PDAC: neither fit recovered it</li></ul></div>
+<div class="card navy"><h3>PDAC</h3><ul style="margin: 0; padding-left: 1.6em;"><li>Mean external C was 0.630 for SSBMF and 0.631 for EBMF</li><li>Program 2 hazard ratios below one in all five cohorts</li><li>Three of the five intervals excluded one</li></ul></div>
 </div>
 
-Next, choose a supervision weight that moves the loadings while keeping the risk scores calibrated.
+<div class="card amber" style="margin: 0;"><h3>Open item</h3>Identify a supervision weight that produces a survival-informed factorization with calibrated risk scores.</div>
 
 ::: {.notes}
 [1.25 min | running 29.75]
@@ -903,7 +903,7 @@ $$
 <img src="../prelim-slides/figures/rashid_external_table.png" alt="External concordance by cohort" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
 
 ::: {.notes}
-- Use to discuss a particular external series.
+- Use to discuss a particular external cohort.
 
 <!-- Submitted Chapter 4, Table tab:supervised-external. -->
 :::
@@ -922,32 +922,32 @@ $$
 <!-- Submitted Chapter 4, lines 350–369. -->
 :::
 
-## Backup &middot; A training cutpoint separates external risk groups in most series {.backup-slide data-menu-title="B: Fixed-cutpoint survival" data-footer-part="Backup"}
+## Backup &middot; A training cutpoint separates external risk groups in most cohorts {.backup-slide data-menu-title="B: Fixed-cutpoint survival" data-footer-part="Backup"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_fixed_km.png" alt="Landscape external Kaplan–Meier curves for the fixed SSBMF training cutpoint" style="max-height: 845px;">
 
-<p class="fig-note">The same cutpoint, 0.618 training SD of the overall SSBMF risk score, defines risk groups in every external series.</p>
+<p class="fig-note">The same cutpoint, 0.618 training SD of the overall SSBMF risk score, defines risk groups in every external cohort.</p>
 
 ::: {.notes}
 Moved from the main deck (2026-12-02).
 
 - The cutpoint was 0.618 training standard deviations. It marked 59 of 273 training patients and 128 of 616 external records as high risk.
 
-- The high-risk hazard ratio exceeded one in four of the five series.
+- The high-risk hazard ratio exceeded one in four of the five cohorts.
 
 <!-- Submitted Chapter 4, lines 375–382. -->
 :::
 
-## Backup &middot; Program 2 risk groups use each external series’ median {.backup-slide data-menu-title="B: Program 2 survival" data-footer-part="Backup"}
+## Backup &middot; Program 2 risk groups use each external cohort’s median {.backup-slide data-menu-title="B: Program 2 survival" data-footer-part="Backup"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external series" style="max-height: 845px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external cohorts" style="max-height: 845px;">
 
-<p class="fig-note">Split at each series’ median score. The higher-risk group lies in the adverse direction of the training coefficient. For Program 2, that is the below-median group.</p>
+<p class="fig-note">Split at each cohort’s median score. The higher-risk group lies in the adverse direction of the training coefficient. For Program 2, that is the below-median group.</p>
 
 ::: {.notes}
-Moved from the main deck (2026-12-02); per-series version of the pooled Program 2 curves.
+Moved from the main deck (2026-12-02); per-cohort version of the pooled Program 2 curves.
 
-- These unadjusted curves split patients at the median Program 2 score within each external series. The high-risk group has lower Program 2 scores, the adverse direction of the training coefficient.
+- These unadjusted curves split patients at the median Program 2 score within each external cohort. The high-risk group has lower Program 2 scores, the adverse direction of the training coefficient.
 
 - Higher Program 2 scores had a protective association in Dijk, Moffitt, PACA-AU array, PACA-AU RNA-seq, and Puleo in the separate continuous-score models.
 
@@ -1116,14 +1116,14 @@ Moved from the main deck (2026-12-02); redundant with the signed-loadings heatma
 <!-- Submitted Chapter 4, lines 229 and 243–246. -->
 :::
 
-## Backup &middot; Program 2 risk groups by external series {.backup-slide data-menu-title="B: Program 2 tertiles" data-footer-part="Backup"}
+## Backup &middot; Program 2 risk groups by external cohorts {.backup-slide data-menu-title="B: Program 2 tertiles" data-footer-part="Backup"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_program2_tertile_km.png" alt="Program 2 survival by lower, middle and higher within-series risk tertiles" style="max-height: 845px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_program2_tertile_km.png" alt="Program 2 survival by lower, middle and higher within-cohort risk tertiles" style="max-height: 845px;">
 
-<p class="fig-note">Split into thirds within each series. Higher risk follows the adverse direction of the Program 2 training coefficient.</p>
+<p class="fig-note">Split into thirds within each cohort. Higher risk follows the adverse direction of the Program 2 training coefficient.</p>
 
 ::: {.notes}
-- Use when asked how three within-series risk groups compare with the median split.
+- Use when asked how three within-cohort risk groups compare with the median split.
 
 <!-- Submitted Chapter 4, external program risk curves. -->
 :::
@@ -1162,14 +1162,14 @@ Moved from the main deck (2026-12-02); redundant with the signed-loadings heatma
 <!-- Submitted Chapter 4, line 717. -->
 :::
 
-## Backup &middot; Program 4 and 5 survival by external series {.backup-slide data-menu-title="B: Program 4 and 5 survival" data-footer-part="Backup"}
+## Backup &middot; Program 4 and 5 survival by external cohorts {.backup-slide data-menu-title="B: Program 4 and 5 survival" data-footer-part="Backup"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_program45_median_km.png" alt="Median-split external survival curves in panels headed Program 4 and Program 5" style="max-height: 845px;">
 
-<p class="fig-note">Split at each series’ median score. The higher-risk group lies in the adverse direction of the training coefficient.</p>
+<p class="fig-note">Split at each cohort’s median score. The higher-risk group lies in the adverse direction of the training coefficient.</p>
 
 ::: {.notes}
-- Use to discuss the two other survival-active programs. These unadjusted curves use each series' median program score.
+- Use to discuss the two other survival-active programs. These unadjusted curves use each cohort's median program score.
 
 <!-- Submitted Chapter 4, external program risk curves. -->
 :::
