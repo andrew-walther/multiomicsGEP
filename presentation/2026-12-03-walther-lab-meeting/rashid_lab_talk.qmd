@@ -708,7 +708,7 @@ Rashid Lab
 :::
 ::: {.column}
 #### Data
-TCGA-PAAD &middot; CPTAC &middot; five external PDAC series
+PDAC cohorts
 :::
 :::
 

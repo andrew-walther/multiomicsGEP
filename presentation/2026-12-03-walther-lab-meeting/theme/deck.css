@@ -173,3 +173,8 @@
 
 /* Thank-you slide headings in navy. */
 .reveal .thanks-cols h4 { color: var(--unc-navy); margin-top: 0.7em; }
+
+/* Progress bar: a light-blue bar along the bottom edge of the footer, filling
+   across the main talk (trial, as in the August 27 deck). */
+.reveal .progress { z-index: 40; height: 6px; background: rgba(255, 255, 255, 0.18); bottom: 0; }
+.reveal .progress span { background: var(--unc-carolina-blue); }
