@@ -298,26 +298,60 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <!-- Submitted Chapter 4, lines 91–107. -->
 :::
 
-## Coordinate ascent carries loading uncertainty into the coefficient update {data-menu-title="Coordinate ascent" data-footer-part="Methods"}
+## CAVI updates one block at a time and carries loading uncertainty into $\beta$ {data-menu-title="Coordinate ascent" data-footer-part="Methods"}
 
+<p style="font-size: 0.92em; margin: 0.2em 0;">Coordinate ascent variational inference (CAVI) updates one block ($\beta_k$, $\mathbf l_k$ for all patients, or $f_{jk}$ of one gene) of the approximate posterior $q$ at a time.</p>
+
+::: {style="font-size: 0.72em;"}
 $$
-\beta_k\ \longrightarrow\ \mathbf l_k\ \longrightarrow\ \mathbf f_k,\qquad
-\mathbb E[z_{ik}^2]=\bar z_{ik}^2+\sum_j y_{ij}^2\operatorname{Var}(f_{jk})
+\underbrace{\text{Cox quadratic approximation}}_{\text{once per sweep}}\ \longrightarrow\ \underbrace{\beta_k\ \longrightarrow\ \mathbf l_k\ \longrightarrow\ \mathbf f_k}_{\text{update each program }k}\ \longrightarrow\ \underbrace{\boldsymbol\tau\ \longrightarrow\ \text{rescale}}_{\text{end of sweep}}
 $$
+:::
 
-- Update the gene precisions and rescale after each sweep.
-- After more than five sweeps, stop at relative objective change below $10^{-5}$, or at 300 sweeps.
+::: {style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.5em;"}
 
-<div class="take-home" style="text-align: center;">The survival update uses both the expected projection and its uncertainty.</div>
+::: {.card style="flex: 1; margin: 0; font-size: 0.78em;"}
+**Updated**
+
+- The variational posteriors $q$ for $\beta_k$, $\mathbf l_k$ and $\mathbf f_k$ of each program
+- Each program is rescaled so that $\mathbf Y\,\mathbb E[\mathbf f_k]$ has standard deviation 1
+:::
+
+::: {.card .navy style="flex: 1; margin: 0; font-size: 0.78em;"}
+**Fixed**
+
+- Second-order expansion of the Cox partial log-likelihood around the current $\boldsymbol\eta$ (diagonal Hessian), within each sweep
+- Each update is a normal-means problem
+:::
+
+::: {.card style="flex: 1; margin: 0; font-size: 0.78em;"}
+**Estimated**
+
+- Prior parameters $\pi_0$, $\lambda$ and $\sigma_k^2$, by empirical Bayes at the end of each sweep
+- Noise precisions $\boldsymbol\tau$, in closed form
+:::
+
+:::
+
+<div class="card amber" style="display: flex; align-items: center; justify-content: center; gap: 2.5em; margin: 0.5em 0 0; font-size: 0.95em;">
+<div style="font-size: 0.85em;">$\displaystyle\mathbb E[z_{ik}^2]=\bar z_{ik}^2+\sum_j y_{ij}^2\operatorname{Var}(f_{jk})$</div>
+<div style="text-align: center;"><b>The coefficient update uses both the expected projection and its uncertainty</b><br><span style="font-size: 0.8em;">($z_{ik}=\sum_j y_{ij}f_{jk}$ is the projection of patient $i$ onto program $k$, and $\bar z_{ik}$ is its mean)</span></div>
+</div>
+
+<p class="fig-note">**Convergence:** fitting stops when the relative change in the ELBO falls below $10^{-5}$ after more than five sweeps, or after 300 sweeps.</p>
 
 ::: {.notes}
 [1.25 min | running 11]
 
-- The factorization starts from a truncated singular value decomposition. We update each coefficient, then the scores and loadings for that program.
+- Coordinate ascent variational inference maximizes the ELBO one block at a time. The fit starts from a truncated singular value decomposition. Within a sweep we update each program's coefficient, then its scores, then its loadings, and finish with the noise precisions and a rescaling of each program.
 
-- The second-order Cox approximation stays fixed within a sweep. The squared projection includes its variance, and the evaluated objective can fall slightly between sweeps.
+- The Cox partial log-likelihood is replaced at each sweep by a second-order expansion around the current linear predictor, with a diagonal Hessian. That expansion stays fixed within the sweep, and each update then becomes a normal-means problem, which we solve with the ebnm package. A normal-means problem estimates a set of means that are observed with Gaussian noise, under a prior on the means. This is the same building block that empirical Bayes matrix factorization uses.
 
-<!-- Submitted Chapter 4, lines 107–109, 556–583 and 627–636. -->
+- Taking expectations under q, the expansion contributes the variance of the projection as well as its mean. The squared projection therefore includes the loading variance, which brings the loading uncertainty into the coefficient estimate. The evaluated ELBO can fall slightly between sweeps, since the expansion and the priors are refit each sweep.
+
+- Fitting stops when the relative change in the ELBO falls below 10 to the minus 5 after more than five sweeps, or after 300 sweeps.
+
+<!-- Submitted Chapter 4, Priors and Variational Inference section, and Appendix app:vi. -->
 :::
 
 ## Expression is screened and standardized within each cohort before fitting {data-menu-title="Expression preprocessing" data-footer-part="Methods"}
