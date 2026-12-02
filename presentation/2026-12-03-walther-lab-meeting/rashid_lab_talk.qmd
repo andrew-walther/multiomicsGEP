@@ -557,36 +557,47 @@ $$
 <!-- Submitted Chapter 4, lines 298–340. -->
 :::
 
-## A training cutpoint separates external risk groups in most series {data-menu-title="Fixed-cutpoint survival" data-footer-part="Results"}
+## A training cutpoint on the SSBMF risk score separates external survival {data-menu-title="Risk-score survival" data-footer-part="Results"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_fixed_km.png" alt="Landscape external Kaplan–Meier curves for the fixed SSBMF training cutpoint" style="max-height: 845px;">
+<div style="display: flex; gap: 1.2em; align-items: center;">
+<img src="../prelim-slides/figures/rashid_pooled_risk_km.png" alt="Pooled external Kaplan–Meier curves for lower and higher SSBMF risk groups" style="flex: 2; min-width: 0; max-height: 740px; object-fit: contain;">
+<div style="flex: 1;"><div class="card" style="margin: 0 0 0.6em; font-size: 0.8em; line-height: 1.35;"><strong>Cutpoint:</strong> 0.618 training SD, set on training data and applied to every series<br><strong>Log-rank:</strong> tests whether the two survival curves differ<br><strong>Schoenfeld:</strong> tests whether the hazard ratio stays constant over follow-up</div><div class="take-home" style="text-align: center; font-size: 0.85em;">Higher-risk patients had shorter survival: hazard ratio 1.69 (1.34 to 2.14).</div></div>
+</div>
 
-<p class="fig-note">The same cutpoint, 0.618 training SD of the overall SSBMF risk score, defines risk groups in every external series.</p>
+<p class="fig-note">616 patients and 414 deaths from five series. Log-rank test and hazard ratio are stratified by series and unadjusted. Per-series curves are in the backup slides.</p>
 
 ::: {.notes}
-[1 min | running 23.75]
+[1 min | running 22.75]
 
-- The cutpoint was 0.618 training standard deviations. It marked 59 of 273 training patients and 128 of 616 external records as high risk.
+- The risk score is the sum of the five program scores weighted by their training coefficients. The cutpoint maximized the log-rank statistic on out-of-fold training scores and marked 59 of 273 training patients as higher risk.
 
-- The high-risk hazard ratio exceeded one in four of the five series.
+- Expression is standardized within each series, so a high-risk label marks a score that is high within its series and the share above the cutpoint depends on each series' case mix.
 
-<!-- Submitted Chapter 4, lines 375–382. -->
+- Stratified log-rank p was below 0.001. The Schoenfeld test gave p = 0.023, so the hazard ratio is an average over follow-up. With confidence intervals that account for repeated donors, the hazard ratio was 1.69 (1.31 to 2.18).
+
+- The hazard ratio exceeded one in four of the five series (backup slide "B: Fixed-cutpoint survival").
 :::
 
-## Program 2 risk groups use each external series’ median {data-menu-title="Program 2 survival" data-footer-part="Results"}
+## Programs 2 and 4 separate external survival when the series are pooled {data-menu-title="Program survival" data-footer-part="Results"}
 
-<img class="fig-full" src="../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external series" style="max-height: 845px;">
+<img class="fig-full" src="../prelim-slides/figures/rashid_pooled_program_km.png" alt="Pooled external Kaplan–Meier curves for lower and higher Program 2 and Program 4 risk groups" style="max-height: 620px;">
 
-<p class="fig-note">Split at each series’ median score. The higher-risk group lies in the adverse direction of the training coefficient. For Program 2, that is the below-median group.</p>
+<div class="take-home" style="text-align: center;">Higher-risk groups had shorter survival for both programs. Schoenfeld tests indicate the hazard ratio changed over follow-up.</div>
+
+<p class="fig-note">616 patients and 414 deaths from five series. Each series is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by series and unadjusted.</p>
 
 ::: {.notes}
-[1 min | running 24.75]
+[1.25 min | running 24.0]
 
-- These unadjusted curves split patients at the median Program 2 score within each external series. The high-risk group has lower Program 2 scores, the adverse direction of the training coefficient.
+- Program 2 has a negative training coefficient, so its higher-risk group is the below-median group. Program 4 has a positive coefficient, so its higher-risk group is above the median.
 
-- Higher Program 2 scores had a protective association in Dijk, Moffitt, PACA-AU array, PACA-AU RNA-seq, and Puleo in the separate continuous-score models.
+- Cohort-stratified log-rank p was below 0.001 for both programs. Hazard ratios for the higher-risk group were 1.49 (1.23 to 1.81) for Program 2 and 1.40 (1.15 to 1.70) for Program 4.
 
-<!-- Submitted Chapter 4, lines 894–921 and sup_external_km_program_2_median_k5.pdf. -->
+- The Schoenfeld test of proportional hazards gave p = 0.033 for Program 2 and p = 0.008 for Program 4. The curves separate early and move closer after about 36 months, so the hazard ratio is an average over follow-up.
+
+- The intervals treat records as independent, and 47 donors are shared between the two PACA-AU series, so they are somewhat too narrow. Program 5 is also adverse in training but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
+
+- Per-series curves are in the backup slides. Tests from `tools/make_fig_pooled_program_km.R`.
 :::
 
 ## Program loadings are enriched for known pancreatic cancer expression signatures {data-menu-title="Gene-set enrichment" data-footer-part="Results"}
@@ -909,6 +920,38 @@ $$
 - The larger-rank EBMF comparisons at 15 and 40 had lower concordance.
 
 <!-- Submitted Chapter 4, lines 350–369. -->
+:::
+
+## Backup &middot; A training cutpoint separates external risk groups in most series {.backup-slide data-menu-title="B: Fixed-cutpoint survival" data-footer-part="Backup"}
+
+<img class="fig-full" src="../prelim-slides/figures/rashid_fixed_km.png" alt="Landscape external Kaplan–Meier curves for the fixed SSBMF training cutpoint" style="max-height: 845px;">
+
+<p class="fig-note">The same cutpoint, 0.618 training SD of the overall SSBMF risk score, defines risk groups in every external series.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02).
+
+- The cutpoint was 0.618 training standard deviations. It marked 59 of 273 training patients and 128 of 616 external records as high risk.
+
+- The high-risk hazard ratio exceeded one in four of the five series.
+
+<!-- Submitted Chapter 4, lines 375–382. -->
+:::
+
+## Backup &middot; Program 2 risk groups use each external series’ median {.backup-slide data-menu-title="B: Program 2 survival" data-footer-part="Backup"}
+
+<img class="fig-full" src="../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external series" style="max-height: 845px;">
+
+<p class="fig-note">Split at each series’ median score. The higher-risk group lies in the adverse direction of the training coefficient. For Program 2, that is the below-median group.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02); per-series version of the pooled Program 2 curves.
+
+- These unadjusted curves split patients at the median Program 2 score within each external series. The high-risk group has lower Program 2 scores, the adverse direction of the training coefficient.
+
+- Higher Program 2 scores had a protective association in Dijk, Moffitt, PACA-AU array, PACA-AU RNA-seq, and Puleo in the separate continuous-score models.
+
+<!-- Submitted Chapter 4, lines 894–921 and sup_external_km_program_2_median_k5.pdf. -->
 :::
 
 ## Backup &middot; Program 4 has an acinar pole {.backup-slide data-menu-title="B: Program 4 pole" data-footer-part="Backup"}
