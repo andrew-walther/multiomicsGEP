@@ -600,11 +600,32 @@ $$
 - Per-series curves are in the backup slides. Tests from `tools/make_fig_pooled_program_km.R`.
 :::
 
+## Program 2 was protective and Program 4 adverse in all five series {data-menu-title="External hazard ratios" data-footer-part="Results"}
+
+<img class="fig-full" src="../prelim-slides/figures/rashid_external_program_hr_boxed.png" alt="Unadjusted series-specific hazard ratios for matched SSBMF and EBMF programs, with Program 2 all below 1 and Program 4 all above 1" style="max-height: 770px;">
+
+<p class="fig-note">The boxes mark hazard ratios below 1 (Program 2) and above 1 (Program 4). Point estimates fall inside the box in all five series. Three Program 2 intervals exclude 1. Each Cox regression includes one program score, with no other program or clinical covariate. The dashed line marks a hazard ratio of 1.</p>
+
+<p class="fig-note">SSBMF and EBMF estimates nearly overlap. The largest absolute difference is 0.00604 (Program 5, PACA-AU RNA-seq).</p>
+
+<!-- Saved rank-five loading comparison: rashid_program_hr_comparison.csv. -->
+
+::: {.notes}
+[1 min | running 28.5]
+
+- Three Program 2 intervals exclude one. For PACA-AU RNA-seq the upper limit is 0.998.
+
+- Program 4 points toward higher hazard in all five. Program 5 varies by series. These are unadjusted associations.
+
+<!-- Submitted Chapter 4, lines 894–915. -->
+:::
+
 ## Program loadings are enriched for known pancreatic cancer expression signatures {data-menu-title="Gene-set enrichment" data-footer-part="Results"}
 
-<img class="fig-full" src="../prelim-slides/figures/chapter_enrichment_nes.png" alt="Selected published gene sets by survival-active program" style="max-height: 700px;">
-
-<p class="fig-note">Positive normalized enrichment scores (NES) place a gene set at the positive pole. Program 2 pairs classical enrichment at its positive pole with basal-like and epithelial–mesenchymal transition enrichment at its negative pole. ADEX is aberrantly differentiated endocrine exocrine.</p>
+<div style="display: flex; gap: 1.2em; align-items: center;">
+<img src="../prelim-slides/figures/rashid_enrichment_nes.png" alt="Enrichment of published gene sets at the poles of Programs 2, 4 and 5" style="flex: 2.2; min-width: 0; max-height: 760px; object-fit: contain;">
+<div style="flex: 1;"><div class="card" style="margin: 0 0 0.6em; font-size: 0.78em; line-height: 1.35;"><strong>Question:</strong> do the programs match known pancreatic cancer biology?<br><strong>Rows:</strong> published gene sets (Bailey, DeSurv and Hallmark; ADEX is aberrantly differentiated endocrine exocrine)<br><strong>Columns:</strong> the survival-active programs<br><strong>Cells:</strong> enrichment of a gene set among a program's largest positive or negative loadings (normalized enrichment score, NES)</div><div class="take-home" style="text-align: center; font-size: 0.8em;">Program 2 contrasts classical-like genes (protective pole) with basal-like and EMT genes (adverse pole).</div></div>
+</div>
 
 <p class="src">Subramanian 2005, Korotkevich 2016, Liberzon 2015, Bailey 2016, Young 2026.</p>
 
@@ -613,7 +634,11 @@ $$
 
 - The colors give normalized enrichment scores from preranked gene set enrichment analysis using the signed loadings. The rows are Bailey, DeSurv and MSigDB Hallmark gene sets.
 
-- Program 2 is positively enriched for ADEX and the classical DeSurv signature, and negatively enriched for epithelial–mesenchymal transition and the basal-like signature.
+- Program 2 is positively enriched for ADEX and the classical DeSurv signature, and negatively enriched for epithelial–mesenchymal transition and the basal-like signature. Its coefficient is negative, so the positive pole is the protective pole and the negative pole is the adverse one.
+
+- Program 4 and Program 5 have positive coefficients, so their positive poles are the adverse poles. Program 4 pairs ADEX (acinar and endocrine genes) at its adverse pole with allograft-rejection and interferon-γ signatures at its other pole, and it was survival-active in only three of five training folds. Program 5 pairs stromal/immune and mitotic signatures at its adverse pole.
+
+- The signs of the programs are arbitrary, so the poles are named after the fit. A positive NES places a gene set at the positive-loading pole.
 
 <!-- Submitted Chapter 4, lines 416–439 and saved programs_enrichment.csv. -->
 :::
@@ -650,26 +675,6 @@ $$
 - Read a signed program as a contrast between the genes at its positive and negative poles. The backup “Why signed loadings” gives the prior comparison.
 
 <!-- Submitted Chapter 4, line 444 and original ranked loading construction. -->
-:::
-
-## Program 2 was protective and Program 4 adverse in all five series {data-menu-title="External hazard ratios" data-footer-part="Results"}
-
-<img class="fig-full" src="../prelim-slides/figures/rashid_external_program_hr.png" alt="Unadjusted series-specific hazard ratios for matched SSBMF and EBMF programs" style="max-height: 660px;">
-
-<p class="fig-note">Point estimates agree in direction across all five series for Programs 2 and 4. Three Program 2 intervals exclude 1. Each Cox regression includes one program score, with no other program or clinical covariate. The dashed line marks a hazard ratio of 1.</p>
-
-<p class="fig-note">SSBMF and EBMF estimates nearly overlap. The largest absolute difference is 0.00604 (Program 5, PACA-AU RNA-seq).</p>
-
-<!-- Saved rank-five loading comparison: rashid_program_hr_comparison.csv. -->
-
-::: {.notes}
-[1 min | running 28.5]
-
-- Three Program 2 intervals exclude one. For PACA-AU RNA-seq the upper limit is 0.998.
-
-- Program 4 points toward higher hazard in all five. Program 5 varies by series. These are unadjusted associations.
-
-<!-- Submitted Chapter 4, lines 894–915. -->
 :::
 
 ## Survival supervision helped in the strongest simulation settings {data-menu-title="Take-home" data-footer-part="Discussion"}
