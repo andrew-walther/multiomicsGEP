@@ -134,23 +134,25 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 <!-- Submitted Chapter 4, lines 75–79. -->
 :::
 
-## EBMF can miss a program that explains little expression variance {data-menu-title="SSBMF and EBMF" data-footer-part="Background"}
+## Unsupervised EBMF can omit a low-variance program, which motivates survival supervision {data-menu-title="SSBMF and EBMF" data-footer-part="Background"}
 
-<img src="../prelim-slides/figures/rashid_matrix_workflow.png" alt="The two-step Cox fit uses the expression projection YF with fixed loadings. In SSBMF a dashed arrow from the Cox term back to F shows that survival can change the loadings during fitting." style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:635px!important;object-fit:contain">
-
-- Both Cox models use expression projected onto the gene loadings, $YF$.
-- The two-step fit holds $F$ fixed. The dashed arrow shows how the Cox term can update $F$ in SSBMF.
+<img src="../prelim-slides/figures/rashid_matrix_workflow.png" alt="The two-step Cox fit uses the expression projection YF with fixed loadings. In SSBMF a dashed arrow from the Cox term back to F shows that survival can change the loadings during fitting." style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:470px!important;object-fit:contain">
 
 <p class="fig-note">Empirical Bayes matrix factorization (Wang and Stephens 2021). DeSurv (Young 2026) supervises nonnegative matrix factorization with a Cox loss.</p>
+
+<div style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.4em;">
+<div class="card" style="flex: 1; margin: 0; font-size: 0.76em;"><strong>Unsupervised EBMF:</strong><ul style="margin: 0.1em 0 0 1.1em; padding: 0; line-height: 1.25;"><li>Empirical Bayes matrix factorization writes expression as <span style="white-space:nowrap">$\mathbf Y{\approx}\mathbf L\mathbf F^{\mathsf T}$</span></li><li>It estimates a separate prior for each program's scores and loadings</li><li>Shrinkage and sparsity adapt to each program</li><li>EBMF takes expression data as its only input</li></ul></div>
+<div class="card navy" style="flex: 1; margin: 0; font-size: 0.76em;"><strong>Utility of supervision:</strong><ul style="margin: 0.1em 0 0 1.1em; padding: 0; line-height: 1.25;"><li>In the "two-step fit", survival plays no part in choosing the programs (the factorization)</li><li>A program that predicts survival but explains little expression variance can be missed or merged into another factor</li><li>SSBMF lets the Cox term influence updates of $\mathbf F$</li></ul></div>
+</div>
 
 ::: {.notes}
 [1.25 min | running 5.25]
 
 - Cell composition can explain more expression variation than a prognostic program.
 
-- We use EBMF as shorthand for empirical Bayes matrix factorization followed by a Cox fit. SSBMF stands for survival-supervised Bayesian matrix factorization.
+- EBMF, empirical Bayes matrix factorization, approximates expression as scores times loadings and estimates a separate prior for each program, so the amount of shrinkage and sparsity adapts to each program. It uses expression alone. We use EBMF as shorthand for EBMF followed by a Cox fit. SSBMF stands for survival-supervised Bayesian matrix factorization.
 
-- The arrow marks a route for survival to affect the loadings. The results later in the talk show how little the loadings changed in PDAC at unit survival weight.
+- In the two-step fit, both Cox models use the expression projected onto the gene loadings, $\mathbf Y\mathbf F$, and the two-step fit holds $\mathbf F$ fixed. The dashed arrow marks a route for survival to affect the loadings in SSBMF. The results later in the talk show how little the loadings changed in PDAC at unit survival weight.
 
 <!-- Submitted Chapter 4, lines 51–55 and 95–99. The notebook's two-step versus joint fitting diagram separates the Cox step from loading estimation. -->
 :::
