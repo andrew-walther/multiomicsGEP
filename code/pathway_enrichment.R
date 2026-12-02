@@ -397,9 +397,9 @@ build_pdac_genesets <- function(pdac_data_root, si_pdf_path, output_dir) {
     Bailey_Immunogenic = "Bailey P et al. 2016. Nature 531(7592):47-52. (cmbSubtypes.RData, schema 'Bailey', column 'Immunogenic')",
     Bailey_PancreaticProgenitor = "Bailey P et al. 2016. Nature 531(7592):47-52. (cmbSubtypes.RData, schema 'Bailey', column 'PancreaticProgenitor')",
     Bailey_ADEX = "Bailey P et al. 2016. Nature 531(7592):47-52. (cmbSubtypes.RData, schema 'Bailey', column 'ADEX')",
-    DeSurv_D1_ClassicalTumor = "Young AM et al. DeSurv (Young et al., PNAS 2026). si_appendix.pdf, Table S7.",
-    DeSurv_D2_StromalImmune = "Young AM et al. DeSurv (Young et al., PNAS 2026). si_appendix.pdf, Table S8.",
-    DeSurv_D3_BasalLikeTumor = "Young AM et al. DeSurv (Young et al., PNAS 2026). si_appendix.pdf, Table S9."
+    DeSurv_D1_ClassicalTumor = "Young AM (2026). DeSurv dissertation (UNC-Chapel Hill), Appendix A, Table A.4; identical to the manuscript si_appendix.pdf Table S7 (270/270 genes checked 2026-12-02).",
+    DeSurv_D2_StromalImmune = "Young AM (2026). DeSurv dissertation (UNC-Chapel Hill), Appendix A, Table A.5; identical to the manuscript si_appendix.pdf Table S8 (270/270 genes checked 2026-12-02).",
+    DeSurv_D3_BasalLikeTumor = "Young AM (2026). DeSurv dissertation (UNC-Chapel Hill), Appendix A, Table A.6; identical to the manuscript si_appendix.pdf Table S9 (270/270 genes checked 2026-12-02)."
   )
 
   manifest <- c(
