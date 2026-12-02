@@ -376,28 +376,34 @@ $$
 <!-- Submitted Chapter 4, lines 111–113 and 170. -->
 :::
 
-## Training cross-validation chose five programs on a concordance plateau {data-menu-title="Rank selection" data-footer-part="Methods"}
+## SSBMF is evaluated in simulated data and external PDAC cohorts {data-menu-title="Data" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_rank.png" alt="Training cross-validation concordance by program rank" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+::: {style="max-width: 1620px; margin: 0 auto;"}
+<img src="../prelim-slides/figures/rashid_cohorts.png" alt="Simulation design, PDAC training cohorts and external validation series" style="display:block;width:100%!important;height:auto!important">
 
-::: {.card style="margin: 0.4em 0 0; font-size: 0.85em;"}
-**Rule:** select the smallest rank whose mean concordance is within one standard error of the highest.
-
-**Finding:** Repeating the cross-validation over five random partitions of the patients, four selected rank 5.
+::: {.card style="margin: 0.4em 0 0 44.5%; width: 54.5%; font-size: 0.8em;"}
+**Shared donors:** the two PACA-AU series share 47 donors, and PACA-AU RNA-seq contains one repeated donor (616 records from 568 donors). Bootstrap intervals resample donors together.
+:::
 :::
 
 ::: {.notes}
-[1.25 min | running 13.25]
+[0.75 min | running 19.5]
 
-- We applied the one-standard-error rule to ranks two through twelve. Concordance from five through twelve ranged from 0.649 to 0.666. The highest mean is at rank ten, marked in gold, and rank five, in blue, is the smallest rank whose mean is within one standard error of it. The dashed line is that threshold.
+- Simulation, expression: each dataset has three programs, and each program is active in 300 of the 2,000 genes. Gene loadings and patient scores are drawn from exponential distributions, and expression is the scores times the loadings plus Gaussian noise. The third program is rescaled so that it holds 0.05%, 0.1% or 0.2% of the expression variance.
 
-- We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank five on their own and one selected rank ten.
+- Simulation, survival: only the third program is prognostic. Survival times are Weibull, with about 30% censoring.
 
-- We checked choices in simulation and used five-fold cross-validation on the two training cohorts to select the model. The five external series scored the frozen fit.
+- Simulation, design: crossing four survival strengths with three variance shares gives 12 settings of 10 datasets each, with 400 training and 120 validation patients per dataset. The next slide describes the settings.
 
-- Pruning lost the planted program in simulation. For weights one through fifty, the training partial log-likelihood varied by 0.635. We kept weight one.
+- If asked why these simulation settings: the sample size (400) and the planted coefficient (3.3) were calibrated. They are the smallest values at which a survival-only Cox lasso recovered the planted program (loading correlation of at least 0.7) in at least 18 of 20 seeds at both noise levels, so a survival-only method could find the program in principle. Weibull times follow the standard inversion method (Bender et al., 2005). The Weibull shape (1.5), the 30% censoring, the 15% of active genes and the exponential loadings and scores are conventional defaults that were not varied. The exponential, nonnegative form dates from the earlier point-exponential prior, and the fit now uses signed point-Laplace priors.
 
-<!-- Submitted Chapter 4, lines 174–178, 731 and Table tab:k-grid. -->
+- PDAC training uses 144 TCGA-PAAD patients and 129 CPTAC patients, with 139 deaths among the 273 patients.
+
+- The external set contains 616 records from 568 donors. We made all modeling choices with the training data and then scored the five external series with the frozen fits.
+
+- The two PACA-AU series share 47 donors, and the RNA-seq series includes a repeated donor. The donor bootstrap keeps records from the same donor together.
+
+<!-- Submitted Chapter 4, lines 170, 174, 184 and 646; near-threshold run cell_summary.csv (12 cells, 10 datasets each). -->
 :::
 
 ## The simulation varies a faint program's variance share and its survival strength {data-menu-title="Simulation settings" data-footer-part="Results"}
@@ -470,20 +476,28 @@ $$
 <!-- Rank-five cell_summary.csv and metrics.csv (abs_r); November 20 progress book; submitted Chapter 4, line 119 (recovery rule). -->
 :::
 
-## Two cohorts train the model and five external series test it {data-menu-title="PDAC cohorts" data-footer-part="Results"}
+## Training cross-validation chose five programs on a concordance plateau {data-menu-title="Rank selection" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_cohorts.png" alt="Training and external pancreatic cancer series" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_rank.png" alt="Training cross-validation concordance by program rank" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
-<p class="fig-note">The two PACA-AU series share 47 donors, and PACA-AU RNA-seq contains one repeated donor (616 records from 568 donors).</p>
+::: {.card style="margin: 0.4em 0 0; font-size: 0.85em;"}
+**Rule:** select the smallest rank whose mean concordance is within one standard error of the highest.
+
+**Finding:** Repeating the cross-validation over five random partitions of the patients, four selected rank 5.
+:::
 
 ::: {.notes}
-[0.75 min | running 19.5]
+[1.25 min | running 13.25]
 
-- Training uses 144 TCGA-PAAD patients and 129 CPTAC patients, with 139 deaths.
+- We applied the one-standard-error rule to ranks two through twelve. Concordance from five through twelve ranged from 0.649 to 0.666. The highest mean is at rank ten, marked in gold, and rank five, in blue, is the smallest rank whose mean is within one standard error of it. The dashed line is that threshold.
 
-- The external set contains 616 records from 568 donors. The two PACA-AU series share 47 donors, and the RNA-seq series includes a repeated donor. We make modeling choices with the training data before scoring these external series.
+- We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank five on their own and one selected rank ten.
 
-<!-- Submitted Chapter 4, lines 170, 174 and 646. -->
+- We checked choices in simulation and used five-fold cross-validation on the two training cohorts to select the model. The five external series scored the frozen fit.
+
+- Pruning lost the planted program in simulation. For weights one through fifty, the training partial log-likelihood varied by 0.635. We kept weight one.
+
+<!-- Submitted Chapter 4, lines 174–178, 731 and Table tab:k-grid. -->
 :::
 
 ## Survival contributed little to the PDAC loadings at unit weight {data-menu-title="Loading precision" data-footer-part="Results"}

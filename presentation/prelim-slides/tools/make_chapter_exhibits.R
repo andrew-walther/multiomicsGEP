@@ -324,37 +324,73 @@ validation <- data.frame(series = c("Dijk", "Moffitt", "PACA-AU", "PACA-AU", "Pu
 validation_n <- joint$n[match(names(cohort_names), joint$cohort)]
 stopifnot(identical(validation_n, validation$records), sum(training$records) == 273L,
           sum(validation$records) == 616L)
+# Simulation design values (Chapter 4 simulation design; saved near-threshold run).
+sim_dir <- file.path(rank5_dir, "../yfb_near_threshold_k5_2026-11-19")
+sim_cells <- read.csv(file.path(sim_dir, "cell_summary.csv"))
+stopifnot("Expected 12 settings with 10 datasets each" =
+            nrow(sim_cells) == 12L && all(sim_cells$n == 10L))
+# How the simulated datasets are generated (code/simulate_multimodal_yfb.R and
+# results/benchmark_sim/run_yfb_supervision_decision.R): each program activates
+# ceiling(0.15 * 2000) = 300 genes with exponential loadings, patient scores are
+# exponential, and Gaussian noise is added.
+stopifnot(ceiling(0.15 * 2000) == 300)
+sim_lines <- data.frame(
+  face = c("bold", "plain", "plain", "plain", "plain",
+           "bold", "plain", "plain",
+           "bold", "plain", "plain", "plain"),
+  text = c("Expression",
+           "\u2022 3 programs, each active in 300 of 2,000 genes",
+           "\u2022 Exponential gene loadings and patient scores",
+           "\u2022 Expression = scores \u00d7 loadings + noise",
+           "\u2022 Program 3 variance share: 0.05%, 0.1%, 0.2%",
+           "Survival",
+           "\u2022 Only program 3 is prognostic",
+           "\u2022 Weibull survival times, about 30% censored",
+           "Design",
+           "\u2022 4 survival strengths \u00d7 3 variance shares",
+           "\u2022 10 datasets per setting, 120 in all",
+           "\u2022 400 training and 120 validation patients"),
+  stringsAsFactors = FALSE)
 save_exhibit("rashid_cohorts", function() {
   grid::grid.newpage()
-  grid::grid.rect(x = c(0.258, 0.742), y = 0.54, width = 0.455, height = 0.79,
-                  gp = grid::gpar(fill = c("#EDF5FB", "#F2F5F8"), col = NA))
-  grid::grid.rect(x = c(0.258, 0.742), y = 0.937, width = 0.455, height = 0.018,
-                  gp = grid::gpar(fill = c(blue, navy), col = NA))
-  grid::grid.text(c("TRAINING", "EXTERNAL VALIDATION"), x = c(0.065, 0.55), y = 0.858, just = "left",
-                  gp = grid::gpar(col = navy, fontsize = 19, fontface = "bold"))
-  grid::grid.text(c("273 patients", "616 records from 568 donors"),
-                  x = c(0.065, 0.55), y = 0.735, just = "left",
-                  gp = grid::gpar(col = navy, fontsize = 23, fontface = "bold"))
+  lefts <- c(0.03, 0.445, 0.73)
+  widths <- c(0.40, 0.27, 0.26)
+  centers <- lefts + widths / 2
+  grid::grid.rect(x = centers, y = 0.50, width = widths, height = 0.92,
+                  gp = grid::gpar(fill = c("#F2F5F8", "#EDF5FB", "#F2F5F8"), col = NA))
+  grid::grid.rect(x = centers, y = 0.955, width = widths, height = 0.03,
+                  gp = grid::gpar(fill = c(navy, blue, navy), col = NA))
+  grid::grid.text(c("SIMULATION", "PDAC TRAINING", "EXTERNAL VALIDATION"), x = lefts + 0.015, y = 0.86,
+                  just = "left", gp = grid::gpar(col = navy, fontsize = 17, fontface = "bold"))
+  # Simulation box: bulleted generation steps, grouped under three headings.
+  # Extra space before each section heading.
+  sim_y <- 0.77 - 0.0555 * (seq_len(nrow(sim_lines)) - 1) - 0.025 * cumsum(sim_lines$face == "bold" & seq_len(nrow(sim_lines)) > 1)
+  grid::grid.text(sim_lines$text, x = lefts[1] + 0.015, y = sim_y, just = "left",
+                  gp = grid::gpar(col = navy, fontsize = 14.5, fontface = sim_lines$face))
+  # PDAC boxes: headline count, then one row per series.
+  grid::grid.text(c("273 patients", "616 records, 568 donors"), x = lefts[2:3] + 0.015, y = 0.74,
+                  just = "left", gp = grid::gpar(col = navy, fontsize = c(19, 16.5), fontface = "bold"))
+  rows <- 0.60 - 0.095 * (0:4)
   groups <- list(training, validation)
-  for (i in seq_along(groups)) {
+  for (i in 1:2) {
     cohort <- groups[[i]]
-    left <- c(0.065, 0.55)[i]
-    rows <- 0.61 - 0.09 * (seq_len(nrow(cohort)) - 1)
-    grid::grid.text(cohort$series, x = left, y = rows, just = "left",
-                    gp = grid::gpar(col = navy, fontsize = 17))
-    grid::grid.text(cohort$platform, x = left + 0.18, y = rows, just = "left",
-                    gp = grid::gpar(col = navy, fontsize = 17))
-    grid::grid.text(cohort$records, x = left + 0.39, y = rows, just = "right",
-                    gp = grid::gpar(col = navy, fontsize = 17, fontface = "bold"))
+    left <- lefts[i + 1] + 0.015
+    r <- rows[seq_len(nrow(cohort))]
+    grid::grid.text(cohort$series, x = left, y = r, just = "left",
+                    gp = grid::gpar(col = navy, fontsize = 15))
+    grid::grid.text(cohort$platform, x = left + c(0.125, 0.105)[i], y = r, just = "left",
+                    gp = grid::gpar(col = navy, fontsize = 14.5))
+    grid::grid.text(cohort$records, x = left + 0.24, y = r, just = "right",
+                    gp = grid::gpar(col = navy, fontsize = 15, fontface = "bold"))
   }
-  grid::grid.segments(x0 = 0.065, x1 = 0.455, y0 = 0.423, y1 = 0.423,
+  # Training box: how the fits were selected and frozen.
+  grid::grid.segments(x0 = lefts[2] + 0.015, x1 = lefts[2] + 0.255, y0 = 0.385, y1 = 0.385,
                       gp = grid::gpar(col = "#AABCCD"))
-  grid::grid.text(c("Select rank and weight by 5-fold cross-validation", "Freeze the fits before external scoring"),
-                  x = 0.065, y = c(0.34, 0.255), just = "left",
+  grid::grid.text(c("Select rank and weight by", "5-fold cross-validation",
+                    "Freeze the fits before", "external scoring"),
+                  x = lefts[2] + 0.015, y = c(0.325, 0.265, 0.19, 0.13), just = "left",
                   gp = grid::gpar(col = navy, fontsize = 15))
-  grid::grid.text("External series are scored with the frozen fits.", x = 0.55, y = 0.075, just = "left",
-                  gp = grid::gpar(col = navy, fontsize = 15))
-}, 12, 5.8)
+}, 12, 5.3)
 
 # Main-slide plots use the same estimates as the chapter, at slide scale.
 stopifnot(all(external$lo < external$C & external$C < external$hi),
