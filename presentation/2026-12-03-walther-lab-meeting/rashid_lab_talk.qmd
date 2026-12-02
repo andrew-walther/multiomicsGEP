@@ -730,26 +730,25 @@ $$
 <!-- Submitted Chapter 4, lines 201–209, 453–482. -->
 :::
 
-## Stronger survival supervision and balanced shared scores are the next steps {data-menu-title="Limitations and next steps" data-footer-part="Discussion"}
+## Survival must shape the factorization, and the two data types must be balanced {data-menu-title="Limitations and next steps" data-footer-part="Discussion"}
 
 ::: {.columns}
 ::: {.column width="50%"}
 ### Limitations
 
-- Survival changed the programs only when it was much stronger than in PDAC (true-risk C 0.86–0.95 in simulation, fit C 0.63–0.66 in PDAC).
-- At $w_S = 1$, survival supplied about one part per million of loading precision. SSBMF and EBMF found the same PDAC programs.
-- One training baseline hazard and no clinical covariates.
-- Methylation results are preliminary. Methylation dominates shared scores at rank 5 with 10,000 sites on 144 TCGA patients.
+- Survival changed the programs only when much stronger than in PDAC (true-risk C 0.86&ndash;0.95 in simulation, fit C 0.63&ndash;0.66 in PDAC).
+- At $w_S = 1$, survival supplies a small fraction of loading precision relative to expression.
+- Signed loadings are more difficult to interpret than additive nonnegative loadings; a nonnegative prior lowered training c-index by 0.023&ndash;0.085.
+- One training baseline hazard, no clinical covariates, and preliminary methylation results (144 TCGA patients).
 :::
 ::: {.column width="50%"}
 ### Next steps
 
-- Strengthen survival’s influence on the factorization.
+- Strengthen survival&rsquo;s influence on the factorization.
   - Choose the supervision weight by recovery, false-active programs and calibration.
   - Re-select the number of programs at that weight.
 - Complete the expression and methylation model and relate shared and type-specific programs to survival.
   - Balance 10,000 sites against 2,218 genes by weighting methylation only in shared scores or summarizing sites by region.
-- Release both models as an R package.
 :::
 :::
 
@@ -758,11 +757,13 @@ $$
 
 - All simulations use one data-generating model. The cells where supervision moved the loadings had stronger survival than PDAC.
 
+- Loadings under the point-Laplace prior can take either sign, so each program sets the genes at its positive pole against those at its negative pole. That is harder to read than the additive gene sets a nonnegative factorization gives. We kept point-Laplace because the nonnegative point-exponential prior lowered cross-validated training concordance by 0.023 to 0.085 under every input we tried. The comparison is in the backup slides.
+
 - We will choose the supervision weight by checking recovery, false activity and calibration. At the chosen weight, we will repeat the rank search to determine how many programs the fit supports.
 
-- To balance methylation and expression, we can weight methylation only in the score update and preserve information about each site’s loading. Regional summaries would instead reduce the feature count. Once we can interpret shared and assay-specific programs, we will relate them to survival and package both models.
+- To balance methylation and expression, we can weight methylation only in the score update and preserve information about each site&rsquo;s loading. Regional summaries would instead reduce the feature count. Once we can interpret shared and assay-specific programs, we will relate them to survival.
 
-<!-- Submitted Chapter 4, lines 193–213 and 496–515. -->
+<!-- Submitted Chapter 4, lines 193–213, 499 and 496–515; Appendix lf-prior. R package line moved to notes/2026-12-02-trimmed-material.md. -->
 :::
 
 ## Thank you! {data-menu-title="Thank you" data-footer-part=""}
@@ -1251,4 +1252,26 @@ Moved from the main deck (2026-12-02).
 - The share measures reconstruction precision. It does not measure explained variance or contribution to survival prediction. These program numbers are specific to the combined fit. Down-weighting methylation emptied its loading blocks before balancing the shared scores.
 
 <!-- Submitted Chapter 4, line 482. -->
+:::
+
+## Backup &middot; A nonnegative point-exponential prior lowered training concordance {.backup-slide data-menu-title="B: Prior comparison" data-footer-part="Backup"}
+
+| Prior and input | Mean C | Difference from point-Laplace (SE) | Folds converged |
+|:---|---:|---:|---:|
+| Point-Laplace, z-scores (selected) | 0.658 | — | 3/5 |
+| Point-exponential, divided by SD | 0.573 | −0.085 (0.031) | 0/5 |
+| Point-exponential, divided by SD, cohort strata | 0.628 | −0.030 (0.015) | 0/5 |
+| Point-exponential, shifted z-scores | 0.635 | −0.023 (0.008) | 1/5 |
+| Point-exponential, within-patient ranks | 0.615 | −0.043 (0.016) | 0/5 |
+
+<p class="fig-note">Five-fold training cross-validation, 273 patients. Concordance counts only pairs from the same cohort, and the difference is paired over folds. In simulation both priors recovered the planted program in 10 of 10 data sets at the three larger shares. At a share of 0.05%, point-exponential recovered it in 8 of 10 data sets against 5 of 10 for point-Laplace, and it marked more false-active programs.</p>
+
+::: {.notes}
+- The point-exponential prior keeps every score and loading nonnegative, as in DeSurv, and needs nonnegative input. The inputs differ in how they treat the difference in mean expression between the two training cohorts.
+
+- Under every input the point-exponential prior had lower training concordance than point-Laplace with z-scores.
+
+- In simulation the point-exponential prior recovered the faintest planted program more often, but it flagged more programs as survival-active that matched no planted program.
+
+<!-- Submitted Chapter 4, Appendix lf-prior, Tables lf-prior-sim and lf-prior-real. -->
 :::
