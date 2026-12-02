@@ -212,6 +212,41 @@ loading_plot <- ggplot(loading, aes(setting_name, abs_r, colour = method, group 
                      panel.spacing.x = grid::unit(28, "pt"),
                      strip.text = element_text(face = "bold"))
 
+# Faintest program: loading correlation with recovery counts (main slide) ----
+# Each dataset is one point. Recovered counts come from cell_summary.csv via
+# the checked cell table above, so the labels and points use the same datasets.
+faint_loading <- subset(loading, share_lab == "0.05%")
+faint_loading$x <- as.integer(faint_loading$setting_name) +
+  ifelse(faint_loading$method == "SSBMF", -0.17, 0.17)
+faint_cells <- cell[cell$share_lab == "0.05%", ]
+faint_cells$x <- faint_cells$setting
+faint_cells$counts <- sprintf("Recovered (of 10)\nSSBMF %d \u00b7 EBMF %d",
+                              faint_cells$rec_sup, faint_cells$rec_two)
+stopifnot(nrow(faint_cells) == 4L, nrow(faint_loading) == 80L)
+faint_med <- aggregate(abs_r ~ x + method, faint_loading, median)
+faint_plot <- ggplot(faint_loading, aes(x, abs_r, colour = method)) +
+  annotate("rect", xmin = 2.5, xmax = 4.5, ymin = 0, ymax = 1.1,
+           fill = "#E4F1FA", colour = NA) +
+  geom_hline(yintercept = 0.7, linetype = "dashed", colour = "#777777") +
+  annotate("text", x = 0.55, y = 0.735, label = "Recovery requires |r| \u2265 0.7",
+           hjust = 0, vjust = 0, size = 5, colour = "#555555") +
+  geom_point(position = position_jitter(width = 0.06, height = 0, seed = 1),
+             alpha = 0.55, size = 2.6) +
+  geom_point(data = faint_med, size = 5.5, shape = 18) +
+  geom_text(data = faint_cells, aes(x, 1.04, label = counts), inherit.aes = FALSE,
+            size = 5.2, lineheight = 0.95, colour = "#13294B", fontface = "bold") +
+  scale_x_continuous(breaks = 1:4, labels = sprintf("%s\ntrue-risk C %.2f", panel_labels, oracle),
+                     limits = c(0.5, 4.5), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1.1), breaks = seq(0, 1, 0.2)) +
+  scale_colour_manual(values = c("SSBMF" = "#34688D", "EBMF" = "#B45C32")) +
+  labs(x = NULL, y = "Absolute correlation with\nplanted loadings", colour = NULL) +
+  plot_theme +
+  guides(colour = guide_legend(override.aes = list(shape = 16, size = 4, alpha = 1))) +
+  theme(legend.position = "bottom", legend.text = element_text(size = 16),
+        axis.text.x = element_text(size = 15),
+        axis.title.y = element_text(size = 16),
+        panel.grid.major.x = element_blank())
+
 # Recovery in the same paired datasets ----
 # The printed counts are joint and two-step recoveries among the same ten runs.
 cell$setting_name <- factor(panel_labels[cell$setting], levels = panel_labels)
@@ -262,7 +297,9 @@ for (extension in c("pdf", "png")) {
   ggsave(scatter_file, scatter, device = device, width = 15, height = 5.6, dpi = 190)
   ggsave(recovery_file, recovery, device = device, width = 12.5, height = 5.6, dpi = 190)
   ggsave(file.path(out_dir, paste0("rashid_near_threshold_loading_r.", extension)), loading_plot, device = device, width = 14, height = 6, dpi = 190)
-  files <- c(gain_file, scatter_file, recovery_file)
+  faint_file <- file.path(out_dir, paste0("rashid_faint_recovery_loading.", extension))
+  ggsave(faint_file, faint_plot, device = device, width = 12.5, height = 5.4, dpi = 190)
+  files <- c(gain_file, scatter_file, recovery_file, faint_file)
   stopifnot("Figure export failed" = all(file.size(files) > 0))
   cat("Wrote", basename(files), "\n")
 }
