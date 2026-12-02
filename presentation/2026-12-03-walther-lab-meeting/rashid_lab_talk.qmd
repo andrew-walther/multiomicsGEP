@@ -452,13 +452,9 @@ $$
 <!-- Rank-five cell_summary.csv and November 20 progress book; submitted Chapter 4, lines 707–717. -->
 :::
 
-## SSBMF recovers the faintest planted program when survival is strong {data-menu-title="Program recovery" data-footer-part="Results"}
+## A supervised factorization can recover the faintest planted program when survival is strong {data-menu-title="Program recovery" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_faint_recovery_loading.png" alt="Absolute correlation with the planted loadings for each dataset at the 0.05 percent variance share, with recovery counts by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
-
-::: {.take-home style="margin-top: 0.5em; font-size: 0.88em;"}
-With strong survival, a supervised factorization can recover a low-variance program that EBMF misses.
-:::
+<img src="../prelim-slides/figures/rashid_faint_recovery_loading.png" alt="Absolute correlation with the planted loadings for each dataset at the 0.05 percent variance share, with recovery counts by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:900px!important;object-fit:contain">
 
 ::: {.notes}
 [1.5 min | running 17.5]
