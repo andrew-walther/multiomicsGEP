@@ -552,23 +552,9 @@ $$
 
 - Concordance measures ranking. Calibration slopes differ across series: both fits overstated the hazard differences in Moffitt (slopes 0.35 and 0.33) and understated them in PACA-AU RNA-seq (1.85 and 1.60). The SSBMF slopes were 6% to 16% larger than the EBMF slopes in every series.
 
+- Concordance was also similar to the alternatives trained on the same 273 patients: mean 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST. The paired intervals for their differences with SSBMF include zero (backup slide "B: Comparators"). EBMF at ranks 15 and 40 had lower concordance than the rank-5 SSBMF fit.
+
 <!-- Submitted Chapter 4, lines 298–340. -->
-:::
-
-## DeSurv, elastic-net Cox and PurIST have similar external concordance to SSBMF {data-menu-title="Comparators" data-footer-part="Results"}
-
-<img src="../prelim-slides/figures/rashid_comparators.png" alt="Concordance of SSBMF and published or expression-based comparators" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
-
-<p class="fig-note">All models trained on the same 273 patients. DeSurv used the authors’ software and settings at rank 3 (Young 2026). Elastic-net Cox used all 2,218 genes and cross-validation selected ridge (Simon 2011). PurIST used a Cox fit on its basal-like probability (Rashid 2020).</p>
-
-::: {.notes}
-[1 min | running 22.75]
-
-- Mean concordance was 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST. The paired intervals for their differences with SSBMF include zero.
-
-- The larger-rank EBMF comparisons at 15 and 40 had lower concordance.
-
-<!-- Submitted Chapter 4, lines 350–369. -->
 :::
 
 ## A training cutpoint separates external risk groups in most series {data-menu-title="Fixed-cutpoint survival" data-footer-part="Results"}
@@ -909,6 +895,20 @@ $$
 - Use to discuss a particular external series.
 
 <!-- Submitted Chapter 4, Table tab:supervised-external. -->
+:::
+
+## Backup &middot; DeSurv, elastic-net Cox and PurIST have similar external concordance to SSBMF {.backup-slide data-menu-title="B: Comparators" data-footer-part="Backup"}
+
+<img src="../prelim-slides/figures/rashid_comparators.png" alt="Concordance of SSBMF and published or expression-based comparators" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:600px!important;object-fit:contain">
+
+<p class="fig-note" style="text-align: left; line-height: 1.35;">All models trained on the same 273 patients.<br><strong>DeSurv:</strong> nonnegative matrix factorization with a Cox loss, run with the authors' software and settings at rank 3 (Young 2026)<br><strong>Elastic-net Cox:</strong> penalized Cox regression on all 2,218 genes; cross-validation selected a pure ridge penalty (Simon 2011)<br><strong>PurIST:</strong> published single-sample subtype classifier, entered as a Cox fit on its basal-like probability (Rashid 2020)</p>
+
+::: {.notes}
+- Moved from the main deck (2026-12-02). Mean concordance was 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST. The paired intervals for their differences with SSBMF include zero.
+
+- The larger-rank EBMF comparisons at 15 and 40 had lower concordance.
+
+<!-- Submitted Chapter 4, lines 350–369. -->
 :::
 
 ## Backup &middot; Program 4 has an acinar pole {.backup-slide data-menu-title="B: Program 4 pole" data-footer-part="Backup"}
