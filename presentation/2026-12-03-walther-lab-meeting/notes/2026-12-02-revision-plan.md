@@ -86,7 +86,7 @@ numbers of the deck Andrew reviewed.
 - 30-32: one slide (two at most) for the extension: model setup,
   modality-specific priors, feature-count imbalance, the methylation-specific
   program. Concordance table and precision figure go to backup.
-- 33: combine and shorten limitations and next steps; title says survival must
+- 33: add a limitation that signed programs are contrasts, harder to read than additive nonnegative programs; the point-exponential prior (nonnegative, shifted inputs) lowered training concordance by 0.023 to 0.085 under every input (Chapter 4, Appendix lf-prior; Discussion). Add the prior comparison to backup. Combine and shorten limitations and next steps; title says survival must
   shape the factorization, plus balanced modalities; R package line to trimmed material.
 - 34: drop the DeSurv citation; navy headings.
 
