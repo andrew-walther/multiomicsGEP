@@ -537,20 +537,20 @@ $$
 <!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
 :::
 
-## SSBMF and EBMF rank survival similarly across external PDAC series {data-menu-title="External performance" data-footer-part="Results"}
+## SSBMF and EBMF have the same external concordance in all five PDAC series {data-menu-title="External performance" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_external_performance.png" alt="External concordance and calibration slopes with intervals for SSBMF and EBMF in five series" class="fig-full" style="max-height: 610px;">
 
-<div class="take-home" style="text-align: center;">Mean C 0.630 (SSBMF), 0.631 (EBMF). Paired difference −0.001 (−0.010 to 0.008).</div>
+<div class="take-home" style="text-align: center;">Mean C 0.630 (SSBMF), 0.631 (EBMF); paired difference −0.001 (−0.010 to 0.008).<br>Calibration slope near 1 indicates scores match observed hazard differences.</div>
 
-<p class="fig-note"><strong>Concordance</strong> is the probability the higher-risk patient dies first in a comparable pair. <strong>Calibration slope</strong> is the external Cox coefficient on the risk score. Above 1, scores vary too little. The dashed lines mark chance ranking and a calibrated slope.</p>
+<p class="fig-note"><strong>Concordance:</strong> probability higher-risk patient dies first in a comparable pair<br><strong>Calibration slope:</strong> external Cox coefficient $\gamma$ on the risk score, $h(t) = h_0(t)\exp(\gamma \times \text{risk score})$</p>
 
 ::: {.notes}
 [1.25 min | running 21.75]
 
 - The mean gives equal weight to the five series. For the paired interval we resample donors together across the PACA-AU series.
 
-- Concordance measures ranking. Calibration slopes differ across series.
+- Concordance measures ranking. Calibration slopes differ across series: both fits overstated the hazard differences in Moffitt (slopes 0.35 and 0.33) and understated them in PACA-AU RNA-seq (1.85 and 1.60). The SSBMF slopes were 6% to 16% larger than the EBMF slopes in every series.
 
 <!-- Submitted Chapter 4, lines 298–340. -->
 :::
