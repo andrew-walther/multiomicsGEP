@@ -1,0 +1,1092 @@
+---
+pagetitle: "Survival-Supervised Bayesian Matrix Factorization for Prognostic Molecular Program Discovery in Pancreatic Cancer"
+author: Andrew Walther
+format:
+  revealjs:
+    theme: [simple, ../theme/unc-gillings.css, ../theme/prelim-overrides.css, ../theme/deck.css]
+    slide-number: true
+    menu:
+      numbers: true
+    width: 1920
+    height: 1080
+    margin: 0.04
+    center: false
+    transition: fade
+    incremental: false
+    auto-stretch: false
+    embed-resources: true
+    html-math-method: mathjax
+    footer: "Andrew J Walther &middot; Rashid Lab meeting &middot; December 3, 2026"
+    include-after-body: ../theme/footer-part.html
+---
+
+## Pancreatic cancer has poor survival and several expression classifications {data-menu-title="PDAC and study aims" data-footer-part="Part III - Background"}
+
+<div class="cards two">
+<div class="card"><h3><span class="big-stat">13.7%</span></h3>Five-year relative survival for pancreatic cancer overall (SEER, 2016–2022).</div>
+<div class="card navy"><h3>Published subtypes</h3>Collisson (2011) described three subtypes and Bailey (2016) described four. Moffitt (2015) used virtual microdissection to identify tumor and stromal signatures.</div>
+</div>
+
+### Study aims
+
+1. Model molecular data and survival together and quantify uncertainty in the survival associations.
+2. Choose the supervision weight and number of programs from the data.
+3. Find shared and data-type-specific programs in matched expression and methylation.
+4. Compare with existing methods in simulations and external PDAC cohorts.
+
+::: {.notes}
+[1.25 min | running 1.25]
+
+- Pancreatic ductal adenocarcinoma, or PDAC, is the most common pancreatic cancer. The SEER figure covers pancreatic cancer overall.
+
+- Published expression classifications group patients differently. A continuous score can describe expression variation within a subtype.
+
+<!-- Literature review, Clinical Need and PDAC Prognosis; submitted Chapter 4, lines 47–55. -->
+:::
+
+## Bulk expression combines signals from different cells in a tumor {data-menu-title="Bulk expression" data-footer-part="Part III - Background"}
+
+<div style="position: relative; width: fit-content; margin: 0 auto;">
+<img src="../../prelim-slides/figures/schematic_bulk_expression.png" alt="Illustrative mixtures of malignant, stromal and immune cells contributing to bulk tumor expression" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:755px!important;object-fit:contain">
+<div class="callout-center" style="position: absolute; left: 58%; top: 75%; width: 40%; margin: 0; font-size: 1em;">Each row of the expression matrix is one tumor sample's expression across all genes.</div>
+</div>
+
+<p class="fig-note">Illustration of bulk expression as a mixture of cell types (Moffitt 2015, Raphael 2017).</p>
+
+::: {.notes}
+[0.75 min | running 2]
+
+- One row of the expression matrix is one tumor sample: its expression across all genes. Each gene measurement in that row combines expression from malignant cells, fibroblasts, and immune cells.
+
+- A high measurement could reflect a change in cell composition or a change in expression within those cells.
+
+<!-- Submitted Chapter 4, lines 47–49. -->
+:::
+
+## Gene loadings define a program, and patient scores describe its expression {data-menu-title="Loadings and scores" data-footer-part="Part III - Background"}
+
+<img src="../../prelim-slides/figures/rashid_program_expanded.png" alt="Illustrative signed gene loadings and a patient score axis from basal-like to classical-like expression" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:560px!important;object-fit:contain">
+
+<p class="fig-note">Illustration of programs defined by gene loadings and patient scores (Brunet 2004, Kotliar 2019).</p>
+
+<div style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.4em;">
+<div class="card" style="flex: 1; margin: 0; font-size: 0.9em;"><strong>Patient score:</strong> gene expression ($\mathbf Y$) weighted by the loadings ($\mathbf F$). A high score means high expression of the positive-loading genes and low expression of the negative-loading genes.</div>
+<div class="card navy" style="flex: 1; margin: 0; font-size: 0.9em;"><strong>Program classification:</strong> After a fit, compare each loading pole's top genes and the program score with published signatures. A program with a strong correlation to the Moffitt basal-like signature would be called basal-like for that pole.</div>
+</div>
+
+::: {.notes}
+[0.75 min | running 2.75]
+
+- A loading tells us how a gene contributes to the program. Positive and negative loadings describe two poles of a contrast.
+
+- A patient's score locates their expression along that contrast: it is their standardized expression ($\mathbf Y$) weighted by the loadings ($\mathbf F$).
+
+- The sign of a program is arbitrary. Flipping the signs of the loadings and scores together gives the same fit, so the poles are named after fitting. We compare each pole's top genes and the program score with published signatures, and a program that correlates strongly with the Moffitt basal-like signature is called basal-like at that pole. The figure shows one example orientation.
+
+<!-- Submitted Chapter 4, lines 75–79. -->
+:::
+
+## Unsupervised EBMF can omit a low-variance program, which motivates survival supervision {data-menu-title="SSBMF and EBMF" data-footer-part="Part III - Background"}
+
+<img src="../../prelim-slides/figures/rashid_matrix_workflow.png" alt="The two-step Cox fit uses the expression projection YF with fixed loadings. In SSBMF a dashed arrow from the Cox term back to F shows that survival can change the loadings during fitting." style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:470px!important;object-fit:contain">
+
+<p class="fig-note">Empirical Bayes matrix factorization (Wang and Stephens 2021). DeSurv (Young 2026) supervises nonnegative matrix factorization with a Cox loss.</p>
+
+<div style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.4em;">
+<div class="card" style="flex: 1; margin: 0; font-size: 0.76em;"><strong>Unsupervised EBMF:</strong><ul style="margin: 0.1em 0 0 1.1em; padding: 0; line-height: 1.25;"><li>Empirical Bayes matrix factorization writes expression as <span style="white-space:nowrap">$\mathbf Y{\approx}\mathbf L\mathbf F^{\mathsf T}$</span></li><li>It estimates a separate prior for each program's scores and loadings</li><li>Shrinkage and sparsity adapt to each program</li><li>EBMF takes expression data as its only input</li></ul></div>
+<div class="card navy" style="flex: 1; margin: 0; font-size: 0.76em;"><strong>Utility of supervision:</strong><ul style="margin: 0.1em 0 0 1.1em; padding: 0; line-height: 1.25;"><li>In the "two-step fit", survival plays no part in choosing the programs (the factorization)</li><li>A program that predicts survival but explains little expression variance can be missed or merged into another factor</li><li>SSBMF lets the Cox term influence updates of $\mathbf F$</li></ul></div>
+</div>
+
+::: {.notes}
+[1.25 min | running 4]
+
+- Cell composition can explain more expression variation than a prognostic program.
+
+- EBMF, empirical Bayes matrix factorization, approximates expression as scores times loadings and estimates a separate prior for each program, so the amount of shrinkage and sparsity adapts to each program. It uses expression alone. We use EBMF as shorthand for EBMF followed by a Cox fit. SSBMF stands for survival-supervised Bayesian matrix factorization.
+
+- In the two-step fit, both Cox models use the expression projected onto the gene loadings, $\mathbf Y\mathbf F$, and the two-step fit holds $\mathbf F$ fixed. The dashed arrow marks a route for survival to affect the loadings in SSBMF. The results later in the talk show how little the loadings changed in PDAC at unit survival weight.
+
+<!-- Submitted Chapter 4, lines 51–55 and 95–99. The notebook's two-step versus joint fitting diagram separates the Cox step from loading estimation. -->
+:::
+
+## Expression is modeled as patient scores times gene loadings, with point-Laplace priors {data-menu-title="Expression model and priors" data-footer-part="Part III - Methods"}
+
+::: {style="font-size: 0.9em; margin: -0.3em 0 -0.3em;"}
+$$
+\underbrace{\mathbf Y=\mathbf L\mathbf F^{\mathsf T}+\mathbf E\vphantom{\tau_j^{-1}}}_{\text{expression model}},\qquad \underbrace{E_{ij}\sim\mathrm N(0,\tau_j^{-1})}_{\text{gene-specific noise}},\qquad \underbrace{h_i(t)=h_0(t)e^{\eta_i}\vphantom{\tau_j^{-1}}}_{\text{Cox model}}
+$$
+:::
+
+::: {style="display: flex; gap: 1em; align-items: stretch;"}
+
+::: {.full-model-table style="flex: 1; font-size: 0.92em;"}
+
+| Quantity | Dimensions | Meaning |
+|:---|:---:|:---|
+| $\mathbf Y$ | $n\times p$ | Standardized within cohort |
+| $\mathbf L$ | $n\times K$ | Patient scores |
+| $\mathbf F$ | $p\times K$ | Signed gene loadings |
+| $\boldsymbol\beta$ | $K$ | Cox coefficients |
+| $\tau_j$ | Scalar | Noise precision for gene $j$ |
+| $\eta_i$ | Scalar | Patient log-risk score, $(\mathbf Y\mathbf F)\boldsymbol\beta$ |
+
+:::
+
+::: {.card style="flex: 1.25; margin: 0; align-self: flex-start; font-size: 0.88em;"}
+**Priors**
+
+- Prior $g$ on entries of $\mathbf L$, $\mathbf F$: <span style="white-space: nowrap;">$g=\pi_0\delta_0+(1-\pi_0)\operatorname{Laplace}(\lambda)$</span>
+- $\pi_0$ (point mass at zero) and $\lambda$ (Laplace rate) are estimated by empirical Bayes for each program
+:::
+
+:::
+
+::: {.card .navy style="margin: 0.5em 0 0; font-size: 0.88em;"}
+**Why signed priors:** expression is z-standardized within each cohort and has negative values. At rank five, training cross-validation concordance was 0.519 with the nonnegative point-exponential prior and 0.655 with the signed point-Laplace prior.
+:::
+
+<p class="fig-note"><strong>Baseline hazard $h_0(t)$:</strong> left unspecified because it drops out of the Cox partial likelihood.<br><strong>Concordance:</strong> probability of ranking a comparable patient pair in the correct survival order.</p>
+
+::: {.notes}
+[2.25 min | running 6.25]
+
+- Rows of Y are patients and columns are genes. One column of each factor matrix represents the same program. Each gene has its own residual variance, and tau j is its inverse. The hazard for patient i is the baseline hazard times the exponential of the risk score. The risk score uses the expression projected onto the loadings, Y F beta, and the scores L are fit only to reconstruct expression, so a new patient is scored directly from their expression.
+
+- The prior on each entry of L and F is a point mass at zero plus a Laplace component. We estimate the mixing proportion and rate separately for each program by empirical Bayes. The point mass allows zero loadings, and the Laplace component allows either sign.
+
+- Within-cohort z-standardization removes mean expression differences between TCGA-PAAD and CPTAC and leaves negative values, which the point-Laplace prior fits. A nonnegative prior needs nonnegative input. At rank seven we tried dividing by each gene’s within-cohort SD, with and without cohort strata, shifting each gene’s z-scores to start at zero, and ranking genes within each patient before scaling. All four gave lower concordance, and at most one of five folds converged for each input. With the uncentered inputs, one program tracked cohort membership almost perfectly, with correlations from 0.998 to 1.000. The backup slide “Why signed loadings” has the table.
+
+- The cost of signed programs is interpretation: each program contrasts two sets of genes instead of listing one additive set.
+
+<!-- Submitted Chapter 4, lines 75–89, 105–109, 499, 795 and 817–835. Merges the earlier expression-model slide and signed-priors slide. The pi0 and lambda table is a planned backup slide. -->
+:::
+
+## Survival enters through a Cox model on expression projected onto the loadings {data-menu-title="Cox model" data-footer-part="Part III - Methods"}
+
+::: {style="font-size: 1.02em;"}
+$$
+\underbrace{\boldsymbol\eta=\mathbf{Y}\mathbf{F}\boldsymbol\beta\vphantom{\sum_{l:t_l\geq t_i}}}_{\text{patient log-risk scores}}\qquad
+\underbrace{\beta_k\sim\mathrm{N}(0,\sigma_k^2)\vphantom{\sum_{l:t_l\geq t_i}}}_{\text{coefficient prior}}\qquad
+\underbrace{\ell_{\mathrm{Cox}}(\boldsymbol\eta)=\sum_i\delta_i\left[\eta_i-
+\log\sum_{l:t_l\geq t_i} e^{\eta_l}\right]}_{\text{Cox partial log-likelihood}}
+$$
+:::
+
+::: {style="display: flex; gap: 1.2em; align-items: flex-start; margin-top: 1em;"}
+
+::: {style="flex: 1.5; font-size: 1.05em;"}
+- **Event indicator:** $\delta_i$; the sum over $l$ runs over the patients at risk at patient $i$'s time $t_i$
+- **Cox likelihood:** compares the patient who died with the patients still at risk
+:::
+
+::: {.card style="flex: 1; margin: 0; font-size: 1em;"}
+**New patient:** $\eta_{\mathrm{new}}=\mathbf y_{\mathrm{new}}^{\mathsf T}\mathbf F\boldsymbol\beta$
+
+- Scored directly from expression with the stored loadings and coefficients
+- Expression is projected onto the loadings through $\mathbf Y\mathbf F$
+:::
+
+:::
+
+::: {.card .navy style="margin: 0.8em 0 0; font-size: 1em; text-align: center;"}
+Larger $\eta_i$ (patient log-risk score) $\Rightarrow$ greater hazard of an event.
+:::
+
+::: {.notes}
+[1 min | running 7.25]
+
+- We project expression onto the gene loadings, then multiply by the Cox coefficients, which have a Normal prior with an estimated variance. A larger risk score means a greater hazard of an event. The partial likelihood compares the patient who died with the patients still at risk.
+
+- For a new patient we apply the stored loadings and coefficients to their expression.
+
+<!-- Submitted Chapter 4, lines 81–89 and 111–113. -->
+:::
+
+## Fitting maximizes the ELBO, and the survival weight scales the Cox term {data-menu-title="Survival weight" data-footer-part="Part III - Methods"}
+
+::: {style="font-size: 0.72em; padding-top: 1.3em;"}
+$$
+\mathcal F=\underbrace{\mathbb E[\log p(\mathbf Y\mid\mathbf L,\mathbf F,\boldsymbol\tau)]}_{\text{expression}}
++\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}
+-\underbrace{\sum_k[\mathrm{KL}(q_{l_k}\Vert g_{l_k})+\mathrm{KL}(q_{f_k}\Vert g_{f_k})+\mathrm{KL}(q_{\beta_k}\Vert g_{\beta_k})]}_{\text{divergence from priors}}
+$$
+:::
+
+::: {style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.9em;"}
+
+::: {.card style="flex: 1; margin: 0; font-size: 0.82em;"}
+**Variational family**
+
+- $q=\prod_k q(l_k)\,q(\beta_k)\prod_j q(f_{jk})$: the posterior is approximated with independent factors across programs and, for the loadings, across genes
+- $q$ is chosen to maximize $\mathcal F$, which balances fit to expression and survival against the priors $g$
+- $\mathcal F$ is the evidence lower bound (ELBO)
+:::
+
+::: {.card .navy style="flex: 1; margin: 0; font-size: 0.82em;"}
+**Survival weight $w_S$**
+
+- $w_S=0$ removes survival from every update, which gives expression-only EBMF
+- Every reported PDAC fit uses $w_S=1$
+- Survival's share of loading precision
+    - Increases: $w_S$, $\mathbb E[\beta_k^2]$, event rate
+    - Decreases: gene count, program variance share
+:::
+
+:::
+
+::: {.take-home style="margin-top: 0.8em;"}
+$w_S$ tunes the influence of survival on the factorization relative to expression
+:::
+
+::: {.notes}
+[1.25 min | running 8.5]
+
+- The objective combines expression reconstruction, a weighted survival term, and penalties for departing from the priors.
+
+- The variational posterior q factorizes across programs and, for the loadings, across genes. At zero weight we recover the expression-only factorization. Our reported SSBMF uses weight one, and the PDAC results later show that expression supplies most of the loading precision at that weight.
+
+- Survival’s share of loading precision measures how much of the information fixing each gene’s loading comes from survival, with the rest coming from expression. The same Cox weight has less influence when expression determines a loading precisely.
+
+<!-- Submitted Chapter 4, lines 91–107. -->
+:::
+
+## SSBMF is evaluated in simulated data and external PDAC cohorts {data-menu-title="Data" data-footer-part="Part III - Results"}
+
+::: {style="max-width: 1620px; margin: 0 auto;"}
+<img src="../../prelim-slides/figures/rashid_cohorts.png" alt="Simulation design, PDAC training cohorts and external validation cohorts" style="display:block;width:100%!important;height:auto!important">
+
+::: {.card style="margin: 0.4em 0 0 44.5%; width: 54.5%; font-size: 0.8em;"}
+**Shared donors:** the two PACA-AU cohorts share 47 donors, and PACA-AU RNA-seq contains one repeated donor (616 records from 568 donors). Bootstrap intervals resample donors together.
+:::
+:::
+
+::: {.notes}
+[0.75 min | running 9.25]
+
+- Simulation, expression: each dataset has three programs, and each program is active in 300 of the 2,000 genes. Gene loadings and patient scores are drawn from exponential distributions, and expression is the scores times the loadings plus Gaussian noise. The third program is rescaled so that it holds 0.05%, 0.1% or 0.2% of the expression variance.
+
+- Simulation, survival: only the third program is prognostic. Survival times are Weibull, with about 30% censoring.
+
+- Simulation, design: crossing four survival strengths with three variance shares gives 12 settings of 10 datasets each, with 400 training and 120 validation patients per dataset. The next slide describes the settings.
+
+- If asked why these simulation settings: the sample size (400) and the planted coefficient (3.3) were calibrated. They are the smallest values at which a survival-only Cox lasso recovered the planted program (loading correlation of at least 0.7) in at least 18 of 20 seeds at both noise levels, so a survival-only method could find the program in principle. Weibull times follow the standard inversion method (Bender et al., 2005). The Weibull shape (1.5), the 30% censoring, the 15% of active genes and the exponential loadings and scores are conventional defaults that were not varied. The exponential, nonnegative form dates from the earlier point-exponential prior, and the fit now uses signed point-Laplace priors.
+
+- PDAC training uses 144 TCGA-PAAD patients and 129 CPTAC patients, with 139 deaths among the 273 patients.
+
+- The external set contains 616 records from 568 donors. We made all modeling choices with the training data and then scored the five external cohorts with the frozen fits.
+
+- The two PACA-AU cohorts share 47 donors, and the RNA-seq cohort includes a repeated donor. The donor bootstrap keeps records from the same donor together.
+
+<!-- Submitted Chapter 4, lines 170, 174, 184 and 646; near-threshold run cell_summary.csv (12 cells, 10 datasets each). -->
+:::
+
+## The simulation varies a faint program's variance share and its survival strength {data-menu-title="Simulation settings" data-footer-part="Part III - Results"}
+
+<img src="../../prelim-slides/figures/rashid_threshold_design.png" alt="Simulation design: three true programs, three variance shares for the planted prognostic program, and four survival strengths with their true risk score SD, hazard ratio per SD and true-risk C" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:640px!important;object-fit:contain">
+
+::: {style="display: flex; gap: 1.2em; margin-top: 0.5em; font-size: 0.8em;"}
+::: {.card style="flex: 1; margin: 0;"}
+**Hazard ratio per SD:** the factor by which the hazard rises for a patient one standard deviation higher on the true risk score.
+:::
+
+::: {.card style="flex: 1; margin: 0;"}
+**True-risk C:** concordance of the true risk score with survival times in the validation data, the benchmark a fitted score can reach. Realistic survival is closest to the PDAC fits (C 0.63–0.66).
+:::
+:::
+
+::: {.notes}
+[1.25 min | running 10.5]
+
+- We generated 400 training patients, 120 validation patients and 2,000 genes from three true programs. Only the third affects survival, and it explained 0.05%, 0.1%, or 0.2% of expression variance.
+
+- Survival times follow a Weibull model with about 30% censoring. The true risk score is the planted program's score times its coefficient. The hazard ratio per SD is the hazard multiplier for a patient one standard deviation higher on that score, and the true-risk C is the concordance that score achieves, the most a fitted score can reach.
+
+- The realistic setting has a hazard ratio per SD of 2.2 and true-risk concordance 0.69. This is the setting closest to the PDAC concordance of 0.63–0.66. The other settings show how the findings change as survival becomes more predictable, up to hazard ratios in the hundreds or more for the very strong setting.
+
+- Both fits use rank five, with ten data sets in each cell.
+
+<!-- November 20 progress book, near-threshold simulation. Rank-five rerun postdates November 15 submission. Risk SD and hazard ratio per SD computed in make_schematics.R from the simulation generator. -->
+:::
+
+## Concordance gains from supervision occur with strong survival signal {data-menu-title="Concordance gains" data-footer-part="Part III - Results"}
+
+<img src="../../prelim-slides/figures/rashid_near_threshold_paired_c.png" alt="Paired validation concordance for SSBMF and EBMF in each simulated dataset, by survival strength, with the realistic-survival cloud and the 0.05% very-strong points outlined" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:600px!important;object-fit:contain">
+
+::: {style="display: flex; gap: 1.2em; margin-top: 0.4em; font-size: 0.8em;"}
+::: {.card style="flex: 1; margin: 0;"}
+**Interpretation:** each point represents a simulated dataset. Points above the diagonal had higher validation C with SSBMF than with EBMF, suggesting a benefit from supervision.
+:::
+
+::: {.card style="flex: 1; margin: 0;"}
+**Finding:** with realistic survival (left), SSBMF has no current advantage over EBMF. With very strong survival signal, SSBMF gains the most with the 0.05% variance programs (right). SSBMF had higher validation C in 29 of 30 datasets.
+:::
+:::
+
+::: {.notes}
+[1.5 min | running 12]
+
+- At the smallest variance share the mean gains were 0.017, 0.030, 0.077, and 0.112 as survival strengthened. At very strong survival, 29 of 30 data sets favored SSBMF across the three variance shares.
+
+- This rank-five simulation was completed after Chapter 4 was submitted.
+
+<!-- Rank-five cell_summary.csv and November 20 progress book; submitted Chapter 4, lines 707–717. -->
+:::
+
+## A supervised factorization can recover the faintest planted program when survival is strong {data-menu-title="Program recovery" data-footer-part="Part III - Results"}
+
+<img src="../../prelim-slides/figures/rashid_faint_recovery_loading.png" alt="Absolute correlation with the planted loadings for each dataset at the 0.05 percent variance share, with recovery counts by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:900px!important;object-fit:contain">
+
+::: {.notes}
+[1.5 min | running 13.5]
+
+- Each panel is one survival strength at the faintest planted share, 0.05% of expression variance. Each point is a simulated dataset and shows the absolute correlation between the planted loadings and the best-matching fitted program. Diamonds mark the medians. A dataset counts as recovered when that correlation is at least 0.7 and the matched program is survival-active with the correct coefficient sign.
+
+- At this share SSBMF recovery was zero, zero, three, and four out of ten as survival strengthened. EBMF had zero in all four settings. The SSBMF median correlation rose from 0.228 through 0.299 and 0.433 to 0.540. The EBMF median was 0.102 throughout, because the expression matrix is the same across survival settings and EBMF uses expression alone.
+
+- At the larger shares, 0.1% and 0.2%, both methods recovered the program in eight to ten of ten datasets. Those panels are in the backup slides.
+
+- Recovery requires absolute loading correlation of at least 0.7, the correct direction, and a coefficient at least 1.96 posterior standard deviations from zero for SSBMF or 1.96 Cox standard errors for EBMF.
+
+<!-- Rank-five cell_summary.csv and metrics.csv (abs_r); November 20 progress book; submitted Chapter 4, line 119 (recovery rule). -->
+:::
+
+## Training cross-validation chose five programs on a concordance plateau {data-menu-title="Rank selection" data-footer-part="Part III - Results"}
+
+<img src="../../prelim-slides/figures/rashid_rank.png" alt="Training cross-validation concordance by program rank" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+::: {.card style="margin: 0.4em 0 0; font-size: 0.85em;"}
+**Rule:** select the smallest rank whose mean concordance is within one standard error of the highest.
+
+**Finding:** Repeating the cross-validation over five random partitions of the patients, four selected rank 5.
+:::
+
+::: {.notes}
+[1.25 min | running 14.75]
+
+- We applied the one-standard-error rule to ranks two through twelve. Concordance from five through twelve ranged from 0.649 to 0.666. The highest mean is at rank ten, marked in gold, and rank five, in blue, is the smallest rank whose mean is within one standard error of it. The dashed line is that threshold.
+
+- We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank five on their own and one selected rank ten.
+
+- We checked choices in simulation and used five-fold cross-validation on the two training cohorts to select the model. The five external cohorts scored the frozen fit.
+
+- Pruning lost the planted program in simulation. For weights one through fifty, the training partial log-likelihood varied by 0.635. We kept weight one.
+
+<!-- Submitted Chapter 4, lines 174–178, 731 and Table tab:k-grid. -->
+:::
+
+## Survival contributed little to the PDAC loadings at unit weight {data-menu-title="Loading precision" data-footer-part="Part III - Results"}
+
+::: {.card style="margin: 0.2em 0 0.5em; font-size: 0.8em;"}
+**Unit weight (w<sub>S</sub> = 1):** the Cox term enters the objective without any scaling relative to the expression term.
+
+**Loading precision:** inverse of the uncertainty in a gene's loading (adds components from expression and survival).
+:::
+
+::: {style="display: flex; gap: 1.2em; align-items: center;"}
+::: {style="flex: 1.25; text-align: center;"}
+<p style="margin: 0 0 0.2em; font-weight: 700; font-size: 0.8em;">Survival share of loading precision</p>
+<img src="../../prelim-slides/figures/rashid_pdac_precision.png" alt="Survival share of loading precision for the five SSBMF programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:500px!important;object-fit:contain">
+:::
+::: {style="flex: 1; text-align: center;"}
+<p style="margin: 0 0 0.2em; font-weight: 700; font-size: 0.8em;">Loading correlation, SSBMF with EBMF</p>
+<img src="../../prelim-slides/figures/rashid_program_correspondence.png" alt="Correlation between SSBMF and EBMF loadings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:460px!important;object-fit:contain">
+:::
+:::
+
+<div class="take-home" style="margin-top: 0.5em; text-align: center; font-size: 0.88em;">Supervision barely moved the loadings: each SSBMF program matches one EBMF program with correlation above 0.99.</div>
+
+::: {.notes}
+[1.25 min | running 16]
+
+- At unit weight the Cox term enters the objective without any scaling relative to the expression term. Loading precision is the inverse of the uncertainty in a gene's loading and adds components from expression and survival. The left panel shows the survival part as a share of the total, on a log scale.
+
+- The five programs: Program 2 is protective at its positive pole, and the positive poles of Programs 4 and 5 are adverse. These three are survival-active. Program 3 has a positive coefficient below the activity threshold, and Program 1 has a coefficient that the fit estimated at zero, which accounts for its survival share of about 3 in 10<sup>15</sup>. Survival-active means that the posterior mean coefficient is at least 1.96 posterior standard deviations from zero.
+
+- Among the three active programs the survival share ranged from 0.7 to 2.5 parts per million, and Program 3 was 0.2 parts per million. The share scales with the squared coefficient, which was small, and with the program's variance share.
+
+- The right panel compares the SSBMF loadings with those of the EBMF fit (w<sub>S</sub> = 0). Matched loading correlations ranged from 0.999994 to 0.9999997, and the largest correlation between non-matching programs was 0.12. The 50 largest genes agreed in 49 or 50 of 50 for every program.
+
+- The full correspondence heatmap was a backup slide and is now shown here at reduced size.
+
+<!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
+:::
+
+## SSBMF and EBMF have the same external concordance in all five PDAC cohorts {data-menu-title="External performance" data-footer-part="Part III - Results"}
+
+<img src="../../prelim-slides/figures/rashid_external_performance.png" alt="External concordance and calibration slopes with intervals for SSBMF and EBMF in five cohorts" class="fig-full" style="max-height: 610px;">
+
+<div class="take-home" style="text-align: center;">Mean C 0.630 (SSBMF), 0.631 (EBMF); paired difference −0.001 (−0.010 to 0.008).<br>Calibration slope near 1 indicates scores match observed hazard differences.</div>
+
+<p class="fig-note"><strong>Concordance:</strong> probability higher-risk patient dies first in a comparable pair<br><strong>Calibration slope:</strong> external Cox coefficient $\gamma$ on the risk score, $h(t) = h_0(t)\exp(\gamma \times \text{risk score})$</p>
+
+::: {.notes}
+[1.25 min | running 17.25]
+
+- The mean gives equal weight to the five cohorts. For the paired interval we resample donors together across the PACA-AU cohorts.
+
+- Concordance measures ranking. Calibration slopes differ across cohorts: both fits overstated the hazard differences in Moffitt (slopes 0.35 and 0.33) and understated them in PACA-AU RNA-seq (1.85 and 1.60). The SSBMF slopes were 6% to 16% larger than the EBMF slopes in every cohort.
+
+- Concordance was also similar to the alternatives trained on the same 273 patients: mean 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST. The paired intervals for their differences with SSBMF include zero (backup slide "B: Comparators"). EBMF at ranks 15 and 40 had lower concordance than the rank-5 SSBMF fit.
+
+<!-- Submitted Chapter 4, lines 298–340. -->
+:::
+
+## Programs 2 and 4 separate external survival when the cohorts are pooled {data-menu-title="Program survival" data-footer-part="Part III - Results"}
+
+<img class="fig-full" src="../../prelim-slides/figures/rashid_pooled_program_km.png" alt="Pooled external Kaplan–Meier curves for lower and higher Program 2 and Program 4 risk groups" style="max-height: 620px;">
+
+<div class="take-home" style="text-align: center;">Higher-risk groups had shorter survival for both programs. Schoenfeld tests indicate the hazard ratio changed over follow-up.</div>
+
+<p class="fig-note">616 patients and 414 deaths from five cohorts. Each cohort is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by cohort and unadjusted.</p>
+
+::: {.notes}
+[1.25 min | running 18.5]
+
+- Program 2 has a negative training coefficient, so its higher-risk group is the below-median group. Program 4 has a positive coefficient, so its higher-risk group is above the median.
+
+- Cohort-stratified log-rank p was below 0.001 for both programs. Hazard ratios for the higher-risk group were 1.49 (1.23 to 1.81) for Program 2 and 1.40 (1.15 to 1.70) for Program 4.
+
+- The Schoenfeld test of proportional hazards gave p = 0.033 for Program 2 and p = 0.008 for Program 4. The curves separate early and move closer after about 36 months, so the hazard ratio is an average over follow-up.
+
+- The intervals treat records as independent, and 47 donors are shared between the two PACA-AU cohorts, so they are somewhat too narrow. Program 5 is also adverse in training but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
+
+- Per-cohort curves are in the backup slides. Tests from `tools/make_fig_pooled_program_km.R`.
+:::
+
+## Program 2 was protective and Program 4 adverse in all five cohorts {data-menu-title="External hazard ratios" data-footer-part="Part III - Results"}
+
+<img class="fig-full" src="../../prelim-slides/figures/rashid_external_program_hr_boxed.png" alt="Unadjusted cohort-specific hazard ratios for matched SSBMF and EBMF programs, with Program 2 all below 1 and Program 4 all above 1" style="max-height: 770px;">
+
+<p class="fig-note">The boxes mark hazard ratios below 1 (Program 2) and above 1 (Program 4). Point estimates fall inside the box in all five cohorts. Three Program 2 intervals exclude 1. Each Cox regression includes one program score, with no other program or clinical covariate. The dashed line marks a hazard ratio of 1.</p>
+
+<p class="fig-note">SSBMF and EBMF estimates nearly overlap. The largest absolute difference is 0.00604 (Program 5, PACA-AU RNA-seq).</p>
+
+<!-- Saved rank-five loading comparison: rashid_program_hr_comparison.csv. -->
+
+::: {.notes}
+[1 min | running 19.5]
+
+- Three Program 2 intervals exclude one. For PACA-AU RNA-seq the upper limit is 0.998.
+
+- Program 4 points toward higher hazard in all five. Program 5 varies by cohort. These are unadjusted associations.
+
+<!-- Submitted Chapter 4, lines 894–915. -->
+:::
+
+## Program loadings are enriched for known pancreatic cancer expression signatures {data-menu-title="Gene-set enrichment" data-footer-part="Part III - Results"}
+
+<div style="display: flex; gap: 1em; align-items: center;">
+<img src="../../prelim-slides/figures/rashid_enrichment_nes.png" alt="Enrichment of published gene sets at the poles of Programs 2, 4 and 5" style="flex: 3.3; min-width: 0; max-height: 760px; object-fit: contain;">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 0.7em;">
+<div class="card" style="margin: 0; font-size: 0.74em; text-align: center;"><strong>Question</strong><div style="margin-top: 0.25em;">Do the programs align with known pancreatic cancer biology?</div></div>
+<div class="card navy" style="margin: 0; font-size: 0.74em; text-align: center;"><strong>NES (Normalized<br>Enrichment Score)</strong><div style="margin-top: 0.25em;">How strongly a gene set sits among a program's largest loadings: positive (red) at the positive pole, negative (blue) at the negative pole (Subramanian 2005)</div></div>
+<div class="card amber" style="margin: 0; font-size: 0.74em; text-align: center;"><strong>Takeaway</strong><div style="margin-top: 0.25em;">Program 2 contrasts classical-like genes (protective pole) with basal-like and EMT genes (adverse pole)</div></div>
+</div>
+</div>
+
+<p class="src">ADEX is aberrantly differentiated endocrine exocrine. Preranked gene set enrichment: Subramanian 2005, fgsea (Korotkevich 2016). Gene sets: Liberzon 2015 (Hallmark), Bailey 2016, Young 2026 (DeSurv).</p>
+
+::: {.notes}
+[1 min | running 20.5]
+
+- The colors give normalized enrichment scores from preranked gene set enrichment analysis using the signed loadings. The rows are Bailey, DeSurv and MSigDB Hallmark gene sets.
+
+- Program 2 is positively enriched for ADEX and the classical DeSurv signature, and negatively enriched for epithelial–mesenchymal transition and the basal-like signature. Its coefficient is negative, so the positive pole is the protective pole and the negative pole is the adverse one.
+
+- Program 4 and Program 5 have positive coefficients, so their positive poles are the adverse poles. Program 4 pairs ADEX (acinar and endocrine genes) at its adverse pole with allograft-rejection and interferon-γ signatures at its other pole, and it was survival-active in only three of five training folds. Program 5 pairs stromal/immune and mitotic signatures at its adverse pole.
+
+- The signs of the programs are arbitrary, so the poles are named after the fit. A positive NES places a gene set at the positive-loading pole.
+
+<!-- Submitted Chapter 4, lines 416–439 and saved programs_enrichment.csv. -->
+:::
+
+## Programs 2 and 4 each oppose two biologically distinct gene sets {data-menu-title="Signed loadings" data-footer-part="Part III - Results"}
+
+<img class="fig-full" src="../../prelim-slides/figures/rashid_programs_heatmap.png" alt="Selected positive and negative gene loadings for each of the five programs" style="max-height: 640px;">
+
+<p class="fig-note">Each block of columns holds a program’s largest positive &amp; negative gene loadings. Rows give every program’s loading on the top genes from all programs.</p>
+
+<div style="display: flex; gap: 2.2%; margin-top: 0.3em; font-size: 0.74em;">
+<div class="card" style="flex: 1; margin: 0; background: #E3EFF5; border: 2px solid #006878;"><div><strong>Program 2</strong></div><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (protective) is classical-like</li>
+<li>Negative pole (adverse) is basal-like and glycolytic</li></ul></div>
+<div class="card" style="flex: 1; margin: 0; background: #FBE9E4; border: 2px solid #B34226;"><div><strong>Program 4</strong></div><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (adverse) holds pancreatic digestive-enzyme genes</li>
+<li>Negative pole (protective) holds B-cell and other immune genes</li></ul></div>
+</div>
+
+::: {.notes}
+[0.75 min | running 21.25]
+
+- The heatmap shows both poles of each program. Color gives scaled loading. The first three rows are the survival-active programs, labeled protective or adverse by the sign of the training coefficient.
+
+- Read a signed program as a contrast between the genes at its positive and negative poles. The backup “B: Prior comparison” gives the prior comparison.
+
+<!-- Submitted Chapter 4, line 444 and original ranked loading construction. -->
+:::
+
+## Survival supervision helped in simulation when survival was strongly tied to a program {data-menu-title="Take-home" data-footer-part="Part III - Discussion"}
+
+<div class="take-home" style="margin-bottom: 0.3em;"><ul style="margin: 0; padding-left: 1.4em; text-align: left; color: #fff;"><li style="color: #fff;">SSBMF recovered a faint program when simulated survival was much stronger than in PDAC.</li><li style="color: #fff;">Both unsupervised and supervised PDAC fits found the same programs with similar concordance.</li></ul></div>
+
+<div class="cards two" style="margin-top: 0.4em; margin-bottom: 0.3em;">
+<div class="card"><h3>Simulation</h3><ul style="margin: 0; padding-left: 1.6em;"><li>Program carried 0.05% of expression variance</li><li>True-risk C of 0.95: SSBMF recovered it in 4 of 10 data sets, EBMF in 0 of 10</li><li>True-risk C of 0.69, the setting closest to PDAC: neither fit recovered it</li></ul></div>
+<div class="card navy"><h3>PDAC</h3><ul style="margin: 0; padding-left: 1.6em;"><li>Mean external C was 0.630 for SSBMF and 0.631 for EBMF</li><li>Program 2 hazard ratios below one in all five cohorts</li><li>Three of the five intervals excluded one</li></ul></div>
+</div>
+
+<div class="card amber" style="margin: 0;"><h3>Open item</h3>Identify a supervision weight that produces a survival-informed factorization with calibrated risk scores.</div>
+
+::: {.notes}
+[1.25 min | running 22.5]
+
+- The improvement in simulation required stronger survival than we see in these PDAC data.
+
+- At unit weight the two PDAC fits find nearly identical loadings and rank survival similarly.
+
+<!-- November 20 progress book and submitted Chapter 4, lines 292–340 and 894–915. -->
+:::
+
+## The proposed extension shares patient scores across expression and methylation {data-menu-title="Multimodal model" data-footer-part="Part III - Discussion"}
+
+<div style="font-size: 0.85em; margin: -0.3em 0 -0.2em;">
+
+$$
+\mathbf Y_n\approx \mathbf L\mathbf F_n^{\mathsf T},\qquad
+\mathbf Z=\sum_{n}\mathbf Y_n\mathbf F_n,\qquad
+\boldsymbol\eta=\mathbf Z\boldsymbol\beta
+$$
+
+</div>
+
+<p style="text-align: center; margin: 0 0 0.2em;">$n$ indexes data types; each modality has its own point-Laplace prior on the loadings.</p>
+
+<p style="text-align: center; margin: 0 0 0.5em;">Results are from matched TCGA expression and methylation, 144 patients.</p>
+
+<div class="cards two" style="margin-bottom: 0.4em;">
+<div class="card amber"><h3>Feature-count imbalance</h3><ul style="margin: 0; padding-left: 1.6em;"><li>10,000 CpG sites (from 182,934 eligible) against 2,218 genes</li><li>Methylation supplied 29&ndash;97% of shared-score precision across the five programs</li></ul></div>
+<div class="card navy"><h3>Methylation-specific program</h3><ul style="margin: 0; padding-left: 1.6em;"><li>One program recurred across site counts</li><li>Expression scores explained little of it (R&sup2; 0.06, 0.04)</li><li>Top gene sets: allograft rejection, TNF-&alpha; signaling</li></ul></div>
+</div>
+
+<div class="card" style="margin: 0; background: #E8F3E8; border: 2px solid #3E7D3E;"><strong>Prediction:</strong> held-out concordance did not improve with the addition of methylation data.</div>
+
+::: {.notes}
+[1 min | running 23.5]
+
+- Each data type has its own loadings and loading prior. Shared patient scores link the matrices. The proposal uses both projections in the survival risk score.
+
+- The combined fit used 2,218 genes and 10,000 CpG sites selected from 182,934 eligible sites. Methylation supplied 29% to 97% of score precision across the five programs. The share measures reconstruction precision. It does not measure explained variance or contribution to survival prediction. These program numbers are specific to the combined fit. Down-weighting methylation emptied its loading blocks before balancing the shared scores.
+
+- At 100,000 sites and at all eligible sites, the clearest methylation-specific program was almost unexplained by the five expression scores. Its strongest gene sets point to an immune component.
+
+- Canonical correlations, the held-out concordance table and the precision figure are in the backup slides.
+
+<!-- Submitted Chapter 4, lines 201–209, 453–482. -->
+:::
+
+## Survival must shape the factorization, and the two data types must be balanced {data-menu-title="Limitations and future work" data-footer-part="Part III - Discussion"}
+
+::: {.columns}
+::: {.column width="50%"}
+### Limitations
+
+- Survival changed the programs only when much stronger than in PDAC (true-risk C 0.86&ndash;0.95 in simulation, fit C 0.63&ndash;0.66 in PDAC).
+- At $w_S = 1$, survival supplies a small fraction of loading precision relative to expression.
+- Signed loadings are more difficult to interpret than additive nonnegative loadings; a nonnegative prior lowered training c-index by 0.023&ndash;0.085.
+- One training baseline hazard, no clinical covariates, and preliminary methylation results (144 TCGA patients).
+:::
+::: {.column width="50%"}
+### Future work
+
+- Strengthen survival&rsquo;s influence on the factorization.
+  - Choose the supervision weight by recovery, false-active programs and calibration.
+  - Re-select the number of programs at that weight.
+- Complete the expression and methylation model and relate shared and type-specific programs to survival.
+  - Balance 10,000 sites against 2,218 genes by weighting methylation only in shared scores or summarizing sites by region.
+:::
+:::
+
+::: {.notes}
+[1.25 min | running 24.75]
+
+- All simulations use one data-generating model. The cells where supervision moved the loadings had stronger survival than PDAC.
+
+- Loadings under the point-Laplace prior can take either sign, so each program sets the genes at its positive pole against those at its negative pole. That is harder to read than the additive gene sets a nonnegative factorization gives. We kept point-Laplace because the nonnegative point-exponential prior lowered cross-validated training concordance by 0.023 to 0.085 under every input we tried. The comparison is in the backup slides.
+
+- We will choose the supervision weight by checking recovery, false activity and calibration. At the chosen weight, we will repeat the rank search to determine how many programs the fit supports.
+
+- To balance methylation and expression, we can weight methylation only in the score update and preserve information about each site&rsquo;s loading. Regional summaries would instead reduce the feature count. Once we can interpret shared and assay-specific programs, we will relate them to survival.
+
+<!-- Submitted Chapter 4, lines 193–213, 499 and 496–515; Appendix lf-prior. R package line moved to notes/2026-12-02-trimmed-material.md. -->
+:::
+
+<!-- PRELIM-BACKUP-START: Part III backup slides follow; the combined deck adds one divider before them. -->
+
+## Backup &middot; Joint supervised fitting allows survival to inform the factorization {.backup-slide data-menu-title="B: Two-step versus joint fitting" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/two-step-vs-joint.svg" alt="Two-step EBMF learns gene loadings F from expression alone, then Cox uses projected expression YF with F fixed. Joint SSBMF fits the expression and Cox survival terms together, so both contribute to the estimate of F." style="display:block;margin:0 auto;width:1610px;max-width:100%;height:auto">
+
+<p class="box" style="box-sizing:border-box;width:94%;margin:0.35em auto 0;text-align:center">Survival supervision can help recover prognostic programs that explain little expression variance.</p>
+
+::: {.notes}
+- In the two-step approach, empirical Bayes matrix factorization (EBMF) learns the gene loadings F from expression alone. The Cox regression then uses the projection YF and estimates β with F fixed.
+
+- Survival-supervised Bayesian matrix factorization (SSBMF) fits the expression reconstruction and the Cox survival model in one objective. The joint fit shown here is the YF-based formulation used in this talk. Both rows use the same expression matrix and survival vectors. In the joint fit, the Cox term can change the shared loadings F and therefore the projected scores YF.
+
+- A program can have a strong association with survival and explain little expression variance. Survival can help recover that program by influencing which loadings the joint model learns. The simulation later shows where this happens.
+
+<!-- Adapted from Two-step versus joint fitting in the SSBMF Progress Notebook. See Wang and Stephens (2021) for EBMF. -->
+:::
+
+## Backup &middot; CAVI updates one block at a time and carries loading uncertainty into $\beta$ {.backup-slide data-menu-title="B: Coordinate ascent" data-footer-part="Backup - Part III"}
+
+<p style="font-size: 0.92em; margin: 0.2em 0;">Coordinate ascent variational inference (CAVI) updates one block ($\beta_k$, $\mathbf l_k$ for all patients, or $f_{jk}$ of one gene) of the approximate posterior $q$ at a time.</p>
+
+::: {style="font-size: 0.72em;"}
+$$
+\underbrace{\text{Cox quadratic approximation}}_{\text{once per sweep}}\ \longrightarrow\ \underbrace{\beta_k\ \longrightarrow\ \mathbf l_k\ \longrightarrow\ \mathbf f_k}_{\text{update each program }k}\ \longrightarrow\ \underbrace{\boldsymbol\tau\ \longrightarrow\ \text{rescale}}_{\text{end of sweep}}
+$$
+:::
+
+::: {style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.5em;"}
+
+::: {.card style="flex: 1; margin: 0; font-size: 0.78em;"}
+**Updated**
+
+- The variational posteriors $q$ for $\beta_k$, $\mathbf l_k$ and $\mathbf f_k$ of each program
+- Each program is rescaled so that $\mathbf Y\,\mathbb E[\mathbf f_k]$ has standard deviation 1
+:::
+
+::: {.card .navy style="flex: 1; margin: 0; font-size: 0.78em;"}
+**Fixed**
+
+- Second-order expansion of the Cox partial log-likelihood around the current $\boldsymbol\eta$ (diagonal Hessian), within each sweep
+- Each update is a normal-means problem
+:::
+
+::: {.card style="flex: 1; margin: 0; font-size: 0.78em;"}
+**Estimated**
+
+- Prior parameters $\pi_0$, $\lambda$ and $\sigma_k^2$, by empirical Bayes at the end of each sweep
+- Noise precisions $\boldsymbol\tau$, in closed form
+:::
+
+:::
+
+<div class="card amber" style="display: flex; align-items: center; justify-content: center; gap: 2.5em; margin: 0.5em 0 0; font-size: 0.95em;">
+<div style="font-size: 0.85em;">$\displaystyle\mathbb E[z_{ik}^2]=\bar z_{ik}^2+\sum_j y_{ij}^2\operatorname{Var}(f_{jk})$</div>
+<div style="text-align: center;"><b>The coefficient update uses both the expected projection and its uncertainty</b><br><span style="font-size: 0.8em;">($z_{ik}=\sum_j y_{ij}f_{jk}$ is the projection of patient $i$ onto program $k$, and $\bar z_{ik}$ is its mean)</span></div>
+</div>
+
+<p class="fig-note">**Convergence:** fitting stops when the relative change in the ELBO falls below $10^{-5}$ after more than five sweeps, or after 300 sweeps.</p>
+
+::: {.notes}
+- Coordinate ascent variational inference maximizes the ELBO one block at a time. The fit starts from a truncated singular value decomposition. Within a sweep we update each program's coefficient, then its scores, then its loadings, and finish with the noise precisions and a rescaling of each program.
+
+- The Cox partial log-likelihood is replaced at each sweep by a second-order expansion around the current linear predictor, with a diagonal Hessian. That expansion stays fixed within the sweep, and each update then becomes a normal-means problem, which we solve with the ebnm package. A normal-means problem estimates a set of means that are observed with Gaussian noise, under a prior on the means. This is the same building block that empirical Bayes matrix factorization uses.
+
+- Taking expectations under q, the expansion contributes the variance of the projection as well as its mean. The squared projection therefore includes the loading variance, which brings the loading uncertainty into the coefficient estimate. The evaluated ELBO can fall slightly between sweeps, since the expansion and the priors are refit each sweep.
+
+- Fitting stops when the relative change in the ELBO falls below 10 to the minus 5 after more than five sweeps, or after 300 sweeps.
+
+<!-- Submitted Chapter 4, Priors and Variational Inference section, and Appendix app:vi. -->
+:::
+
+## Backup &middot; The coefficient update uses the loading second moment {.backup-slide data-menu-title="B: Coefficient update" data-footer-part="Backup - Part III"}
+
+$$
+\begin{gathered}
+\mathbb E[z_{ik}^2]=\bar z_{ik}^2+\sum_j y_{ij}^2\operatorname{Var}(f_{jk}) \\
+\ell(\boldsymbol\eta)\approx
+\ell(\boldsymbol\eta_0)+\mathbf g^{\mathsf T}(\boldsymbol\eta-\boldsymbol\eta_0)
+-\tfrac12(\boldsymbol\eta-\boldsymbol\eta_0)^{\mathsf T}\mathbf W
+(\boldsymbol\eta-\boldsymbol\eta_0)
+\end{gathered}
+$$
+
+::: {.notes}
+- Use for the derivation. The working Cox curvature is diagonal and drops the squared-risk-set-denominator term. The expected square of a projection adds its variance to the square of its mean.
+
+<!-- Submitted Chapter 4, lines 556–583. -->
+:::
+
+## Backup &middot; Large fixed weights reach the sweep limit {.backup-slide data-menu-title="B: Sweep limit" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/chapter_convergence.png" alt="Large fixed weights reach the sweep limit in simulation" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+<p class="fig-note">All three variance-share series coincide where their lines overlap.</p>
+
+::: {.notes}
+- Use when asked why we did not simply increase the fixed weight. At weights of 40 and above the simulation fits reached the 300-sweep limit.
+
+<!-- Submitted Chapter 4 fixed-weight simulation. -->
+:::
+
+## Backup &middot; Expression is screened and standardized within each cohort before fitting {.backup-slide data-menu-title="B: Expression preprocessing" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_preprocessing.png" alt="Two lanes read left to right. Training cohorts: log-transform, screen 3,000 genes per cohort, intersect to 2,218 genes, standardize. External cohorts: log-transform, standardize, filter to the 2,218 training genes, and set missing genes to 0" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+<div class="take-home">Gene selection and scaling use expression only, never survival.</div>
+
+::: {.notes}
+- We log-transform RNA-seq once. Within each training cohort, we rank genes by mean and variance, add their ranks, and retain the genes with the smallest sums. We use their intersection in both cohorts and standardize expression within each cohort.
+
+- Every external cohort uses the same genes. Zero represents the cohort mean after standardization, which is what we assign to genes absent from a cohort.
+
+- External cohorts are processed the same way, except that they do not choose genes. Each is log-transformed where needed and standardized within its own cohort, which makes a patient's score relative to the other patients in that cohort. We then keep the 2,218 training genes. Any gene missing from a cohort is set to zero, the standardized cohort mean, so it contributes nothing to the projection.
+
+- In the screen, rank 1 is the highest mean and the highest variance, so we keep genes that rank high on both. Both rankings use expression only.
+
+- The model uses one baseline hazard for the two training cohorts.
+
+<!-- Submitted Chapter 4, lines 111–113 and 170. -->
+:::
+
+## Backup &middot; A nonnegative point-exponential prior lowered training concordance {.backup-slide data-menu-title="B: Prior comparison" data-footer-part="Backup - Part III"}
+
+**Rank 7 · Five-fold training cross-validation**
+
+::: {.full-model-table}
+| Prior and input | Mean C | Paired difference (SE) | Folds converged | Cohort correlation |
+|:------------------------------------------|--------:|--------------------:|---------------:|-----------------:|
+| Point-Laplace, within-cohort z-scores | 0.658 | Reference | 3/5 | 0.05 |
+| Point-exponential, divided by within-cohort SD | 0.573 | −0.085 (0.031) | 0/5 | 0.998 |
+| Point-exponential, divided by SD with cohort strata | 0.628 | −0.030 (0.015) | 0/5 | 0.998 |
+| Point-exponential, shifted z-scores | 0.635 | −0.023 (0.008) | 1/5 | 0.05 |
+| Point-exponential, within-patient ranks | 0.615 | −0.043 (0.016) | 0/5 | 1.000 |
+:::
+
+**Rank 5 ·** Mean C was 0.519 for point-exponential on expression divided by its within-cohort SD and 0.655 for point-Laplace on z-scores.
+
+<p class="fig-note">Divided by SD: expression divided by its within-cohort standard deviation without centering, which keeps every value nonnegative but leaves the cohort difference in mean expression. Concordance compares patients within the same cohort. Differences are paired across folds. In simulation both priors recovered the planted program in 10 of 10 data sets at the three larger shares. At a share of 0.05%, point-exponential recovered it in 8 of 10 data sets against 5 of 10 for point-Laplace, and it marked more false-active programs. Cohort correlation is the largest absolute correlation between a program’s training scores and cohort membership.</p>
+
+::: {.notes}
+- Use when asked why we chose signed loadings or a nonnegative prior. The point-exponential prior keeps every score and loading nonnegative, as in DeSurv, and needs nonnegative input. Under every input it had lower training concordance than point-Laplace with z-scores. Cohort centering puts expression on a common scale with negative and positive values. The signed fit gives better concordance in these comparisons, at the cost of reading each program as a contrast between two gene sets.
+
+- Dividing by the within-cohort SD without centering is the simplest way to get nonnegative input on a common scale. It keeps the cohort difference in mean expression, and the cohort-correlation column shows a program picking that difference up. Shifted z-scores bring each gene’s minimum to zero. Within-patient ranks are divided by the within-cohort SD. When we left expression uncentered, one program nearly reproduced cohort membership.
+
+- In simulation the point-exponential prior recovered the faintest planted program more often, but it flagged more programs as survival-active that matched no planted program.
+
+<!-- Appendix lf-prior, Tables lf-prior-sim and lf-prior-real. Submitted Chapter 4, lines 499, 795 and 817–835. Rank-five inputs: docs/findings/2026-11-12-training-cv-redo-findings.md. -->
+:::
+
+## Backup &middot; Paired gains by survival setting {.backup-slide data-menu-title="B: Paired gains" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_near_threshold_gain.png" alt="Rank-five paired validation concordance gains and recovery counts by survival association and expression share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:780px!important;object-fit:contain">
+
+<p class="fig-note">The dashed line marks no concordance difference.</p>
+
+::: {.notes}
+- Use for repeat-to-repeat variation in the rank-five simulation.
+
+<!-- November 20 progress book and rank-five cell summary. -->
+:::
+
+## Backup &middot; Recovery counts by variance share and survival setting {.backup-slide data-menu-title="B: Recovery counts" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_threshold_recovery.png" alt="Counts of replicates recovering the planted prognostic program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+::: {.notes}
+- At the smallest share, SSBMF recovery was zero, zero, three, and four out of ten. EBMF had zero in all four settings. At larger shares both arms recovered the program in eight to ten of ten data sets.
+
+- Recovery requires absolute loading correlation of at least 0.7, the correct direction, and a coefficient at least 1.96 posterior standard deviations from zero for SSBMF or 1.96 Cox standard errors for EBMF.
+
+<!-- Rank-five cell_summary.csv; submitted Chapter 4, line 119 (recovery rule). -->
+:::
+
+## Backup &middot; Loading correlation by variance share and survival setting {.backup-slide data-menu-title="B: Loading correlations" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_near_threshold_loading_r.png" alt="Median absolute correlation with the planted loading vector at each survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+<p class="fig-note">Dashed line marks |r| = 0.7. Recovery also requires a survival-active coefficient with the correct sign (Chapter 4, line 119).</p>
+
+::: {.notes}
+- At 0.05%, the SSBMF median correlation rises from 0.228 through 0.299 and 0.433 to 0.540.
+
+- The EBMF median is 0.102 throughout. The expression matrix is the same across survival settings and EBMF uses expression alone.
+
+- At the larger shares both methods give much higher correlations.
+
+<!-- Rank-five metrics.csv, abs_r; November 20 progress book. -->
+:::
+
+## Backup &middot; A cross-validated weight matched the two-step fit in simulation {.backup-slide data-menu-title="B: CV weight" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_cv_weight_sim.png" alt="Validation concordance, median calibration slope, converged fits and weight chosen by cross-validation against the supervision weight in four simulation cells" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:800px!important;object-fit:contain">
+
+<p class="fig-note">Cross-validated-weight simulation, fit from rank 7, 10 datasets per cell, 2,000 genes. The orange line is the matched two-step fit on the same data.</p>
+
+::: {.notes}
+- Each column is a simulation cell. The weight chosen by cross-validation grew with the strength of the planted program: 1 or 2 in the weakest cells, 5 at 1% variance and 10 at 5%.
+- At the chosen weight, recovery equaled the two-step fit's in every cell. Validation concordance was equal in the two stronger cells and higher by 0.003 to 0.007 in the two weakest.
+- Weights of 20 and 50 reached the sweep limit in most fits, and the cross-validation rule avoided them.
+- Median calibration slopes at the chosen weight stayed above those of the two-step fit (1.24 to 1.45 against 0.96 to 1.16 in the strong-survival cells).
+- This study was fit from rank 7 and is not the rank-5 analysis used elsewhere in the deck.
+
+<!-- Chapter 4 Appendix app:sim-cv, Table tab:strength panel A, Figure sup_sim_weight_s13; results/benchmark_sim/outputs/yfb_supervision_strength_2026-11-05. -->
+:::
+
+## Backup &middot; A fixed weight of 5 lost the near-threshold program in the mixed-signal simulation {.backup-slide data-menu-title="B: Mixed signal" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_mixed_signal_sim.png" alt="Absolute loading correlation and validation concordance for the two-step fit and the joint fit at weights 1 and 5, for a strong and a near-threshold planted program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:800px!important;object-fit:contain">
+
+<p class="fig-note">Mixed-signal simulation, fit from rank 7, 10 datasets. Two prognostic programs with equal coefficients (5% and 0.1% of expression variance).</p>
+
+::: {.notes}
+- Two prognostic programs with equal coefficients were planted, one with 5% of the expression variance and one with 0.1%. The true predictor had a validation concordance of about 0.74.
+- Every fit recovered the strong program in 10 of 10 datasets.
+- The two-step fit and the joint fit at weight 1 recovered the near-threshold program in 9 of 10 datasets, with mean validation concordance of 0.731 and 0.735. The joint fit at weight 5 recovered it in 2 of 10, with mean concordance of 0.667.
+- This study was fit from rank 7.
+
+<!-- results/benchmark_sim/outputs/prompt7_desurv_style/mixed_simulation.csv; Chapter 4 line 727. -->
+:::
+
+## Backup &middot; The submitted seven-program simulation shows the same pattern {.backup-slide data-menu-title="B: Rank 7 simulation" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_near_threshold_k7.png" alt="Results from the submitted simulation initialized with seven programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+<p class="fig-note">SSBMF, weight 5 uses a fixed survival supervision weight of w<sub>S</sub> = 5. Panels show the observed true-risk C range at rank seven. The dashed line marks equal validation C.</p>
+
+::: {.notes}
+- Use if asked how the rank-five rerun relates to the submitted chapter. The strongest setting and smallest share gave five recoveries versus zero, with concordance gain 0.156.
+
+<!-- Submitted Chapter 4, line 717. -->
+:::
+
+## Backup &middot; Survival contributes different shares of loading precision {.backup-slide data-menu-title="B: Precision in simulation" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/chapter_sim_precision.png" alt="Survival contributes different shares of loading precision" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+- Use to compare the roughly 0.01–0.20 share in simulation with the median share near one part per million in PDAC.
+
+<!-- Submitted Chapter 4, lines 101, 229 and 292. -->
+:::
+
+## Backup &middot; At w<sub>S</sub> = 1, SSBMF ranked well but understated risk differences {.backup-slide data-menu-title="B: Simulation calibration" data-footer-part="Backup - Part III"}
+
+::: {.card style="margin: 0.2em 0 0.5em; font-size: 0.85em;"}
+**Calibration slope:** the coefficient from a Cox model of validation survival on the risk score. A slope of 1 means score differences match the hazard differences seen in the data. A slope above 1 means the observed hazard differences were larger than the scores imply, so the scores are too close together.
+:::
+
+| Planted share of expression variance | SSBMF median calibration slope (w<sub>S</sub> = 1) | EBMF median calibration slope |
+|:---|---:|---:|
+| 0.25% | 1.45 | 1.16 |
+| 1% | 2.16 | 1.10 |
+| 5% | 3.23 | 0.96 |
+
+<div class="take-home" style="text-align: center; font-size: 0.88em;">Validation C was 0.94 to 0.99, so the ranking was accurate. The joint coefficient update shrinks the coefficients, which compresses the scores.</div>
+
+<p class="fig-note">The fixed-weight SSBMF simulation and the EBMF comparison use the same generator. The EBMF estimates come from the cross-validated-weight study (Chapter 4, lines 229 and 234–246).</p>
+
+::: {.notes}
+- The calibration slope comes from a Cox model of validation survival on the risk score. A slope of 1 means that score differences match the hazard differences in the data. A slope above 1 means the observed hazard differences were larger than the scores imply.
+
+- In the fixed-weight simulation at w<sub>S</sub> = 1, SSBMF had median slopes of 1.45, 2.16, and 3.23 across the three variance shares, compared with 0.96 to 1.16 for EBMF followed by Cox.
+
+- The ranking was still accurate, with validation concordance of 0.94 to 0.99, so only the scale of the scores was affected. Chapter 4 attributes the compression to the joint coefficient update, which shrinks each coefficient under a Normal prior with an estimated variance.
+
+- The slope matters when choosing a weight, because a weight that improves concordance could still leave the scores poorly scaled.
+
+<!-- Submitted Chapter 4, lines 229 and 243–246. -->
+:::
+
+## Backup &middot; Training cross-validation gives similar concordance {.backup-slide data-menu-title="B: Training concordance" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_training_cv.png" alt="Training cross-validation gives similar concordance" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+- Use for training CV. Mean C was 0.660 for SSBMF and 0.656 for EBMF, a difference of 0.004 with standard error 0.004.
+
+<!-- Submitted Chapter 4, lines 286–292. -->
+:::
+
+## Backup &middot; External concordance by cohort {.backup-slide data-menu-title="B: External concordance" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_external_table.png" alt="External concordance by cohort" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:760px!important;object-fit:contain">
+
+::: {.notes}
+- Use to discuss a particular external cohort.
+
+<!-- Submitted Chapter 4, Table tab:supervised-external. -->
+:::
+
+## Backup &middot; DeSurv, elastic-net Cox and PurIST have similar external concordance to SSBMF {.backup-slide data-menu-title="B: Comparators" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/rashid_comparators.png" alt="Concordance of SSBMF and published or expression-based comparators" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:600px!important;object-fit:contain">
+
+<p class="fig-note" style="text-align: left; line-height: 1.35;">All models trained on the same 273 patients.<br><strong>DeSurv:</strong> nonnegative matrix factorization with a Cox loss, run with the authors' software and settings at rank 3 (Young 2026)<br><strong>Elastic-net Cox:</strong> penalized Cox regression on all 2,218 genes; cross-validation selected a pure ridge penalty (Simon 2011)<br><strong>PurIST:</strong> published single-sample subtype classifier, entered as a Cox fit on its basal-like probability (Rashid 2020)</p>
+
+::: {.notes}
+- Moved from the main deck (2026-12-02). Mean concordance was 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST. The paired intervals for their differences with SSBMF include zero.
+
+- The larger-rank EBMF comparisons at 15 and 40 had lower concordance.
+
+<!-- Submitted Chapter 4, lines 350–369. -->
+:::
+
+## Backup &middot; A training cutpoint on the SSBMF risk score separates external survival {.backup-slide data-menu-title="B: Pooled risk-score survival" data-footer-part="Backup - Part III"}
+
+<div style="display: flex; gap: 1.2em; align-items: center;">
+<img src="../../prelim-slides/figures/rashid_pooled_risk_km.png" alt="Pooled external Kaplan–Meier curves for lower and higher SSBMF risk groups" style="flex: 2; min-width: 0; max-height: 740px; object-fit: contain;">
+<div style="flex: 1;"><div class="card" style="margin: 0 0 0.6em; font-size: 0.8em; line-height: 1.35;"><strong>Cutpoint:</strong> 0.618 training SD, set on training data and applied to every cohort<br><strong>Log-rank:</strong> tests whether the two survival curves differ<br><strong>Schoenfeld:</strong> tests whether the hazard ratio stays constant over follow-up</div><div class="take-home" style="text-align: center; font-size: 0.85em;">Higher-risk patients had shorter survival: hazard ratio 1.69 (1.34 to 2.14).</div></div>
+</div>
+
+<p class="fig-note">616 patients and 414 deaths from five cohorts. Log-rank test and hazard ratio are stratified by cohort and unadjusted. Per-cohort curves are in the next backup slide.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02).
+
+- The risk score is the sum of the five program scores weighted by their training coefficients. The cutpoint maximized the log-rank statistic on out-of-fold training scores and marked 59 of 273 training patients as higher risk.
+
+- Expression is standardized within each cohort, so a high-risk label marks a score that is high within its cohort and the share above the cutpoint depends on each cohort's case mix.
+
+- Stratified log-rank p was below 0.001. The Schoenfeld test gave p = 0.023, so the hazard ratio is an average over follow-up. With confidence intervals that account for repeated donors, the hazard ratio was 1.69 (1.31 to 2.18).
+
+- The hazard ratio exceeded one in four of the five cohorts (backup slide "B: Fixed-cutpoint survival").
+:::
+
+## Backup &middot; A training cutpoint separates external risk groups in most cohorts {.backup-slide data-menu-title="B: Fixed-cutpoint survival" data-footer-part="Backup - Part III"}
+
+<img class="fig-full" src="../../prelim-slides/figures/rashid_fixed_km.png" alt="Landscape external Kaplan–Meier curves for the fixed SSBMF training cutpoint" style="max-height: 845px;">
+
+<p class="fig-note">The same cutpoint, 0.618 training SD of the overall SSBMF risk score, defines risk groups in every external cohort.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02).
+
+- The cutpoint was 0.618 training standard deviations. It marked 59 of 273 training patients and 128 of 616 external records as high risk.
+
+- The high-risk hazard ratio exceeded one in four of the five cohorts.
+
+<!-- Submitted Chapter 4, lines 375–382. -->
+:::
+
+## Backup &middot; Program 2 risk groups use each external cohort’s median {.backup-slide data-menu-title="B: Program 2 survival" data-footer-part="Backup - Part III"}
+
+<img class="fig-full" src="../../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external cohorts" style="max-height: 845px;">
+
+<p class="fig-note">Split at each cohort’s median score. The higher-risk group lies in the adverse direction of the training coefficient. For Program 2, that is the below-median group.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02); per-cohort version of the pooled Program 2 curves.
+
+- These unadjusted curves split patients at the median Program 2 score within each external cohort. The high-risk group has lower Program 2 scores, the adverse direction of the training coefficient.
+
+- Higher Program 2 scores had a protective association in Dijk, Moffitt, PACA-AU array, PACA-AU RNA-seq, and Puleo in the separate continuous-score models.
+
+<!-- Submitted Chapter 4, lines 894–921 and sup_external_km_program_2_median_k5.pdf. -->
+:::
+
+## Backup &middot; Program 4 and 5 survival by external cohorts {.backup-slide data-menu-title="B: Program 4 and 5 survival" data-footer-part="Backup - Part III"}
+
+<img class="fig-full" src="../../prelim-slides/figures/rashid_program45_median_km.png" alt="Median-split external survival curves in panels headed Program 4 and Program 5" style="max-height: 845px;">
+
+<p class="fig-note">Split at each cohort’s median score. The higher-risk group lies in the adverse direction of the training coefficient.</p>
+
+::: {.notes}
+- Use to discuss the two other survival-active programs. These unadjusted curves use each cohort's median program score.
+
+<!-- Submitted Chapter 4, external program risk curves. -->
+:::
+
+## Backup &middot; Enrichment for survival-active programs {.backup-slide data-menu-title="B: Enrichment detail" data-footer-part="Backup - Part III"}
+
+| Program | Positive pole | NES | Negative pole | NES |
+|---|---|---:|---|---:|
+| 2 | Bailey ADEX | 3.56 | Hallmark epithelial–mesenchymal transition | −2.88 |
+| 2 | DeSurv D1 classical tumor | 2.67 | DeSurv D3 basal-like tumor | −2.49 |
+| 4 | Bailey ADEX | 2.75 | Hallmark allograft rejection | −2.40 |
+| 4 | Reactome pancreatic acinar cell lineage | 2.42 | Hallmark interferon gamma response | −2.14 |
+| 5 | DeSurv D2 proCAF stroma | 2.78 | Hallmark epithelial–mesenchymal transition | −2.26 |
+| 5 | Hallmark mitotic spindle | 2.49 | DeSurv D1 classical tumor | −1.89 |
+
+<p class="fig-note">All adjusted <i>p</i>-values are below 0.001.</p>
+
+::: {.notes}
+- Use for the two strongest sets at each pole. NES is normalized enrichment score. False discovery rates are controlled within each program.
+
+<!-- Submitted Chapter 4, Table tab:enrichment. -->
+:::
+
+## Backup &middot; Program scores correlate with published subtype signatures {.backup-slide data-menu-title="B: Signature correlations" data-footer-part="Backup - Part III"}
+
+| Program | Published signature | Training Spearman ρ | External range |
+|---|---|---:|---:|
+| 2 | Moffitt basal-like | −0.68 | −0.74 to −0.69 |
+| 4 | Bailey ADEX | 0.73 | 0.50 to 0.77 |
+| 4 | Collisson exocrine-like | 0.73 | 0.47 to 0.75 |
+| 4 | Bailey immunogenic | −0.29 | −0.63 to −0.12 |
+| 5 | DeSurv D2 proCAF stroma | 0.18 | −0.08 to 0.14 |
+
+::: {.notes}
+- Use when asked how the program scores align with published subtypes. We average standardized expression across the available genes for each signature and correlate those averages with program scores.
+
+<!-- Submitted Chapter 4, line 449. -->
+:::
+
+## Backup &middot; Programs 2 and 4 each contrast two sets of genes {.backup-slide data-menu-title="B: Program 2 and 4 poles" data-footer-part="Backup - Part III"}
+
+<img class="fig-full" src="../../prelim-slides/figures/rashid_program_loadings_p2_p4.png" alt="Top ten genes at each pole of Programs 2 and 4, as loadings divided by the largest absolute loading" style="max-height: 600px;">
+
+<div style="display: flex; gap: 2.2%; margin-top: 0.3em; font-size: 0.74em;">
+<div class="card amber" style="flex: 1; margin: 0;"><strong>Program 2</strong><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (protective) is classical-like</li>
+<li>Negative pole (adverse) is basal-like and glycolytic</li></ul></div>
+<div class="card amber" style="flex: 1; margin: 0;"><strong>Program 4</strong><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (adverse) holds pancreatic digestive-enzyme genes</li>
+<li>Negative pole (protective) holds B-cell and other immune genes</li></ul></div>
+</div>
+
+::: {.notes}
+Moved from the main deck (2026-12-02); redundant with the signed-loadings heatmap. Use when asked which genes define each pole.
+
+- Each program is a contrast between two sets of genes, and its sign is arbitrary, so the poles are named after what the fit shows. The bars give each gene's loading divided by the largest absolute loading in that program, for the ten genes with the largest loadings at each pole.
+
+- The Program 2 coefficient is −0.372 per training standard deviation, so its positive pole is protective. That pole has ADEX enrichment 3.56 and classical DeSurv enrichment 2.67. The negative pole is the adverse one, with epithelial–mesenchymal transition enrichment −2.88 and basal-like DeSurv enrichment −2.49; its top genes include glycolysis genes (LDHA, PGK1, ENO2, SLC2A1). The Moffitt basal score has Spearman correlation −0.68.
+
+- The Program 4 coefficient is 0.209, so its positive pole is adverse. That pole is made of pancreatic digestive-enzyme genes (the trypsin, elastase and carboxypeptidase families), the acinar genes behind the ADEX enrichment. The negative pole is protective and holds B-cell and other immune genes.
+
+- Programs 4 and 5 were active in three and two of the five training folds.
+
+<!-- Submitted Chapter 4, lines 386–449. -->
+:::
+
+## Backup &middot; Matched TCGA fits: shared variation and held-out concordance {.backup-slide data-menu-title="B: Matched TCGA" data-footer-part="Backup - Part III"}
+
+The first two canonical correlations between methylation and expression scores were 0.90&ndash;0.92 and 0.85&ndash;0.88.
+
+| Fit | Mean held-out C | Difference from expression (SE) |
+|:---|---:|---:|
+| Expression alone | 0.591 | — |
+| Methylation alone | 0.545 | — |
+| Both, separate priors | 0.531 | −0.060 (0.024) |
+| Both, pooled prior | 0.536 | −0.055 (0.030) |
+
+<p class="fig-note">Three expression folds stopped at 300 sweeps. Refit to convergence, expression C was 0.582 versus 0.50–0.55 for methylation alone across site counts. These comparisons are descriptive. CpG selection and imputation used all 144 patients.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02).
+
+- The correlations are from an in-sample comparison of ranked scores across the methylation fits.
+
+- The prediction comparison is descriptive. It used matched patients on the same folds, and site screening and imputation preceded the fold split.
+
+<!-- Submitted Chapter 4, lines 453–476. -->
+:::
+
+## Backup &middot; Methylation supplied over 80% of shared-score precision in three programs {.backup-slide data-menu-title="B: Shared-score precision" data-footer-part="Backup - Part III"}
+
+<img src="../../prelim-slides/figures/chapter_methylation_precision.png" alt="Share of shared-score precision from each data type by program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+<p class="fig-note">Across the five programs, methylation contributed 29–97% of shared-score precision with 10,000 sites and 2,218 genes. The bars measure reconstruction precision. Combined-fit program numbers refer to a separate factorization.</p>
+
+::: {.notes}
+Moved from the main deck (2026-12-02).
+
+- Methylation supplied 29% to 97% of score precision across the five programs with 10,000 sites and 2,218 genes.
+
+- The share measures reconstruction precision. It does not measure explained variance or contribution to survival prediction. These program numbers are specific to the combined fit. Down-weighting methylation emptied its loading blocks before balancing the shared scores.
+
+<!-- Submitted Chapter 4, line 482. -->
+:::
+
