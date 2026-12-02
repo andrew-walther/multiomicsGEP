@@ -430,9 +430,17 @@ $$
 
 ## The largest concordance gains occur with strong survival {data-menu-title="Concordance gains" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_near_threshold_paired_c.png" alt="Paired external concordance for SSBMF and EBMF fits by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_near_threshold_paired_c.png" alt="Paired validation concordance for SSBMF and EBMF in each simulated dataset, by survival strength, with the realistic-survival cloud and the 0.05% very-strong points outlined" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:600px!important;object-fit:contain">
 
-<p class="fig-note">The dashed diagonal marks equal concordance for SSBMF and EBMF.</p>
+::: {style="display: flex; gap: 1.2em; margin-top: 0.4em; font-size: 0.8em;"}
+::: {.card style="flex: 1; margin: 0;"}
+**Interpretation:** each point represents a simulated dataset. Points above the diagonal had higher validation C with SSBMF than with EBMF, suggesting a benefit from supervision.
+:::
+
+::: {.card style="flex: 1; margin: 0;"}
+**Finding:** with realistic survival (left), SSBMF has no current advantage over EBMF. With very strong survival signal, SSBMF gains the most with the 0.05% variance programs (right). SSBMF had higher validation C in 29 of 30 datasets.
+:::
+:::
 
 ::: {.notes}
 [1.5 min | running 16]
