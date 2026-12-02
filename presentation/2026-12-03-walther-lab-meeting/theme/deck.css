@@ -178,3 +178,10 @@
    across the main talk (trial, as in the August 27 deck). */
 .reveal .progress { z-index: 40; height: 6px; background: rgba(255, 255, 255, 0.18); bottom: 0; }
 .reveal .progress span { background: var(--unc-carolina-blue); }
+
+.reveal section[data-menu-title="Expression model and priors"] table td,
+.reveal section[data-menu-title="Expression model and priors"] table th { padding: 0.18em 0.6em; text-align: left; }
+.reveal section[data-menu-title="Expression model and priors"] table { table-layout: fixed; }
+.reveal section[data-menu-title="Expression model and priors"] table col:nth-child(1) { width: 17% !important; }
+.reveal section[data-menu-title="Expression model and priors"] table col:nth-child(2) { width: 19% !important; }
+.reveal section[data-menu-title="Expression model and priors"] table col:nth-child(3) { width: 64% !important; }
