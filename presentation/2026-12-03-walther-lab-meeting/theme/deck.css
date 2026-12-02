@@ -196,3 +196,6 @@
 
 /* Coordinate ascent slide: white text in the navy take-home box. */
 .reveal section[data-menu-title="Coordinate ascent"] .take-home p { color: #fff; margin: 0; }
+
+/* Preprocessing slide: white text in the navy take-home box. */
+.reveal section[data-menu-title="Expression preprocessing"] .take-home p { color: #fff; margin: 0; }

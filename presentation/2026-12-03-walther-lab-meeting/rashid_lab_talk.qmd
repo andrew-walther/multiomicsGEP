@@ -356,7 +356,9 @@ $$
 
 ## Expression is screened and standardized within each cohort before fitting {data-menu-title="Expression preprocessing" data-footer-part="Methods"}
 
-<img src="../prelim-slides/figures/rashid_preprocessing.png" alt="Log RNA-seq once, screen 3,000 genes per training cohort, retain 2,218 common genes, standardize within cohort, and zero-fill absent validation genes" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_preprocessing.png" alt="Two lanes read left to right. Training cohorts: log-transform, screen 3,000 genes per cohort, intersect to 2,218 genes, standardize. External cohorts: log-transform, standardize, filter to the 2,218 training genes, and set missing genes to 0" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+
+<div class="take-home">Gene selection and scaling use expression only, never survival.</div>
 
 ::: {.notes}
 [1 min | running 12]
@@ -364,6 +366,10 @@ $$
 - We log-transform RNA-seq once. Within each training cohort, we rank genes by mean and variance, add their ranks, and retain the genes with the smallest sums. We use their intersection in both cohorts and standardize expression within each cohort.
 
 - Every external series uses the same genes. Zero represents the cohort mean after standardization, which is what we assign to genes absent from a series.
+
+- External cohorts are processed the same way, except that they do not choose genes. Each is log-transformed where needed and standardized within its own cohort, which makes a patient's score relative to the other patients in that cohort. We then keep the 2,218 training genes. Any gene missing from a cohort is set to zero, the standardized cohort mean, so it contributes nothing to the projection.
+
+- In the screen, rank 1 is the highest mean and the highest variance, so we keep genes that rank high on both. Both rankings use expression only.
 
 - The model uses one baseline hazard for the two training cohorts.
 
