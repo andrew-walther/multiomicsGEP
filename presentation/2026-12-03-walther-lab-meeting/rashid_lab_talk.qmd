@@ -113,16 +113,23 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 
 ## Gene loadings define a program, and patient scores describe its expression {data-menu-title="Loadings and scores" data-footer-part="Background"}
 
-<img src="../prelim-slides/figures/rashid_program_expanded.png" alt="Illustrative signed gene loadings and a patient score axis from basal-like to classical-like expression" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:755px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_program_expanded.png" alt="Illustrative signed gene loadings and a patient score axis from basal-like to classical-like expression" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:560px!important;object-fit:contain">
 
 <p class="fig-note">Illustration of programs defined by gene loadings and patient scores (Brunet 2004, Kotliar 2019).</p>
+
+<div style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.4em;">
+<div class="card" style="flex: 1; margin: 0; font-size: 0.9em;"><strong>Patient score:</strong> gene expression ($\mathbf Y$) weighted by the loadings ($\mathbf F$). A high score means high expression of the positive-loading genes and low expression of the negative-loading genes.</div>
+<div class="card navy" style="flex: 1; margin: 0; font-size: 0.9em;"><strong>Program classification:</strong> After a fit, compare each loading pole's top genes and the program score with published signatures. A program with a strong correlation to the Moffitt basal-like signature would be called basal-like for that pole.</div>
+</div>
 
 ::: {.notes}
 [0.75 min | running 4]
 
 - A loading tells us how a gene contributes to the program. Positive and negative loadings describe two poles of a contrast.
 
-- A patient's score locates their expression along that contrast.
+- A patient's score locates their expression along that contrast: it is their standardized expression ($\mathbf Y$) weighted by the loadings ($\mathbf F$).
+
+- The sign of a program is arbitrary. Flipping the signs of the loadings and scores together gives the same fit, so the poles are named after fitting. We compare each pole's top genes and the program score with published signatures, and a program that correlates strongly with the Moffitt basal-like signature is called basal-like at that pole. The figure shows one example orientation.
 
 <!-- Submitted Chapter 4, lines 75–79. -->
 :::
