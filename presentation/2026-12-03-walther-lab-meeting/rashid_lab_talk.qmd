@@ -470,28 +470,6 @@ $$
 <!-- Rank-five cell_summary.csv and metrics.csv (abs_r); November 20 progress book; submitted Chapter 4, line 119 (recovery rule). -->
 :::
 
-## With w<sub>S</sub> = 1, SSBMF risk scores varied too little in a separate simulation {data-menu-title="Simulation calibration" data-footer-part="Results"}
-
-| Planted share of expression variance | SSBMF median calibration slope (w<sub>S</sub> = 1) | EBMF median calibration slope |
-|:---|---:|---:|
-| 0.25% | 1.45 | 1.16 |
-| 1% | 2.16 | 1.10 |
-| 5% | 3.23 | 0.96 |
-
-<div class="take-home" style="text-align: center;">A slope of 1 is calibrated. A slope above 1 means the risk scores vary too little.</div>
-
-<p class="fig-note">The fixed-weight SSBMF simulation and the EBMF comparison use the same generator. The EBMF estimates come from the cross-validated-weight study (Chapter 4, lines 229 and 234–246).</p>
-
-::: {.notes}
-[0.75 min | running 18.75]
-
-- In a separate fixed-weight study with the same generator, SSBMF had median slopes of 1.45, 2.16, and 3.23, compared with 0.96 to 1.16 for EBMF.
-
-- Slopes above one indicate risk scores that vary too little. We need to check calibration when choosing a weight.
-
-<!-- Submitted Chapter 4, lines 229 and 243–246. -->
-:::
-
 ## Two cohorts train the model and five external series test it {data-menu-title="PDAC cohorts" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_cohorts.png" alt="Training and external pancreatic cancer series" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
@@ -972,6 +950,59 @@ $$
 - At the larger shares both methods give much higher correlations.
 
 <!-- Rank-five metrics.csv, abs_r; November 20 progress book. -->
+:::
+
+## Backup &middot; A cross-validated weight matched the two-step fit in simulation {.backup-slide data-menu-title="B: CV weight" data-footer-part="Backup"}
+
+<img src="../prelim-slides/figures/rashid_cv_weight_sim.png" alt="Validation concordance, median calibration slope, converged fits and weight chosen by cross-validation against the supervision weight in four simulation cells" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:800px!important;object-fit:contain">
+
+<p class="fig-note">Cross-validated-weight simulation, fit from rank 7, 10 datasets per cell, 2,000 genes. The orange line is the matched two-step fit on the same data.</p>
+
+::: {.notes}
+- Each column is a simulation cell. The weight chosen by cross-validation grew with the strength of the planted program: 1 or 2 in the weakest cells, 5 at 1% variance and 10 at 5%.
+- At the chosen weight, recovery equaled the two-step fit's in every cell. Validation concordance was equal in the two stronger cells and higher by 0.003 to 0.007 in the two weakest.
+- Weights of 20 and 50 reached the sweep limit in most fits, and the cross-validation rule avoided them.
+- Median calibration slopes at the chosen weight stayed above those of the two-step fit (1.24 to 1.45 against 0.96 to 1.16 in the strong-survival cells).
+- This study was fit from rank 7 and is not the rank-5 analysis used elsewhere in the deck.
+
+<!-- Chapter 4 Appendix app:sim-cv, Table tab:strength panel A, Figure sup_sim_weight_s13; results/benchmark_sim/outputs/yfb_supervision_strength_2026-11-05. -->
+:::
+
+## Backup &middot; A fixed weight of 5 lost the near-threshold program in the mixed-signal simulation {.backup-slide data-menu-title="B: Mixed signal" data-footer-part="Backup"}
+
+<img src="../prelim-slides/figures/rashid_mixed_signal_sim.png" alt="Absolute loading correlation and validation concordance for the two-step fit and the joint fit at weights 1 and 5, for a strong and a near-threshold planted program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:800px!important;object-fit:contain">
+
+<p class="fig-note">Mixed-signal simulation, fit from rank 7, 10 datasets. Two prognostic programs with equal coefficients (5% and 0.1% of expression variance).</p>
+
+::: {.notes}
+- Two prognostic programs with equal coefficients were planted, one with 5% of the expression variance and one with 0.1%. The true predictor had a validation concordance of about 0.74.
+- Every fit recovered the strong program in 10 of 10 datasets.
+- The two-step fit and the joint fit at weight 1 recovered the near-threshold program in 9 of 10 datasets, with mean validation concordance of 0.731 and 0.735. The joint fit at weight 5 recovered it in 2 of 10, with mean concordance of 0.667.
+- This study was fit from rank 7.
+
+<!-- results/benchmark_sim/outputs/prompt7_desurv_style/mixed_simulation.csv; Chapter 4 line 727. -->
+:::
+
+## Backup &middot; With w<sub>S</sub> = 1, SSBMF risk scores varied too little in a separate simulation {.backup-slide data-menu-title="B: Simulation calibration" data-footer-part="Backup"}
+
+| Planted share of expression variance | SSBMF median calibration slope (w<sub>S</sub> = 1) | EBMF median calibration slope |
+|:---|---:|---:|
+| 0.25% | 1.45 | 1.16 |
+| 1% | 2.16 | 1.10 |
+| 5% | 3.23 | 0.96 |
+
+<div class="take-home" style="text-align: center;">A slope of 1 is calibrated. A slope above 1 means the risk scores vary too little.</div>
+
+<p class="fig-note">The fixed-weight SSBMF simulation and the EBMF comparison use the same generator. The EBMF estimates come from the cross-validated-weight study (Chapter 4, lines 229 and 234–246).</p>
+
+::: {.notes}
+[0.75 min | running 18.75]
+
+- In a separate fixed-weight study with the same generator, SSBMF had median slopes of 1.45, 2.16, and 3.23, compared with 0.96 to 1.16 for EBMF.
+
+- Slopes above one indicate risk scores that vary too little. We need to check calibration when choosing a weight.
+
+<!-- Submitted Chapter 4, lines 229 and 243–246. -->
 :::
 
 ## Backup &middot; Program 2 risk groups by external series {.backup-slide data-menu-title="B: Program 2 tertiles" data-footer-part="Backup"}

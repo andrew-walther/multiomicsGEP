@@ -104,3 +104,9 @@ numbers of the deck Andrew reviewed.
   be overwritten), move `two-step-vs-joint.svg` to `prelim-slides/figures/`,
   rebuild the combined deck, then the full-length review and a unified script
   for all three parts.
+
+## Added 2026-12-02
+
+- Backup slides are being appended as the main deck is revised. After the main
+  deck is done, review and reorganize the whole backup section (order, grouping,
+  what to keep), per Andrew.
