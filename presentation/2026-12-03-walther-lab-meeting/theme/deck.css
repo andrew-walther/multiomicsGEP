@@ -170,3 +170,6 @@
 .reveal .cite { color: var(--unc-grey); font-size: 0.8em; white-space: nowrap; }
 /* Bold label inside the navy take-home box stays readable. */
 .reveal .take-home strong { color: var(--unc-carolina-blue); }
+
+/* Thank-you slide headings in navy. */
+.reveal .thanks-cols h4 { color: var(--unc-navy); margin-top: 0.7em; }

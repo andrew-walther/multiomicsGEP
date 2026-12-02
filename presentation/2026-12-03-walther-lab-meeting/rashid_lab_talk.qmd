@@ -53,9 +53,8 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 
 <div class="agenda-rows" style="margin-top: 0.8em;">
 <div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Background</span><span>Pancreatic cancer prognosis, bulk expression, and why expression-only fitting can miss prognostic programs</span></div>
-<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Methods</span><span>SSBMF, priors, survival weight, inference, preprocessing, and rank selection</span></div>
-<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Simulation Results</span><span>A faint prognostic program at four survival strengths</span></div>
-<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Application</span><span>External concordance, risk groups, and the expression patterns of Program 2</span></div>
+<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Methods</span><span>The SSBMF model, priors, survival weight, external scoring, and preprocessing</span></div>
+<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Results</span><span>Data (simulation and PDAC), rank selection, simulation of a low-variance prognostic program, and external PDAC performance</span></div>
 <div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Discussion</span><span>Take-home, the expression and methylation extension, and next steps</span></div>
 </div>
 
@@ -64,7 +63,7 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 
 - Since the August lab meeting we switched to signed priors, selected rank through training cross-validation, and compared the models at the same rank.
 
-- After the simulation and external validation results, I'll show what happened when we added methylation.
+- The Results section covers the data, rank selection, simulation, and external PDAC validation. The Discussion then shows what happened when we added methylation.
 
 <!-- November 20 progress book, Rashid Lab Meeting Update. -->
 :::
@@ -310,7 +309,7 @@ $$
 <!-- Submitted Chapter 4, lines 174–178, 731 and Table tab:k-grid. -->
 :::
 
-## The simulation varies a faint program's variance share and its survival strength {data-menu-title="Simulation settings" data-footer-part="Simulation Results"}
+## The simulation varies a faint program's variance share and its survival strength {data-menu-title="Simulation settings" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_threshold_design.png" alt="Simulation design crossing three variance shares and four survival settings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
 
@@ -328,7 +327,7 @@ $$
 <!-- November 20 progress book, near-threshold simulation. Rank-five rerun postdates November 15 submission. -->
 :::
 
-## The largest concordance gains occur with strong survival {data-menu-title="Concordance gains" data-footer-part="Simulation Results"}
+## The largest concordance gains occur with strong survival {data-menu-title="Concordance gains" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_near_threshold_paired_c.png" alt="Paired external concordance for SSBMF and EBMF fits by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
 
@@ -344,7 +343,7 @@ $$
 <!-- Rank-five cell_summary.csv and November 20 progress book; submitted Chapter 4, lines 707–717. -->
 :::
 
-## SSBMF recovers the faintest program in some strong-survival datasets {data-menu-title="Program recovery" data-footer-part="Simulation Results"}
+## SSBMF recovers the faintest program in some strong-survival datasets {data-menu-title="Program recovery" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_threshold_recovery.png" alt="Counts of replicates recovering the planted prognostic program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
 
@@ -358,7 +357,7 @@ $$
 <!-- Rank-five cell_summary.csv; submitted Chapter 4, line 119 (recovery rule). -->
 :::
 
-## In simulation, survival supervision improves loading recovery as survival strengthens {data-menu-title="Loading correlations" data-footer-part="Simulation Results"}
+## In simulation, survival supervision improves loading recovery as survival strengthens {data-menu-title="Loading correlations" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_near_threshold_loading_r.png" alt="Median absolute correlation with the planted loading vector at each survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
 
@@ -376,7 +375,7 @@ $$
 <!-- Rank-five metrics.csv, abs_r; November 20 progress book. -->
 :::
 
-## With w<sub>S</sub> = 1, SSBMF risk scores varied too little in a separate simulation {data-menu-title="Simulation calibration" data-footer-part="Simulation Results"}
+## With w<sub>S</sub> = 1, SSBMF risk scores varied too little in a separate simulation {data-menu-title="Simulation calibration" data-footer-part="Results"}
 
 | Planted share of expression variance | SSBMF median calibration slope (w<sub>S</sub> = 1) | EBMF median calibration slope |
 |:---|---:|---:|
@@ -398,7 +397,7 @@ $$
 <!-- Submitted Chapter 4, lines 229 and 243–246. -->
 :::
 
-## Two cohorts train the model and five external series test it {data-menu-title="PDAC cohorts" data-footer-part="Application"}
+## Two cohorts train the model and five external series test it {data-menu-title="PDAC cohorts" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_cohorts.png" alt="Training and external pancreatic cancer series" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
 
@@ -414,7 +413,7 @@ $$
 <!-- Submitted Chapter 4, lines 170, 174 and 646. -->
 :::
 
-## Survival contributed little to the PDAC loadings at unit weight {data-menu-title="Loading precision" data-footer-part="Application"}
+## Survival contributed little to the PDAC loadings at unit weight {data-menu-title="Loading precision" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_pdac_precision.png" alt="Survival share of loading precision in the rank-five PDAC fit" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:650px!important;object-fit:contain">
 
@@ -430,7 +429,7 @@ $$
 <!-- Submitted Chapter 4, lines 292 and 882. -->
 :::
 
-## SSBMF and EBMF rank survival similarly across external PDAC series {data-menu-title="External performance" data-footer-part="Application"}
+## SSBMF and EBMF rank survival similarly across external PDAC series {data-menu-title="External performance" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_external_performance.png" alt="External concordance and calibration slopes with intervals for SSBMF and EBMF in five series" class="fig-full" style="max-height: 610px;">
 
@@ -448,7 +447,7 @@ $$
 <!-- Submitted Chapter 4, lines 298–340. -->
 :::
 
-## DeSurv, elastic-net Cox and PurIST have similar external concordance to SSBMF {data-menu-title="Comparators" data-footer-part="Application"}
+## DeSurv, elastic-net Cox and PurIST have similar external concordance to SSBMF {data-menu-title="Comparators" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_comparators.png" alt="Concordance of SSBMF and published or expression-based comparators" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
 
@@ -464,7 +463,7 @@ $$
 <!-- Submitted Chapter 4, lines 350–369. -->
 :::
 
-## A training cutpoint separates external risk groups in most series {data-menu-title="Fixed-cutpoint survival" data-footer-part="Application"}
+## A training cutpoint separates external risk groups in most series {data-menu-title="Fixed-cutpoint survival" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_fixed_km.png" alt="Landscape external Kaplan–Meier curves for the fixed SSBMF training cutpoint" style="max-height: 845px;">
 
@@ -480,7 +479,7 @@ $$
 <!-- Submitted Chapter 4, lines 375–382. -->
 :::
 
-## Program 2 risk groups use each external series’ median {data-menu-title="Program 2 survival" data-footer-part="Application"}
+## Program 2 risk groups use each external series’ median {data-menu-title="Program 2 survival" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_program2_median_km.png" alt="Landscape Kaplan–Meier curves comparing lower and higher Program 2 risk by external series" style="max-height: 845px;">
 
@@ -496,7 +495,7 @@ $$
 <!-- Submitted Chapter 4, lines 894–921 and sup_external_km_program_2_median_k5.pdf. -->
 :::
 
-## Program loadings are enriched for known pancreatic cancer expression signatures {data-menu-title="Gene-set enrichment" data-footer-part="Application"}
+## Program loadings are enriched for known pancreatic cancer expression signatures {data-menu-title="Gene-set enrichment" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/chapter_enrichment_nes.png" alt="Selected published gene sets by survival-active program" style="max-height: 700px;">
 
@@ -514,7 +513,7 @@ $$
 <!-- Submitted Chapter 4, lines 416–439 and saved programs_enrichment.csv. -->
 :::
 
-## Program 2 contrasts classical-like and basal-like expression {data-menu-title="Program 2 poles" data-footer-part="Application"}
+## Program 2 contrasts classical-like and basal-like expression {data-menu-title="Program 2 poles" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_program2_loadings.png" alt="Signed and scaled loadings for Program 2’s positive and negative genes" style="max-height: 680px;">
 
@@ -532,7 +531,7 @@ $$
 <!-- Submitted Chapter 4, lines 386–449. -->
 :::
 
-## Signed loadings show how selected genes contribute across programs {data-menu-title="Signed loadings" data-footer-part="Application"}
+## Signed loadings show how selected genes contribute across programs {data-menu-title="Signed loadings" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_programs_heatmap.png" alt="Selected positive and negative gene loadings for each of the five programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
 
@@ -548,7 +547,7 @@ $$
 <!-- Submitted Chapter 4, line 444 and original ranked loading construction. -->
 :::
 
-## Program 2 was protective and Program 4 adverse in all five series {data-menu-title="External hazard ratios" data-footer-part="Application"}
+## Program 2 was protective and Program 4 adverse in all five series {data-menu-title="External hazard ratios" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_external_program_hr.png" alt="Unadjusted series-specific hazard ratios for matched SSBMF and EBMF programs" style="max-height: 660px;">
 
@@ -710,9 +709,6 @@ Rashid Lab
 ::: {.column}
 #### Data
 TCGA-PAAD &middot; CPTAC &middot; five external PDAC series
-
-#### Papers
-DeSurv by Amber Young (2026), UNC doctoral dissertation
 :::
 :::
 
