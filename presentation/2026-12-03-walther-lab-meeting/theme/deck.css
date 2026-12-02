@@ -148,7 +148,7 @@
 .reveal section[data-menu-title="Take-home"] .cards,
 .reveal section[data-menu-title="Multimodal model"] .cards { margin-top: 1em; margin-bottom: 1em; }
 .reveal section[data-menu-title="B: Signature correlations"] table,
-.reveal section[data-menu-title="B: Program 4 and 5 poles"] table { margin-inline: auto; }
+.reveal section[data-menu-title="B: Matched TCGA"] table { margin-inline: auto; }
 
 /* Text boxes: thin outline on all four sides, rounded corners and a pale fill,
    with no thick bar on the left edge (author, 2026-12-02), as in Parts I and II.

@@ -23,3 +23,18 @@
 ## 2026-12-02: pooled risk-score KM moved to backup
 
 - "A training cutpoint on the SSBMF risk score separates external survival" moved from the main deck to the backup ("B: Pooled risk-score survival"), directly before "B: Fixed-cutpoint survival". Reason: it rests on a cutpoint, the concordance slide already supports the same claim, and the program-level slides carry the PDAC findings. Main deck is now 26.5 min.
+
+## 2026-12-02: backup reorganization
+
+- Backup slides regrouped by topic: methods, simulation, PDAC performance, programs, multimodal extension.
+- "Why signed loadings" and "A nonnegative point-exponential prior lowered training concordance" merged into one slide (B: Prior comparison). The merged slide keeps the rank-7 table with the cohort-correlation column and the rank-5 line, and adds the simulation recovery counts and the false-active note from the second slide. The second slide's table (same five rows without the cohort-correlation column) is dropped as a duplicate.
+- "Program 4 has an acinar pole" (B: Program 4 pole) removed: figure `chapter_program4.png` ("Program 4 has an acinar pole of limited stability"). Use-note: acinar expression pattern; Program 4 active in three of five training folds (Submitted Chapter 4, lines 389–439). The acinar pole is described on "B: Program 2 and 4 poles" and "B: Program 4 and 5 poles".
+
+## 2026-12-02: "Programs 4 and 5 have distinct gene poles" backup removed
+
+- Table: Program 4 positive pole SERPINA5, CTRB2, CPB1, REG1B; negative pole SLAMF6, BANK1, AKNA, EMB. Program 5 positive pole UHMK1, ARHGAP5, RAD21, PRKDC; negative pole RCN3, CHPF, MXRA8, LOXL1. Use-note: other gene poles; Program 4 positive pole includes acinar enzyme genes; training-fold activity less consistent than for Program 2 (Submitted Chapter 4, Table tab:programs and lines 389–449).
+- Removed because the main-deck heatmap (slide 20, `rashid_programs_heatmap.png`) shows the five largest positive and negative loadings of every program, including these genes.
+
+## 2026-12-02: "Where survival enters the factorization" backup removed
+
+- Figure `supervision-states.svg` (three panels: EBMF followed by Cox with fixed loadings; working single-modality SSBMF fit, called YFB in the code, using YF in the Cox model; proposed multimodal extension with shared patient scores and separate loadings per data type). Caption: "EBMF followed by Cox uses fixed loadings. At unit weight, survival has little influence on the working SSBMF loadings." Removed because "Joint supervised fitting allows survival to inform the factorization" shows the two-step versus joint contrast and the extension slide shows the multimodal model.
