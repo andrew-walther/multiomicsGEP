@@ -190,3 +190,6 @@
 .reveal section[data-menu-title="Cox model"] li { margin: 0.1em 0; line-height: 1.25; }
 .reveal section[data-menu-title="Cox model"] .math.display { margin: 0.2em 0; }
 .reveal section[data-menu-title="Cox model"] .card ul { margin: 0.1em 0 0 1em; padding: 0; }
+
+/* Survival weight slide: white text in the navy take-home box. */
+.reveal section[data-menu-title="Survival weight"] .take-home p { color: #fff; margin: 0; }

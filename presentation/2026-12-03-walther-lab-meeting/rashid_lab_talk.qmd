@@ -237,7 +237,7 @@ $$
 :::
 
 ::: {.card .navy style="margin: 0.8em 0 0; font-size: 1em; text-align: center;"}
-Larger $\eta_i$ (patient log-risk score) means a greater hazard of an event.
+Larger $\eta_i$ (patient log-risk score) $\Rightarrow$ greater hazard of an event.
 :::
 
 ::: {.notes}
@@ -250,24 +250,48 @@ Larger $\eta_i$ (patient log-risk score) means a greater hazard of an event.
 <!-- Submitted Chapter 4, lines 81–89 and 111–113. -->
 :::
 
-## The survival weight sets how much the Cox term contributes {data-menu-title="Survival weight" data-footer-part="Methods"}
+## Fitting maximizes the ELBO, and the survival weight scales the Cox term {data-menu-title="Survival weight" data-footer-part="Methods"}
 
+::: {style="font-size: 0.72em; padding-top: 1.3em;"}
 $$
-\begin{aligned}
-\mathcal F={}&\underbrace{\mathbb E[\log p(\mathbf Y\mid\mathbf L,\mathbf F,\boldsymbol\tau)]}_{\text{expression}}
-+\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}\\[0.85em]
-&-\underbrace{\sum_k[\mathrm{KL}(q_{l_k}\Vert g_{l_k})+\mathrm{KL}(q_{f_k}\Vert g_{f_k})+\mathrm{KL}(q_{\beta_k}\Vert g_{\beta_k})]}_{\text{divergence from priors}}.
-\end{aligned}
+\mathcal F=\underbrace{\mathbb E[\log p(\mathbf Y\mid\mathbf L,\mathbf F,\boldsymbol\tau)]}_{\text{expression}}
++\underbrace{w_S\mathbb E[\ell_{\mathrm{Cox}}(\mathbf Y\mathbf F\boldsymbol\beta)]}_{\text{weighted survival}}
+-\underbrace{\sum_k[\mathrm{KL}(q_{l_k}\Vert g_{l_k})+\mathrm{KL}(q_{f_k}\Vert g_{f_k})+\mathrm{KL}(q_{\beta_k}\Vert g_{\beta_k})]}_{\text{divergence from priors}}
 $$
+:::
 
-- Survival's share of loading precision rises with $w_S$, $\mathbb E[\beta_k^2]$, and the event rate. It falls as the number of genes or the program's variance share increases.
+::: {style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.9em;"}
+
+::: {.card style="flex: 1; margin: 0; font-size: 0.82em;"}
+**Variational family**
+
+- $q=\prod_k q(l_k)\,q(\beta_k)\prod_j q(f_{jk})$: the posterior is approximated with independent factors across programs and, for the loadings, across genes
+- $q$ is chosen to maximize $\mathcal F$, which balances fit to expression and survival against the priors $g$
+- $\mathcal F$ is the evidence lower bound (ELBO)
+:::
+
+::: {.card .navy style="flex: 1; margin: 0; font-size: 0.82em;"}
+**Survival weight $w_S$**
+
+- $w_S=0$ removes survival from every update, which gives expression-only EBMF
+- Every reported PDAC fit uses $w_S=1$
+- Survival's share of loading precision
+    - Increases: $w_S$, $\mathbb E[\beta_k^2]$, event rate
+    - Decreases: gene count, program variance share
+:::
+
+:::
+
+::: {.take-home style="margin-top: 0.8em;"}
+$w_S$ tunes the influence of survival on the factorization relative to expression
+:::
 
 ::: {.notes}
 [1.25 min | running 9.75]
 
 - The objective combines expression reconstruction, a weighted survival term, and penalties for departing from the priors.
 
-- At zero weight we recover the expression-only factorization. Our reported SSBMF uses weight one.
+- The variational posterior q factorizes across programs and, for the loadings, across genes. At zero weight we recover the expression-only factorization. Our reported SSBMF uses weight one, and the PDAC results later show that expression supplies most of the loading precision at that weight.
 
 - Survival’s share of loading precision measures how much of the information fixing each gene’s loading comes from survival, with the rest coming from expression. The same Cox weight has less influence when expression determines a loading precisely.
 
