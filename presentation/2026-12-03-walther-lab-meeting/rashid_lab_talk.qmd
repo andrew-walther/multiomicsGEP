@@ -647,16 +647,25 @@ $$
 <!-- Submitted Chapter 4, lines 416–439 and saved programs_enrichment.csv. -->
 :::
 
-## Signed loadings show how selected genes contribute across programs {data-menu-title="Signed loadings" data-footer-part="Results"}
+## Programs 2 and 4 each oppose two biologically distinct gene sets {data-menu-title="Signed loadings" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_programs_heatmap.png" alt="Selected positive and negative gene loadings for each of the five programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+<img class="fig-full" src="../prelim-slides/figures/rashid_programs_heatmap.png" alt="Selected positive and negative gene loadings for each of the five programs" style="max-height: 640px;">
 
-<p class="fig-note">Each group contains the three largest positive and three largest negative loadings. Diagonal blocks show each program’s own genes. Off-diagonal blocks show how other programs load on those genes.</p>
+<p class="fig-note">Each block of columns holds a program’s largest positive &amp; negative gene loadings. Rows give every program’s loading on the top genes from all programs.</p>
+
+<div style="display: flex; gap: 2.2%; margin-top: 0.3em; font-size: 0.74em;">
+<div class="card" style="flex: 1; margin: 0; background: #E3EFF5; border: 2px solid #006878;"><div><strong>Program 2</strong></div><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (protective) is classical-like</li>
+<li>Negative pole (adverse) is basal-like and glycolytic</li></ul></div>
+<div class="card" style="flex: 1; margin: 0; background: #FBE9E4; border: 2px solid #B34226;"><div><strong>Program 4</strong></div><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<li>Positive pole (adverse) holds pancreatic digestive-enzyme genes</li>
+<li>Negative pole (protective) holds B-cell and other immune genes</li></ul></div>
+</div>
 
 ::: {.notes}
 [0.75 min | running 27.5]
 
-- The heatmap shows both poles of each program. Color gives scaled loading and stars indicate survival-active programs.
+- The heatmap shows both poles of each program. Color gives scaled loading. The first three rows are the survival-active programs, labeled protective or adverse by the sign of the training coefficient.
 
 - Read a signed program as a contrast between the genes at its positive and negative poles. The backup “Why signed loadings” gives the prior comparison.
 
@@ -950,7 +959,7 @@ Moved from the main deck (2026-12-02); per-series version of the pooled Program 
 <img class="fig-full" src="../prelim-slides/figures/rashid_program_loadings_p2_p4.png" alt="Top ten genes at each pole of Programs 2 and 4, as loadings divided by the largest absolute loading" style="max-height: 600px;">
 
 <div style="display: flex; gap: 2.2%; margin-top: 0.3em; font-size: 0.74em;">
-<div class="card amber" style="flex: 1; margin: 0;"><strong>Program 2</strong> (Young 2026, Moffitt 2015)<ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
+<div class="card amber" style="flex: 1; margin: 0;"><strong>Program 2</strong><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
 <li>Positive pole (protective) is classical-like</li>
 <li>Negative pole (adverse) is basal-like and glycolytic</li></ul></div>
 <div class="card amber" style="flex: 1; margin: 0;"><strong>Program 4</strong><ul style="margin: 0.2em 0 0; padding-left: 1.6em;">
