@@ -286,12 +286,17 @@ rank_plot <- ggplot(rank, aes(k, mean_c)) +
   geom_errorbar(aes(ymin = mean_c - se, ymax = mean_c + se), width = 0.15, colour = navy) +
   geom_line(colour = navy, linewidth = 0.65) +
   geom_point(colour = navy, size = 2.6) +
+  geom_point(data = best, colour = gold, size = 4.2) +
   geom_point(data = subset(rank, k == chosen), colour = blue, size = 4.2) +
-  annotate("text", x = chosen + 0.2, y = rank$mean_c[rank$k == chosen] + 0.012,
-           label = "Selected rank", hjust = 0, size = 4.1, colour = blue) +
-  annotate("label", x = 12, y = threshold, label = "One-standard-error threshold",
-           hjust = 1, size = 4.3, colour = navy) +
-  scale_x_continuous(breaks = rank$k) +
+  annotate("label", x = chosen - 0.3, y = rank$mean_c[rank$k == chosen] + 0.002,
+           label = "Selected rank", hjust = 1, size = 4.3, colour = blue,
+           fill = "white", linewidth = 0) +
+  annotate("text", x = best$k, y = best$mean_c + best$se + 0.006,
+           label = "Highest mean C", vjust = 0, size = 4.3, colour = "#8A5A00") +
+  annotate("text", x = 1.7, y = threshold + 0.002, label = "One-standard-error\nthreshold",
+           hjust = 0, vjust = 0, size = 4.3, colour = navy, lineheight = 0.95) +
+  scale_x_continuous(breaks = rank$k, limits = c(1.5, 12.4)) +
+  scale_y_continuous(limits = c(0.585, 0.71)) +
   labs(x = "Rank", y = "Mean training cross-validated C") +
   theme_minimal(base_size = 17)
 save_exhibit("rashid_rank", function() print(rank_plot), 11, 5.2)

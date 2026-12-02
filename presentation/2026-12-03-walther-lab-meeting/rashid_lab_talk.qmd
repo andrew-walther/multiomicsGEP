@@ -356,7 +356,7 @@ $$
 
 ## Expression is screened and standardized within each cohort before fitting {data-menu-title="Expression preprocessing" data-footer-part="Methods"}
 
-<img src="../prelim-slides/figures/rashid_preprocessing.png" alt="Two lanes read left to right. Training cohorts: log-transform, screen 3,000 genes per cohort, intersect to 2,218 genes, standardize. External cohorts: log-transform, standardize, filter to the 2,218 training genes, and set missing genes to 0" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_preprocessing.png" alt="Two lanes read left to right. Training cohorts: log-transform, screen 3,000 genes per cohort, intersect to 2,218 genes, standardize. External cohorts: log-transform, standardize, filter to the 2,218 training genes, and set missing genes to 0" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <div class="take-home">Gene selection and scaling use expression only, never survival.</div>
 
@@ -378,12 +378,20 @@ $$
 
 ## Training cross-validation chose five programs on a concordance plateau {data-menu-title="Rank selection" data-footer-part="Methods"}
 
-<img src="../prelim-slides/figures/rashid_rank.png" alt="Training cross-validation concordance by program rank" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_rank.png" alt="Training cross-validation concordance by program rank" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+
+::: {.card style="margin: 0.4em 0 0; font-size: 0.85em;"}
+**Rule:** select the smallest rank whose mean concordance is within one standard error of the highest.
+
+**Finding:** Repeating the cross-validation over five random partitions of the patients, four selected rank 5.
+:::
 
 ::: {.notes}
 [1.25 min | running 13.25]
 
-- We applied the one-standard-error rule to ranks two through twelve. Concordance from five through twelve ranged from 0.649 to 0.666.
+- We applied the one-standard-error rule to ranks two through twelve. Concordance from five through twelve ranged from 0.649 to 0.666. The highest mean is at rank ten, marked in gold, and rank five, in blue, is the smallest rank whose mean is within one standard error of it. The dashed line is that threshold.
+
+- We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank five on their own and one selected rank ten.
 
 - We checked choices in simulation and used five-fold cross-validation on the two training cohorts to select the model. The five external series scored the frozen fit.
 
@@ -394,7 +402,7 @@ $$
 
 ## The simulation varies a faint program's variance share and its survival strength {data-menu-title="Simulation settings" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_threshold_design.png" alt="Simulation design crossing three variance shares and four survival settings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_threshold_design.png" alt="Simulation design crossing three variance shares and four survival settings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">True-risk C is concordance of the simulated true risk score with survival times, the benchmark a fitted score can reach. Realistic survival is closest to the PDAC fits (C 0.63–0.66).</p>
 
@@ -412,7 +420,7 @@ $$
 
 ## The largest concordance gains occur with strong survival {data-menu-title="Concordance gains" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_near_threshold_paired_c.png" alt="Paired external concordance for SSBMF and EBMF fits by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_near_threshold_paired_c.png" alt="Paired external concordance for SSBMF and EBMF fits by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">The dashed diagonal marks equal concordance for SSBMF and EBMF.</p>
 
@@ -428,7 +436,7 @@ $$
 
 ## SSBMF recovers the faintest program in some strong-survival datasets {data-menu-title="Program recovery" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_threshold_recovery.png" alt="Counts of replicates recovering the planted prognostic program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_threshold_recovery.png" alt="Counts of replicates recovering the planted prognostic program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 ::: {.notes}
 [1 min | running 17]
@@ -442,7 +450,7 @@ $$
 
 ## In simulation, survival supervision improves loading recovery as survival strengthens {data-menu-title="Loading correlations" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_near_threshold_loading_r.png" alt="Median absolute correlation with the planted loading vector at each survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_near_threshold_loading_r.png" alt="Median absolute correlation with the planted loading vector at each survival strength and variance share" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">Dashed line marks |r| = 0.7. Recovery also requires a survival-active coefficient with the correct sign (Chapter 4, line 119).</p>
 
@@ -482,7 +490,7 @@ $$
 
 ## Two cohorts train the model and five external series test it {data-menu-title="PDAC cohorts" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_cohorts.png" alt="Training and external pancreatic cancer series" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_cohorts.png" alt="Training and external pancreatic cancer series" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">The two PACA-AU series share 47 donors, and PACA-AU RNA-seq contains one repeated donor (616 records from 568 donors).</p>
 
@@ -532,7 +540,7 @@ $$
 
 ## DeSurv, elastic-net Cox and PurIST have similar external concordance to SSBMF {data-menu-title="Comparators" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_comparators.png" alt="Concordance of SSBMF and published or expression-based comparators" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_comparators.png" alt="Concordance of SSBMF and published or expression-based comparators" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">All models trained on the same 273 patients. DeSurv used the authors’ software and settings at rank 3 (Young 2026). Elastic-net Cox used all 2,218 genes and cross-validation selected ridge (Simon 2011). PurIST used a Cox fit on its basal-like probability (Rashid 2020).</p>
 
@@ -616,7 +624,7 @@ $$
 
 ## Signed loadings show how selected genes contribute across programs {data-menu-title="Signed loadings" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_programs_heatmap.png" alt="Selected positive and negative gene loadings for each of the five programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_programs_heatmap.png" alt="Selected positive and negative gene loadings for each of the five programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">Each group contains the three largest positive and three largest negative loadings. Diagonal blocks show each program’s own genes. Off-diagonal blocks show how other programs load on those genes.</p>
 
@@ -730,7 +738,7 @@ Each modality has its own point-Laplace prior on its loadings.
 
 ## Methylation supplied over 80% of shared-score precision in three programs {data-menu-title="Shared-score precision" data-footer-part="Discussion"}
 
-<img src="../prelim-slides/figures/chapter_methylation_precision.png" alt="Share of shared-score precision from each data type by program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/chapter_methylation_precision.png" alt="Share of shared-score precision from each data type by program" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">Across the five programs, methylation contributed 29–97% of shared-score precision with 10,000 sites and 2,218 genes. The bars measure reconstruction precision. Combined-fit program numbers refer to a separate factorization.</p>
 
@@ -970,7 +978,7 @@ $$
 
 ## Backup &middot; The submitted seven-program simulation shows the same pattern {.backup-slide data-menu-title="B: Rank 7 simulation" data-footer-part="Backup"}
 
-<img src="../prelim-slides/figures/rashid_near_threshold_k7.png" alt="Results from the submitted simulation initialized with seven programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:735px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_near_threshold_k7.png" alt="Results from the submitted simulation initialized with seven programs" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
 
 <p class="fig-note">SSBMF, weight 5 uses a fixed survival supervision weight of w<sub>S</sub> = 5. Panels show the observed true-risk C range at rank seven. The dashed line marks equal validation C.</p>
 
