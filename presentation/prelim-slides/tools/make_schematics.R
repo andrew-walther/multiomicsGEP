@@ -45,6 +45,33 @@ share_label <- paste0(100 * variance_share, "%")
 message("Mean true-risk C by survival strength:")
 print(round(oracle_c, 3))
 
+# True risk score SD by survival setting. The three rescaled settings fix the
+# SD in the simulation script; the strongest setting keeps the generator's
+# coefficient, so its SD is computed from the generated training data.
+sim_script <- "results/benchmark_sim/run_yfb_near_threshold.R"
+eval(parse(text = grep("^S14_RISK_SD <-", readLines(sim_script), value = TRUE)))
+suppressMessages({
+  source("results/benchmark_sim/run_yfb_survival_weight_p2000.R")
+  s9_load()
+})
+strongest_sd <- unlist(lapply(variance_share, function(share) {
+  vapply(unique(two_step$seed), function(seed) {
+    sd(yfb_decision_data(seed, 2000L, share, truth_mode = "shared")$training_eta)
+  }, numeric(1))
+}))
+risk_sd <- c(S14_RISK_SD[c("real_like", "realistic", "middle")],
+             strong = NA_real_)
+risk_sd_label <- c(sprintf("%.1f", risk_sd[1:3]),
+                   sprintf("%.1f to %.1f", min(strongest_sd), max(strongest_sd)))
+# Hazard ratio for a patient one SD above the mean true risk score.
+hr_label <- c(sprintf("%.1f", exp(risk_sd[1])), sprintf("%.1f", exp(risk_sd[2])),
+              sprintf("%.0f", exp(risk_sd[3])),
+              sprintf("%s to %s", format(round(exp(min(strongest_sd)), -1), big.mark = ","),
+                      format(round(exp(max(strongest_sd)), -2), big.mark = ",")))
+stopifnot(!anyNA(risk_sd[1:3]), length(strongest_sd) == 30L)
+message("True risk score SD and hazard ratio per SD:")
+print(rbind(risk_sd_label, hr_label))
+
 # Blues match the deck theme. Orange distinguishes the negative pole.
 navy <- "#13294B"
 blue <- "#34688D"
@@ -59,25 +86,26 @@ line <- "#CBD5DF"
 
 #' Draw the same schematic on a Cairo PDF and PNG canvas.
 #' @param stem Character file name without the extension.
+#' @param height Numeric canvas height in inches; the y axis spans 9 units per inch.
 #' @param draw Zero-argument function that creates the schematic.
 #' @return Invisibly, NULL. Writes PDF and PNG into figures/.
 #' @examples
 #' \dontrun{save_schematic("example", function() text(50, 20, "Example"))}
-save_schematic <- function(stem, draw) {
+save_schematic <- function(stem, draw, height = 5.0) {
   for (extension in c("pdf", "png")) {
     path <- file.path(figures, paste0(stem, ".", extension))
     if (extension == "pdf") {
       pdf_device <- if (base_devices) pdf else cairo_pdf
-      pdf_device(path, width = 11.5, height = 5.0, pointsize = 14)
+      pdf_device(path, width = 11.5, height = height, pointsize = 14)
     } else {
-      png(path, width = 11.5, height = 5.0, units = "in", res = 180,
+      png(path, width = 11.5, height = height, units = "in", res = 180,
           type = if (base_devices) "quartz" else "cairo", pointsize = 14)
     }
     stopifnot(dev.cur() != 1L)
     tryCatch({
       par(mar = rep(0, 4), family = "sans", col = navy, fg = navy)
       plot.new()
-      plot.window(c(0, 100), c(0, 45), xaxs = "i", yaxs = "i")
+      plot.window(c(0, 100), c(0, 9 * height), xaxs = "i", yaxs = "i")
       draw()
     }, finally = dev.off())
   }
@@ -323,33 +351,42 @@ draw_matrix_workflow <- function() {
 #' Draw the expression-variance and survival settings of the simulation.
 #' @return Invisibly, NULL. Draws only on the current device.
 #' @examples
-#' \dontrun{save_schematic("rashid_threshold_design", draw_threshold_design)}
+#' \dontrun{save_schematic("rashid_threshold_design", draw_threshold_design, height = 4.4)}
 draw_threshold_design <- function() {
-  process_box(18, 40, "Program 1", 24)
-  process_box(44, 40, "Program 2", 24)
-  process_box(76.5, 40, "Planted prognostic program", 37, blue_light)
+  # Left column: the three true programs stacked; right: survival settings.
+  box <- function(y, label, note, fill, note_col, note_font = 1) {
+    rect(3.2, y - 3.9, 30.8, y + 3.9, col = fill, border = line, lwd = 1.5)
+    text(17, y + 1.2, label, font = 2, cex = 1.1)
+    text(17, y - 1.9, note, cex = 0.98, col = note_col, font = note_font)
+  }
+  # One outer box groups the three true programs with the planted share.
+  rect(1, 0.6, 33, 38.8, col = "white", border = line, lwd = 1.5)
+  box(33.6, "Program 1", "No survival effect", gray_light, gray)
+  box(24.6, "Program 2", "No survival effect", gray_light, gray)
+  box(15.6, "Planted prognostic program", "Survival-associated program",
+      blue_light, blue, 2)
+  text(17, 8.2, "Share of expression variance", cex = 1.0, font = 2)
+  text(17, 4.3, paste(share_label, collapse = "  \u00b7  "), cex = 1.2, col = blue)
 
-  x <- c(5.8, 63, 88)
-  text(5.8, 32, "Expression variance share of the planted program", cex = 1.4, font = 2, adj = 0)
-  text(93.5, 32, paste(share_label, collapse = "  ·  "), cex = 1.38, adj = 1, col = blue)
-  rect(4, 22, 96, 27.6, col = blue_light, border = NA)
-  text(x[1], 24.8, "Survival association", cex = 1.23, font = 2, adj = 0)
-  text(x[-1], 24.8, c("Hazard ratio per SD", "True-risk C"), cex = 1.23, font = 2)
-  y <- c(19.6, 15.4, 11.2, 7)
-  # Hazard ratio labels follow the November 20 notebook table. True-risk C
-  # values are calculated from the saved dataset-level metrics above.
+  x <- c(36, 63, 78, 92)
+  rect(34, 30.2, 98.5, 38.9, col = blue_light, border = NA)
+  text(x[1], 34.5, "Survival association", cex = 1.25, font = 2, adj = 0)
+  text(x[-1], 34.5, c("True risk\nscore SD", "Hazard ratio\nper SD", "True-risk C"),
+       cex = 1.2, font = 2)
+  y <- c(25.8, 19.8, 13.8, 7.8)
   for (i in seq_along(y)) {
     if (i %% 2L == 1L) {
-      rect(4, y[i] - 2.1, 96, y[i] + 2.1, col = gray_light, border = NA)
+      rect(34, y[i] - 3.0, 98.5, y[i] + 3.0, col = gray_light, border = NA)
     }
+    # A fixed vertical adjustment keeps rows level whether or not the text has descenders.
     text(x[1], y[i], c("Realistic survival", "Moderate", "Strong", "Very strong")[i],
-         cex = 1.24, adj = 0)
-    text(x[-1], y[i], c(c("~2.2", "~3", "~12", "100s-10,000s")[i], sprintf("%.2f", oracle_c[i])),
-         cex = 1.24)
+         cex = 1.3, adj = c(0, 0.35))
+    text(x[-1], y[i], c(risk_sd_label[i], hr_label[i], sprintf("%.2f", oracle_c[i])),
+         cex = 1.3, adj = c(0.5, 0.35))
   }
-  segments(4, 4.8, 96, 4.8, col = line)
-  text(50, 2.0, sprintf("%d settings · %d simulated datasets per setting",
-       length(settings), datasets_per_setting), cex = 1.22, font = 2)
+  segments(34, 4.6, 98.5, 4.6, col = line)
+  text(66, 2.2, sprintf("%d settings \u00b7 %d simulated datasets per setting",
+       length(settings), datasets_per_setting), cex = 1.2, font = 2)
 }
 
 #' Show two matched modalities sharing scores but keeping separate loadings and priors.
@@ -446,5 +483,5 @@ save_schematic("rashid_preprocessing", draw_preprocessing)
 save_schematic("schematic_bulk_expression", draw_bulk_expression)
 save_schematic("rashid_program_expanded", draw_program_expanded)
 save_schematic("rashid_matrix_workflow", draw_matrix_workflow)
-save_schematic("rashid_threshold_design", draw_threshold_design)
+save_schematic("rashid_threshold_design", draw_threshold_design, height = 4.4)
 save_schematic("schematic_multimodal_extension", draw_multimodal_extension)

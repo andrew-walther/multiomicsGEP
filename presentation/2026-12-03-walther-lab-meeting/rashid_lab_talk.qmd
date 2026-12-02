@@ -402,20 +402,30 @@ $$
 
 ## The simulation varies a faint program's variance share and its survival strength {data-menu-title="Simulation settings" data-footer-part="Results"}
 
-<img src="../prelim-slides/figures/rashid_threshold_design.png" alt="Simulation design crossing three variance shares and four survival settings" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:690px!important;object-fit:contain">
+<img src="../prelim-slides/figures/rashid_threshold_design.png" alt="Simulation design: three true programs, three variance shares for the planted prognostic program, and four survival strengths with their true risk score SD, hazard ratio per SD and true-risk C" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:640px!important;object-fit:contain">
 
-<p class="fig-note">True-risk C is concordance of the simulated true risk score with survival times, the benchmark a fitted score can reach. Realistic survival is closest to the PDAC fits (C 0.63–0.66).</p>
+::: {style="display: flex; gap: 1.2em; margin-top: 0.5em; font-size: 0.8em;"}
+::: {.card style="flex: 1; margin: 0;"}
+**Hazard ratio per SD:** the factor by which the hazard rises for a patient one standard deviation higher on the true risk score.
+:::
+
+::: {.card style="flex: 1; margin: 0;"}
+**True-risk C:** concordance of the true risk score with survival times in the validation data, the benchmark a fitted score can reach. Realistic survival is closest to the PDAC fits (C 0.63–0.66).
+:::
+:::
 
 ::: {.notes}
 [1.25 min | running 14.5]
 
-- We generated 400 training patients, 120 validation patients and 2,000 genes, with three planted programs. The third was prognostic and explained 0.05%, 0.1%, or 0.2% of expression variance.
+- We generated 400 training patients, 120 validation patients and 2,000 genes from three true programs. Only the third affects survival, and it explained 0.05%, 0.1%, or 0.2% of expression variance.
 
-- Survival follows a Weibull model with about 30% censoring. Both fits use rank five, with ten data sets in each cell.
+- Survival times follow a Weibull model with about 30% censoring. The true risk score is the planted program's score times its coefficient. The hazard ratio per SD is the hazard multiplier for a patient one standard deviation higher on that score, and the true-risk C is the concordance that score achieves, the most a fitted score can reach.
 
-- The realistic setting has true-risk concordance 0.69. This is the setting closest to the PDAC concordance of 0.63–0.66. The other settings show how the findings change as survival becomes more predictable.
+- The realistic setting has a hazard ratio per SD of 2.2 and true-risk concordance 0.69. This is the setting closest to the PDAC concordance of 0.63–0.66. The other settings show how the findings change as survival becomes more predictable, up to hazard ratios in the hundreds or more for the very strong setting.
 
-<!-- November 20 progress book, near-threshold simulation. Rank-five rerun postdates November 15 submission. -->
+- Both fits use rank five, with ten data sets in each cell.
+
+<!-- November 20 progress book, near-threshold simulation. Rank-five rerun postdates November 15 submission. Risk SD and hazard ratio per SD computed in make_schematics.R from the simulation generator. -->
 :::
 
 ## The largest concordance gains occur with strong survival {data-menu-title="Concordance gains" data-footer-part="Results"}
