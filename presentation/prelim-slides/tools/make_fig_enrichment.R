@@ -37,21 +37,20 @@ e$program <- factor(e$program, levels = c(2, 4, 5),
 e$label <- sprintf("%.2f%s", e$NES, ifelse(e$padj < 0.05, "*", ""))
 
 q <- ggplot(e, aes(program, signature, fill = NES)) + geom_tile(colour = "white", linewidth = 1) +
-  geom_text(aes(label = label, colour = abs(NES) >= 2.85), size = 9.8, fontface = "bold") +
+  geom_text(aes(label = label, colour = abs(NES) >= 2.85), size = 8.8, fontface = "bold") +
   facet_grid(source ~ ., scales = "free_y", space = "free_y") +  # gaps separate the collections
   scale_colour_manual(values = c(`FALSE` = "black", `TRUE` = "white"), guide = "none") +
   scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", midpoint = 0,
-                       name = "NES (red: positive-loading pole, blue: negative-loading pole)",
-                       guide = guide_colourbar(title.position = "top", title.hjust = 0.5)) +
+                       name = "NES", guide = guide_colourbar(title.position = "left", title.vjust = 0.85)) +
   scale_x_discrete(position = "top") +
   labs(x = NULL, y = NULL, caption = "* Adjusted p < 0.05 within program") +
   theme_minimal(base_size = 27) +
-  theme(panel.grid = element_blank(), axis.text = element_text(size = 27, colour = "black"),
+  theme(panel.grid = element_blank(), axis.text = element_text(size = 25, colour = "black"),
         axis.text.x = element_text(face = "bold", lineheight = 1.0),
         strip.text = element_blank(),
         panel.spacing.y = grid::unit(10, "pt"),
-        legend.position = "bottom", legend.key.width = grid::unit(2.5, "in"),
+        legend.position = "bottom", legend.key.width = grid::unit(2.5, "in"), legend.key.height = grid::unit(0.22, "in"),
         legend.title = element_text(size = 25), legend.text = element_text(size = 25),
         plot.caption = element_text(size = 25, hjust = 0))
-ggsave(file.path(out, "rashid_enrichment_nes.png"), q, width = 17, height = 8.4, dpi = 150)
+ggsave(file.path(out, "rashid_enrichment_nes.png"), q, width = 17, height = 7.4, dpi = 150)
 cat("Wrote", normalizePath(file.path(out, "rashid_enrichment_nes.png")), "\n")
