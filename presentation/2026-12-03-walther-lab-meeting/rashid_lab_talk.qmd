@@ -149,16 +149,16 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 <p class="fig-note">Empirical Bayes matrix factorization (Wang and Stephens 2021). DeSurv (Young 2026) supervises nonnegative matrix factorization with a Cox loss.</p>
 
 <div style="display: flex; gap: 1em; align-items: stretch; margin-top: 0.4em;">
-<div class="card" style="flex: 1; margin: 0; font-size: 0.76em;"><strong>Unsupervised EBMF:</strong><ul style="margin: 0.1em 0 0 1.1em; padding: 0; line-height: 1.25;"><li>Empirical Bayes matrix factorization writes expression as <span style="white-space:nowrap">$\mathbf Y{\approx}\mathbf L\mathbf F^{\mathsf T}$</span></li><li>It estimates a separate prior for each program's scores and loadings</li><li>Shrinkage and sparsity adapt to each program</li><li>EBMF takes expression data as its only input</li></ul></div>
+<div class="card" style="flex: 1; margin: 0; font-size: 0.76em;"><strong>Unsupervised EBMF:</strong><ul style="margin: 0.1em 0 0 1.1em; padding: 0; line-height: 1.25;"><li>Empirical Bayes matrix factorization writes expression as <span style="white-space:nowrap">$\mathbf Y{\approx}\mathbf L\mathbf F^{\mathsf T}$</span></li><li>It estimates a separate prior for each program's weights and loadings</li><li>Shrinkage and sparsity adapt to each program</li><li>EBMF takes expression data as its only input</li></ul></div>
 <div class="card navy" style="flex: 1; margin: 0; font-size: 0.76em;"><strong>Utility of supervision:</strong><ul style="margin: 0.1em 0 0 1.1em; padding: 0; line-height: 1.25;"><li>In the "two-step fit", survival plays no part in choosing the programs (the factorization)</li><li>A program that predicts survival but explains little expression variance can be missed or merged into another factor</li><li>SSBMF lets the Cox term influence updates of $\mathbf F$</li></ul></div>
 </div>
 
 ::: {.notes}
 [1.25 min | running 5.25]
 
-- To see why survival might need to influence the factorization, I'll start with empirical Bayes matrix factorization, or EBMF. Looking at the top diagram, EBMF approximates the expression matrix Y as the scores L times the loadings F transposed. It estimates a separate prior for each program's scores and loadings, so shrinkage and sparsity adapt to each program. Its only input is expression.
+- To see why survival might need to influence the factorization, I'll start with empirical Bayes matrix factorization, or EBMF. Looking at the top diagram, EBMF approximates the expression matrix Y as the patient weights L times the loadings F transposed. It estimates a separate prior for each program's weights and loadings, so shrinkage and sparsity adapt to each program. Its only input is expression.
 
-- The usual way to add survival is a second step, which is what the top diagram shows. After EBMF estimates L and F, a Cox fit uses the projection YF, with F held fixed, together with survival time and event to estimate the Cox coefficients, beta. I'll call this the two-step fit, and throughout the talk I'll use "EBMF" to mean this two-step pipeline.
+- The usual way to add survival is a second step, which is what the top diagram shows. After EBMF estimates the weights L and the loadings F, a Cox fit uses the projection YF, with F held fixed, together with survival time and event to estimate the Cox coefficients, beta. I'll call this the two-step fit, and throughout the talk I'll use "EBMF" to mean this two-step pipeline.
 
 - In the two-step fit, survival plays no part in choosing the programs. A program that predicts survival but explains little of the expression variance can be missed, or merged into another factor.
 
@@ -167,7 +167,7 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 <!-- Submitted Chapter 4, lines 51–55 and 95–99. The notebook's two-step versus joint fitting diagram separates the Cox step from loading estimation. -->
 :::
 
-## Expression is modeled as patient scores times gene loadings, with point-Laplace priors {data-menu-title="Expression model and priors" data-footer-part="Methods"}
+## Expression is modeled as patient weights times gene loadings, with point-Laplace priors {data-menu-title="Expression model and priors" data-footer-part="Methods"}
 
 ::: {style="font-size: 0.9em; margin: -0.3em 0 -0.3em;"}
 $$
@@ -182,7 +182,7 @@ $$
 | Quantity | Dimensions | Meaning |
 |:---|:---:|:---|
 | $\mathbf Y$ | $n\times p$ | Standardized within cohort |
-| $\mathbf L$ | $n\times K$ | Patient scores |
+| $\mathbf L$ | $n\times K$ | Patient weights |
 | $\mathbf F$ | $p\times K$ | Signed gene loadings |
 | $\boldsymbol\beta$ | $K$ | Cox coefficients |
 | $\tau_j$ | Scalar | Noise precision for gene $j$ |
@@ -200,7 +200,7 @@ $$
 :::
 
 ::: {.card .navy style="margin: 0.5em 0 0; font-size: 0.88em;"}
-**Why signed priors:** expression is z-standardized within each cohort and has negative values. At rank five, training cross-validation concordance was 0.519 with the nonnegative point-exponential prior and 0.655 with the signed point-Laplace prior.
+**Why signed priors:** expression is z-standardized within each cohort and has negative values. Nonnegative point-exponential priors, which need nonnegative inputs, gave training cross-validation concordance of 0.573 to 0.635 across four input scalings, against 0.658 with the signed point-Laplace prior.
 :::
 
 <p class="fig-note"><strong>Baseline hazard $h_0(t)$:</strong> left unspecified because it drops out of the Cox partial likelihood.<br><strong>Concordance:</strong> probability of ranking a comparable patient pair in the correct survival order.</p>
@@ -208,13 +208,19 @@ $$
 ::: {.notes}
 [2.25 min | running 7.5]
 
-- Rows of Y are patients and columns are genes. One column of each factor matrix represents the same program. Each gene has its own residual variance, and tau j is its inverse. The hazard for patient i is the baseline hazard times the exponential of the risk score. The risk score uses the expression projected onto the loadings, Y F beta, and the scores L are fit only to reconstruct expression, so a new patient is scored directly from their expression.
+- Now the model. Looking at the equation, we write the expression matrix Y as the patient weights L times the gene loadings F transposed, plus noise E. In the table below it, Y has one row per patient and one column per gene, standardized within each cohort. L holds the patient weights, which are estimated to reconstruct expression, and F holds the signed gene loadings. Each column of L and F belongs to one program: the loadings in F say which genes make up the program, and the weights in L say how strongly each patient expresses it. Each gene has its own noise precision, tau j, which is the inverse of its residual variance.
 
-- The prior on each entry of L and F is a point mass at zero plus a Laplace component. We estimate the mixing proportion and rate separately for each program by empirical Bayes. The point mass allows zero loadings, and the Laplace component allows either sign.
+- Survival enters through a Cox model, the expression on the top right of the slide. The hazard for patient i is the baseline hazard times the exponential of the log-risk score, eta i. We leave the baseline hazard unspecified, since it drops out of the Cox partial likelihood. The log-risk score is the projection Y F times the Cox coefficients beta. The patient weights L serve only to reconstruct expression, which means a new patient can be scored directly from their expression.
 
-- Within-cohort z-standardization removes mean expression differences between TCGA-PAAD and CPTAC and leaves negative values, which the point-Laplace prior fits. A nonnegative prior needs nonnegative input. At rank seven we tried dividing by each gene’s within-cohort SD, with and without cohort strata, shifting each gene’s z-scores to start at zero, and ranking genes within each patient before scaling. All four gave lower concordance, and at most one of five folds converged for each input. With the uncentered inputs, one program tracked cohort membership almost perfectly, with correlations from 0.998 to 1.000. The backup slide “Why signed loadings” has the table.
+- The box on the right gives the prior on each entry of L and F. It is a point mass at zero plus a Laplace component. For each program, we estimate the mixing proportion pi zero and the Laplace rate lambda by empirical Bayes. The point mass allows exact zeros, and the Laplace component allows loadings of either sign.
 
-- The cost of signed programs is interpretation: each program contrasts two sets of genes instead of listing one additive set.
+- We use signed priors because expression is z-standardized within each cohort, which yields positive and negative values. A nonnegative prior needs nonnegative input. When we gave the nonnegative point-exponential prior four nonnegative versions of the data, concordance in training cross-validation ranged from 0.573 to 0.635, against 0.658 with the signed prior. Concordance, defined at the bottom of the slide, is the probability that a comparable pair of patients is ranked in the correct survival order. The cost of signed programs is interpretation: each program contrasts two sets of genes instead of listing one additive set.
+
+-----
+
+- If asked about the rank: these comparisons were run at rank 7. At rank 5 only one of the four inputs was rerun (expression divided by its within-cohort SD), giving 0.519 against 0.655 for the signed prior, with none of the five folds converged and one program tracking cohort membership.
+
+- If asked about the inputs: the four were division by the within-cohort SD with and without cohort strata, shifted z-scores, and within-patient ranks.
 
 <!-- Submitted Chapter 4, lines 75–89, 105–109, 499, 795 and 817–835. Merges the earlier expression-model slide and signed-priors slide. The pi0 and lambda table is a planned backup slide. -->
 :::

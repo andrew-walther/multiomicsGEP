@@ -331,7 +331,7 @@ draw_matrix_workflow <- function() {
     draw_matrix(65, y, 4, 3, blue)
     draw_matrix(89, y, 3, 1, orange)
     text(c(8.2, 29, 42.5, 65, 89), y - 5.1,
-         expression("Expression Y", "Scores L", "Loadings F", "Projection YF",
+         expression("Expression Y", "Weights L", "Loadings F", "Projection YF",
                     paste("Cox coefficients ", beta)),
          cex = 1.21, font = 2)
     arrows(c(14.7, 46, 69), y, c(24.7, 61, 86.2), y, col = gray, lwd = 2, length = 0.10)
