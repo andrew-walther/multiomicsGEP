@@ -20,6 +20,8 @@ complete 2026-11-15). Priorities in order (DECISIONS.md, 2026-11-19):
 - [ ] **Survival supervision strong enough to change the loadings.** A revised
   method must recover weak prognostic loadings at realistic survival signal
   and meet the false-activity and convergence criteria before training CV.
+- [ ] Vary the survival weight between 1 and 2 (the cross-validation grid jumped from 1 to 2)
+  to see whether a modest upweight changes the loadings or improves concordance.
 - [ ] **M-modality extension**, after supervision has a direction: balance expression and
   methylation without cutting both to small feature counts
   ([balance ideas](docs/notes/2026-11-13-multimodal-balance-ideas-notes.md)).
