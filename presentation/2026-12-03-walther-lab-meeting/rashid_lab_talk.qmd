@@ -594,6 +594,8 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - **Question: individual cohorts.** The Program 2 hazard ratio was below one in each of the five cohorts, and three of the five intervals excluded one.
 
+:::
+
 ## Program 2 is protective and Program 4 is adversely associated with survival in the external cohorts {data-menu-title="External hazard ratios" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_external_program_hr_boxed.png" alt="Unadjusted cohort-specific hazard ratios for matched SSBMF and EBMF programs, with Program 2 all below 1 and Program 4 all above 1" style="max-height: 770px;">
