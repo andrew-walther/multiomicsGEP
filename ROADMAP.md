@@ -18,6 +18,8 @@ complete 2026-11-15). Priorities in order (DECISIONS.md, 2026-11-19):
   (scale of F, direction of F, or β). Then derive a fix, such as bounding each program's
   score or loading scale, and evaluate it against the registered recovery, false-activity
   and convergence criteria before training CV.
+- [ ] Vary the survival weight between 1 and 2 (the cross-validation grid jumped from 1 to 2)
+  to see whether a modest upweight changes the loadings or improves concordance.
 - [ ] **M-modality extension**, after supervision has a direction: balance expression and
   methylation without cutting both to small feature counts
   ([balance ideas](docs/notes/2026-11-13-multimodal-balance-ideas-notes.md)).

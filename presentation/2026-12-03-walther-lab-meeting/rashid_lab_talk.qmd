@@ -339,19 +339,21 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [0.75 min | running 10.5]
 
-- Simulation, expression: each dataset has three programs, and each program is active in 300 of the 2,000 genes. Gene loadings and patient scores are drawn from exponential distributions, and expression is the scores times the loadings plus Gaussian noise. The third program is rescaled so that it holds 0.05%, 0.1% or 0.2% of the expression variance.
+- We evaluate SSBMF in simulated data and in real PDAC cohorts. Looking at the left panel, each simulated dataset has three programs, and each program is active in 300 of 2,000 genes. Expression is the patient weights times the gene loadings plus noise. Only the third program is prognostic, with Weibull survival times and about 30% censoring, and we set its share of the expression variance to 0.05%, 0.1%, or 0.2%.
 
-- Simulation, survival: only the third program is prognostic. Survival times are Weibull, with about 30% censoring.
+- The middle panel shows the real data. We train on two PDAC cohorts, TCGA-PAAD with 144 patients and CPTAC with 129, and we choose the rank by five-fold cross-validation on those 273 patients. We then freeze the fits.
 
-- Simulation, design: crossing four survival strengths with three variance shares gives 12 settings of 10 datasets each, with 400 training and 120 validation patients per dataset. The next slide describes the settings.
+- The right panel lists the five external cohorts, which together contain 616 records from 568 donors. They are held out and scored once with the frozen fits. The two PACA-AU cohorts share 47 donors, so the bootstrap intervals resample donors together.
 
-- If asked why these simulation settings: the sample size (400) and the planted coefficient (3.3) were calibrated. They are the smallest values at which a survival-only Cox lasso recovered the planted program (loading correlation of at least 0.7) in at least 18 of 20 seeds at both noise levels, so a survival-only method could find the program in principle. Weibull times follow the standard inversion method (Bender et al., 2005). The Weibull shape (1.5), the 30% censoring, the 15% of active genes and the exponential loadings and scores are conventional defaults that were not varied. The exponential, nonnegative form dates from the earlier point-exponential prior, and the fit now uses signed point-Laplace priors.
+- For the methylation extension later in the talk, we trained on matched expression and methylation from TCGA-PAAD. PACA-AU, from ICGC, also has matched methylation and is planned as the validation set.
 
-- PDAC training uses 144 TCGA-PAAD patients and 129 CPTAC patients, with 139 deaths among the 273 patients.
+-----
 
-- The external set contains 616 records from 568 donors. We made all modeling choices with the training data and then scored the five external cohorts with the frozen fits.
+- If asked about the simulation design: crossing four survival strengths with the three variance shares gives 12 settings, with 10 datasets in each.
 
-- The two PACA-AU cohorts share 47 donors, and the RNA-seq cohort includes a repeated donor. The donor bootstrap keeps records from the same donor together.
+- If asked why these simulation settings: the sample size of 400 and the planted coefficient of 3.3 are the smallest values at which a survival-only Cox lasso recovered the planted program (loading correlation of at least 0.7) in at least 18 of 20 seeds at both noise levels. The Weibull shape of 1.5, the 30% censoring, and the 15% of active genes are conventional defaults that were not varied.
+
+- If asked about the repeated donor: the PACA-AU RNA-seq cohort contains one repeated donor, and the donor bootstrap keeps records from the same donor together.
 
 <!-- Submitted Chapter 4, lines 170, 174, 184 and 646; near-threshold run cell_summary.csv (12 cells, 10 datasets each). -->
 :::
