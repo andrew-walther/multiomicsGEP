@@ -771,15 +771,27 @@ $$
 ::: {.notes}
 [1.25 min | running 26]
 
-- All simulations use one data-generating model. The cells where supervision moved the loadings had stronger survival than PDAC.
+- Some of the primary limitations are these. Survival changed the programs only when it was much stronger than in PDAC, and at a supervision weight of 1 it supplies a small fraction of the loading precision relative to expression.
 
-- Loadings under the point-Laplace prior can take either sign, so each program sets the genes at its positive pole against those at its negative pole. That is harder to read than the additive gene sets a nonnegative factorization gives. We kept point-Laplace because the nonnegative point-exponential prior lowered cross-validated training concordance by 0.023 to 0.085 under every input we tried. The comparison is in the backup slides.
+- Signed loadings are also harder to interpret than nonnegative ones, although a nonnegative prior lowered training concordance by 0.023 to 0.085. The model uses one baseline hazard and no clinical covariates, and the methylation results are preliminary.
 
-- We will choose the supervision weight by checking recovery, false activity and calibration. At the chosen weight, we will repeat the rank search to determine how many programs the fit supports.
+- The ongoing work has two parts. First, we will strengthen survival's influence by choosing the supervision weight on recovery, false-active programs and calibration, and then re-selecting the number of programs at that weight.
 
-- To balance methylation and expression, we can weight methylation only in the score update and preserve information about each site&rsquo;s loading. Regional summaries would instead reduce the feature count. Once we can interpret shared and assay-specific programs, we will relate them to survival.
+- Second, we will balance the data types by weighting methylation only in the shared patient weights, or by summarizing sites by region. A model that combines data types, with insights from methylation, would add value over existing methods. Once we can interpret shared and type-specific programs, we will relate them to survival.
 
-<!-- Submitted Chapter 4, lines 193–213, 499 and 496–515; Appendix lf-prior. R package line moved to notes/2026-12-02-trimmed-material.md. -->
+-----
+
+- **If asked about the simulation design:** all simulations use one data-generating model, and the cells where supervision moved the loadings had stronger survival than PDAC.
+
+- **If asked about the weight and rank choices:** the PDAC rank and screen comparisons were repeated over five random partitions of the same 273 patients, and four of the five selected K=5 on their own.
+
+- **If asked about calibration:** expression is standardized within each cohort, so a risk score measures risk relative to other patients in the same cohort. The external calibration slopes ranged from 0.35 to 1.85.
+
+- **If asked about clinical covariates:** stage, grade, age and margin are each missing from at least one training cohort or validation series, so the comparison includes no clinical model.
+
+- **If asked about extensions:** any outcome model with a twice-differentiable log-likelihood in a linear predictor can replace the Cox model, and other data types, such as protein abundance in CPTAC, could be added. A planned R package will release the model.
+
+<!-- Chapter 4 lines 193–213, 496–515; Appendix lf-prior. -->
 :::
 
 ## Thank you! {data-menu-title="Thank you" data-footer-part=""}
