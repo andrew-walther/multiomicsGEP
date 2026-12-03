@@ -649,11 +649,17 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [0.75 min | running 22.5]
 
-- The heatmap shows both poles of each program. Color gives scaled loading. The first three rows are the survival-active programs, labeled protective or adverse by the sign of the training coefficient.
+- Here, each block of columns holds the largest positive and largest negative loadings of one program, and the rows show every program's loading on those genes. Color gives the scaled loading.
 
-- Read a signed program as a contrast between the genes at its positive and negative poles. The backup “B: Prior comparison” gives the prior comparison.
+- Program 2 contrasts classical-like genes at its protective positive pole with basal-like and glycolytic genes at its adverse pole. Program 4 has pancreatic digestive-enzyme genes at its adverse positive pole and B-cell and other immune genes at its protective negative pole.
 
-<!-- Submitted Chapter 4, line 444 and original ranked loading construction. -->
+-----
+
+- If asked about glycolytic genes: the adverse pole of Program 2 included *LDHA*, *PGK1* and the lactate transporter gene *SLC16A3*.
+
+- If asked about the digestive-enzyme genes: they are acinar enzyme genes. Acinar content in a bulk tumor sample can reflect normal pancreas, so the label describes the genes, not tumor biology.
+
+<!-- Submitted Chapter 4, lines 435 and 444. -->
 :::
 
 ## Survival supervision helped in simulation when survival was strongly tied to a program {data-menu-title="Take-home" data-footer-part="Discussion"}
