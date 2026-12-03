@@ -218,9 +218,9 @@ $$
 
 -----
 
-- If asked about the rank: these comparisons were run at rank 7. At rank 5 only one of the four inputs was rerun (expression divided by its within-cohort SD), giving 0.519 against 0.655 for the signed prior, with none of the five folds converged and one program tracking cohort membership.
+- **If asked about the rank:** these comparisons were run at rank 7. At rank 5 only one of the four inputs was rerun (expression divided by its within-cohort SD), giving 0.519 against 0.655 for the signed prior, with none of the five folds converged and one program tracking cohort membership.
 
-- If asked about the inputs: the four were division by the within-cohort SD with and without cohort strata, shifted z-scores, and within-patient ranks.
+- **If asked about the inputs:** the four were division by the within-cohort SD with and without cohort strata, shifted z-scores, and within-patient ranks.
 
 <!-- Submitted Chapter 4, lines 75–89, 105–109, 499, 795 and 817–835. Merges the earlier expression-model slide and signed-priors slide. The pi0 and lambda table is a planned backup slide. -->
 :::
@@ -317,11 +317,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about the coefficient update: expectations under q add the loading variance to the squared projection, which brings loading uncertainty into the coefficient estimate.
+- **If asked about the coefficient update:** expectations under q add the loading variance to the squared projection, which brings loading uncertainty into the coefficient estimate.
 
-- If asked about the quadratic approximation: it is a second-order expansion with a diagonal Hessian. Each update then becomes a normal-means problem, solved with the ebnm package. The ELBO can fall slightly between sweeps because the expansion and the priors are refit each sweep.
+- **If asked about the quadratic approximation:** it is a second-order expansion with a diagonal Hessian. Each update then becomes a normal-means problem, solved with the ebnm package. The ELBO can fall slightly between sweeps because the expansion and the priors are refit each sweep.
 
-- If asked about the weight search: at rank 5 the grid was 1, 2, 5, 10, 20 and 50, with training partial log-likelihood −773.551 at weight 1 and −774.186 at weight 50. The search kept 27 inner fits that reached the sweep limit, although every selected outer fit and the full fit converged. In simulation, every fit at a fixed weight of 40 or more stopped at the sweep limit.
+- **If asked about the weight search:** at rank 5 the grid was 1, 2, 5, 10, 20 and 50, with training partial log-likelihood −773.551 at weight 1 and −774.186 at weight 50. The search kept 27 inner fits that reached the sweep limit, although every selected outer fit and the full fit converged. In simulation, every fit at a fixed weight of 40 or more stopped at the sweep limit.
 
 <!-- Submitted Chapter 4, lines 91–107. -->
 :::
@@ -349,11 +349,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about the simulation design: crossing four survival strengths with the three variance shares gives 12 settings, with 10 datasets in each.
+- **If asked about the simulation design:** crossing four survival strengths with the three variance shares gives 12 settings, with 10 datasets in each.
 
-- If asked why these simulation settings: the sample size of 400 and the planted coefficient of 3.3 are the smallest values at which a survival-only Cox lasso recovered the planted program (loading correlation of at least 0.7) in at least 18 of 20 seeds at both noise levels. The Weibull shape of 1.5, the 30% censoring, and the 15% of active genes are conventional defaults that were not varied.
+- **If asked why these simulation settings:** the sample size of 400 and the planted coefficient of 3.3 are the smallest values at which a survival-only Cox lasso recovered the planted program (loading correlation of at least 0.7) in at least 18 of 20 seeds at both noise levels. The Weibull shape of 1.5, the 30% censoring, and the 15% of active genes are conventional defaults that were not varied.
 
-- If asked about the repeated donor: the PACA-AU RNA-seq cohort contains one repeated donor, and the donor bootstrap keeps records from the same donor together.
+- **If asked about the repeated donor:** the PACA-AU RNA-seq cohort contains one repeated donor, and the donor bootstrap keeps records from the same donor together.
 
 <!-- Submitted Chapter 4, lines 170, 174, 184 and 646; near-threshold run cell_summary.csv (12 cells, 10 datasets each). -->
 :::
@@ -409,9 +409,9 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about the size of the gains: at the 0.05% variance share, the mean gain in concordance was 0.017, 0.030, 0.077, and 0.112 from the realistic to the very strong setting. In the realistic setting SSBMF was higher in 6 of 10 datasets.
+- **If asked about the size of the gains:** at the 0.05% variance share, the mean gain in concordance was 0.017, 0.030, 0.077, and 0.112 from the realistic to the very strong setting. In the realistic setting SSBMF was higher in 6 of 10 datasets.
 
-- If asked how this relates to the submitted chapter: this rank-five simulation was run on 2026-11-19, after the chapter. The chapter's rank-seven run showed the same pattern, with a mean gain of 0.156 and recovery of 5 versus 0 in the strongest setting at the smallest share.
+- **If asked how this relates to the submitted chapter:** this rank-five simulation was run on 2026-11-19, after the chapter. The chapter's rank-seven run showed the same pattern, with a mean gain of 0.156 and recovery of 5 versus 0 in the strongest setting at the smallest share.
 
 <!-- Rank-five cell_summary.csv and November 20 progress book; submitted Chapter 4, lines 707–717. -->
 :::
@@ -429,13 +429,13 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked why the EBMF points stay low: EBMF uses expression alone, and the expression data are the same in every survival setting. Its median correlation was 0.102 throughout.
+- **If asked why the EBMF points stay low:** EBMF uses expression alone, and the expression data are the same in every survival setting. Its median correlation was 0.102 throughout.
 
-- If asked about the SSBMF medians: they rose from 0.228 through 0.299 and 0.433 to 0.540 across the four settings. The diamonds in the figure mark the medians.
+- **If asked about the SSBMF medians:** they rose from 0.228 through 0.299 and 0.433 to 0.540 across the four settings. The diamonds in the figure mark the medians.
 
-- If asked about the larger variance shares: at 0.1% and 0.2%, both methods recovered the program in 8 to 10 of 10 datasets.
+- **If asked about the larger variance shares:** at 0.1% and 0.2%, both methods recovered the program in 8 to 10 of 10 datasets.
 
-- If asked about the recovery rule: the coefficient must be at least 1.96 posterior standard deviations from zero for SSBMF, or 1.96 Cox standard errors for EBMF.
+- **If asked about the recovery rule:** the coefficient must be at least 1.96 posterior standard deviations from zero for SSBMF, or 1.96 Cox standard errors for EBMF.
 
 <!-- Rank-five cell_summary.csv and metrics.csv (abs_r); November 20 progress book; submitted Chapter 4, line 119 (recovery rule). -->
 :::
@@ -461,11 +461,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about convergence: in this partition, rank 5 converged in all five folds, rank 10 in two, and rank 12 in none. Across the five partitions, rank 5 converged in all 25 folds, rank 7 in 18, and rank 12 in 1.
+- **If asked about convergence:** in this partition, rank 5 converged in all five folds, rank 10 in two, and rank 12 in none. Across the five partitions, rank 5 converged in all 25 folds, rank 7 in 18, and rank 12 in 1.
 
-- If asked about the average over partitions: the rule applied to the averaged curve also selects rank 5, with mean concordance 0.643 against a best of 0.651 at rank 12.
+- **If asked about the average over partitions:** the rule applied to the averaged curve also selects rank 5, with mean concordance 0.643 against a best of 0.651 at rank 12.
 
-- If asked why we did not prune: pruning from rank 7 lost the planted program in simulation (recovered in 2 of 20 datasets, against 17 and 19 of 20 for unpruned fits).
+- **If asked why we did not prune:** pruning from rank 7 lost the planted program in simulation (recovered in 2 of 20 datasets, against 17 and 19 of 20 for unpruned fits).
 
 <!-- Submitted Chapter 4, lines 174–178, 731 and Table tab:k-grid. -->
 :::
@@ -502,15 +502,15 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked what loading precision is: it is the inverse of the uncertainty in a gene's loading, and it combines a component from expression and a component from survival.
+- **If asked what loading precision is:** it is the inverse of the uncertainty in a gene's loading, and it combines a component from expression and a component from survival.
 
-- If asked about the other two programs: Program 3 is inactive because its coefficient is below the activity threshold, and Program 1 has a coefficient that the fit estimated at zero.
+- **If asked about the other two programs:** Program 3 is inactive because its coefficient is below the activity threshold, and Program 1 has a coefficient that the fit estimated at zero.
 
-- If asked about the exact numbers: the survival share was 0.7 to 2.5 parts per million among the active programs, 0.2 parts per million for Program 3, and about 3 in 10 to the 15 for Program 1. The matched loading correlations ranged from 0.999994 to 0.9999997, and the largest correlation between non-matching programs was 0.12. The 50 largest loadings agreed in 49 or 50 of 50 genes for every program.
+- **If asked about the exact numbers:** the survival share was 0.7 to 2.5 parts per million among the active programs, 0.2 parts per million for Program 3, and about 3 in 10 to the 15 for Program 1. The matched loading correlations ranged from 0.999994 to 0.9999997, and the largest correlation between non-matching programs was 0.12. The 50 largest loadings agreed in 49 or 50 of 50 genes for every program.
 
-- If asked why the share is so small: it scales with the squared coefficient, which was small, and falls with the program's variance share.
+- **If asked why the share is so small:** it scales with the squared coefficient, which was small, and falls with the program's variance share.
 
-- If asked what survival-active means: the posterior mean coefficient is at least 1.96 posterior standard deviations from zero.
+- **If asked what survival-active means:** the posterior mean coefficient is at least 1.96 posterior standard deviations from zero.
 
 <!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
 :::
@@ -532,11 +532,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about the paired difference: it was minus 0.001, with an interval from minus 0.010 to 0.008. For the paired interval we resample donors together across the PACA-AU cohorts.
+- **If asked about the paired difference:** it was minus 0.001, with an interval from minus 0.010 to 0.008. For the paired interval we resample donors together across the PACA-AU cohorts.
 
-- If asked how the SSBMF slopes compare with the EBMF slopes: the SSBMF slopes were 6% to 16% larger in every cohort.
+- **If asked how the SSBMF slopes compare with the EBMF slopes:** the SSBMF slopes were 6% to 16% larger in every cohort.
 
-- If asked about other methods: mean external concordance was 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST, all trained on the same 273 patients. The paired intervals for their differences with SSBMF include zero. EBMF at ranks 15 and 40 had lower concordance than the rank-5 SSBMF fit.
+- **If asked about other methods:** mean external concordance was 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST, all trained on the same 273 patients. The paired intervals for their differences with SSBMF include zero. EBMF at ranks 15 and 40 had lower concordance than the rank-5 SSBMF fit.
 
 <!-- Submitted Chapter 4, lines 298–340. -->
 :::
@@ -558,15 +558,15 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked how the split is signed: each cohort is split at its own median, and the split is signed so that the higher-risk group follows the training coefficient.
+- **If asked how the split is signed:** each cohort is split at its own median, and the split is signed so that the higher-risk group follows the training coefficient.
 
-- If asked about the Schoenfeld tests: the p-values were 0.033 for Program 2 and 0.008 for Program 4, which indicates that the hazard ratio changed over follow-up. The curves separate early and move closer after about 36 months, which means each hazard ratio is an average over follow-up.
+- **If asked about the Schoenfeld tests:** the p-values were 0.033 for Program 2 and 0.008 for Program 4, which indicates that the hazard ratio changed over follow-up. The curves separate early and move closer after about 36 months, which means each hazard ratio is an average over follow-up.
 
-- If asked about the intervals: they treat records as independent, although 47 donors appear in both PACA-AU cohorts. The intervals are therefore somewhat too narrow.
+- **If asked about the intervals:** they treat records as independent, although 47 donors appear in both PACA-AU cohorts. The intervals are therefore somewhat too narrow.
 
-- If asked about Program 5: it is also adverse in training, but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
+- **If asked about Program 5:** it is also adverse in training, but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
 
-- If asked about individual cohorts: per-cohort curves are in the backup slides.
+- **If asked about individual cohorts:** per-cohort curves are in the backup slides.
 
 ## Program 2 is protective and Program 4 is adversely associated with survival in the external cohorts {data-menu-title="External hazard ratios" data-footer-part="Results"}
 
@@ -587,11 +587,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about Program 5: its estimates vary by cohort.
+- **If asked about Program 5:** its estimates vary by cohort.
 
-- If asked about the intervals: for PACA-AU RNA-seq, the upper limit for Program 2 is 0.998.
+- **If asked about the intervals:** for PACA-AU RNA-seq, the upper limit for Program 2 is 0.998.
 
-- If asked about the models: each Cox regression includes one program score, with no other program or clinical covariate. The largest absolute difference between SSBMF and EBMF was 0.00604, for Program 5 in PACA-AU RNA-seq.
+- **If asked about the models:** each Cox regression includes one program score, with no other program or clinical covariate. The largest absolute difference between SSBMF and EBMF was 0.00604, for Program 5 in PACA-AU RNA-seq.
 
 <!-- Submitted Chapter 4, lines 894–915. -->
 :::
@@ -620,13 +620,13 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked how the p-values were adjusted: Benjamini–Hochberg, controlling the false discovery rate within each program, not Holm. The test is two-sided on the signed loadings over the 2,218 modeled genes, for gene sets of 10 to 500 genes, run with the fgsea package.
+- **If asked how the p-values were adjusted:** Benjamini–Hochberg, controlling the false discovery rate within each program, not Holm. The test is two-sided on the signed loadings over the 2,218 modeled genes, for gene sets of 10 to 500 genes, run with the fgsea package.
 
-- If asked where the gene sets come from: Hallmark is from release 2026.1 of the Molecular Signatures Database (MSigDB; Liberzon 2015). ADEX is the aberrantly differentiated endocrine exocrine signature from the Bailey 2016 pancreatic cancer subtypes. D1 classical, D2 proCAF stroma, and D3 basal-like are the DeSurv signatures from Young (2026), a dissertation.
+- **If asked where the gene sets come from:** Hallmark is from release 2026.1 of the Molecular Signatures Database (MSigDB; Liberzon 2015). ADEX is the aberrantly differentiated endocrine exocrine signature from the Bailey 2016 pancreatic cancer subtypes. D1 classical, D2 proCAF stroma, and D3 basal-like are the DeSurv signatures from Young (2026), a dissertation.
 
-- If asked about the signs: the signs of the programs are arbitrary, so the poles are named after the fit. Program 2 has a negative coefficient, so its positive pole is protective; Programs 4 and 5 have positive coefficients, so their positive poles are adverse. A positive NES places a gene set at the positive-loading pole.
+- **If asked about the signs:** the signs of the programs are arbitrary, so the poles are named after the fit. Program 2 has a negative coefficient, so its positive pole is protective; Programs 4 and 5 have positive coefficients, so their positive poles are adverse. A positive NES places a gene set at the positive-loading pole.
 
-- If asked about Program 4: it was survival-active in only three of five training folds. Its adverse acinar pole may reflect normal pancreas in the bulk sample, so its label describes its genes rather than tumor biology.
+- **If asked about Program 4:** it was survival-active in only three of five training folds. Its adverse acinar pole may reflect normal pancreas in the bulk sample, so its label describes its genes rather than tumor biology.
 
 <!-- Submitted Chapter 4, lines 416–439 and saved programs_enrichment.csv. -->
 :::
@@ -655,13 +655,13 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about glycolytic genes: the adverse pole of Program 2 included *LDHA*, *PGK1* and the lactate transporter gene *SLC16A3*.
+- **If asked about glycolytic genes:** the adverse pole of Program 2 included *LDHA*, *PGK1* and the lactate transporter gene *SLC16A3*.
 
-- If asked about the digestive-enzyme genes: they are acinar enzyme genes. Acinar content in a bulk tumor sample can reflect normal pancreas, so the label describes the genes, not tumor biology.
+- **If asked about the digestive-enzyme genes:** they are acinar enzyme genes. Acinar content in a bulk tumor sample can reflect normal pancreas, so the label describes the genes, not tumor biology.
 
-- If asked about the color scale: each loading is divided by the largest absolute loading in its program, so colors compare genes within a program, not across programs.
+- **If asked about the color scale:** each loading is divided by the largest absolute loading in its program, so colors compare genes within a program, not across programs.
 
-- If asked how this fits the enrichment slide: Program 4's immune pole here is the pole where the enrichment slide found allograft rejection and interferon-γ signatures.
+- **If asked how this fits the enrichment slide:** Program 4's immune pole here is the pole where the enrichment slide found allograft rejection and interferon-γ signatures.
 
 <!-- Submitted Chapter 4, lines 435 and 444. -->
 :::
@@ -688,11 +688,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 -----
 
-- If asked about the size of the gains: at the 0.05% variance share, the mean gain in concordance was 0.017, 0.030, 0.077 and 0.112 across the four survival strengths, and in the strongest setting SSBMF had the higher concordance in 29 of 30 datasets.
+- **If asked about the size of the gains:** at the 0.05% variance share, the mean gain in concordance was 0.017, 0.030, 0.077 and 0.112 across the four survival strengths, and in the strongest setting SSBMF had the higher concordance in 29 of 30 datasets.
 
-- If asked about calibration: the calibration slopes for SSBMF and EBMF were 0.35 and 0.33 in Moffitt and 1.85 and 1.60 in PACA-AU RNA-seq, where 1 is nominal.
+- **If asked about calibration:** the calibration slopes for SSBMF and EBMF were 0.35 and 0.33 in Moffitt and 1.85 and 1.60 in PACA-AU RNA-seq, where 1 is nominal.
 
-- If asked why unit weight: the supervision weight was selected at 1 from a grid of 1, 2, 5, 10, 20 and 50, and fixed weights of 40 or more hit the 300-sweep limit in simulation.
+- **If asked why unit weight:** the supervision weight was selected at 1 from a grid of 1, 2, 5, 10, 20 and 50, and fixed weights of 40 or more hit the 300-sweep limit in simulation.
 
 <!-- Slides 9 and 11–18 and saved results. -->
 :::
@@ -731,22 +731,22 @@ $$
 
 -----
 
-- If asked about the joint fit: the joint model produced no program unique to it, since every joint program matched a single-modality program in each loading block. Held-out concordance did not improve over expression alone.
+- **If asked about the joint fit:** the joint model produced no program unique to it, since every joint program matched a single-modality program in each loading block. Held-out concordance did not improve over expression alone.
 
-- If asked about the concordance numbers: the joint fits had mean concordance 0.531 with separate loading priors and 0.536 with a pooled prior, against 0.591 for expression alone and 0.545 for methylation alone, with paired differences of −0.060 (standard error 0.024) and −0.055 (0.030). Across site counts, methylation alone gave 0.50 to 0.55 against 0.582 for expression on the same folds.
+- **If asked about the concordance numbers:** the joint fits had mean concordance 0.531 with separate loading priors and 0.536 with a pooled prior, against 0.591 for expression alone and 0.545 for methylation alone, with paired differences of −0.060 (standard error 0.024) and −0.055 (0.030). Across site counts, methylation alone gave 0.50 to 0.55 against 0.582 for expression on the same folds.
 
-- If asked about the imbalance: the precision share measures reconstruction precision, not explained variance or contribution to survival prediction. Down-weighting methylation emptied its loading blocks before it balanced the data types. The planned fixes are on the next slide.
+- **If asked about the imbalance:** the precision share measures reconstruction precision, not explained variance or contribution to survival prediction. Down-weighting methylation emptied its loading blocks before it balanced the data types. The planned fixes are on the next slide.
 
-- If asked about the immune program: the finding is descriptive, in-sample, and preliminary. It appeared at 100,000 and all eligible sites. At 50,000 sites it had a single-program match of 0.89 and R² of 0.25 on expression, and at 10,000 sites it was spread over two programs.
+- **If asked about the immune program:** the finding is descriptive, in-sample, and preliminary. It appeared at 100,000 and all eligible sites. At 50,000 sites it had a single-program match of 0.89 and R² of 0.25 on expression, and at 10,000 sites it was spread over two programs.
 
-- If asked about feature selection: the 10,000 sites were selected from 182,934 eligible sites, with screening and imputation done once on all 144 patients before the split.
+- **If asked about feature selection:** the 10,000 sites were selected from 182,934 eligible sites, with screening and imputation done once on all 144 patients before the split.
 
-- If asked about validation: the plan is to validate in PACA-AU/ICGC, which has matched methylation. In 50 matched donors with 30 deaths the joint fit had concordance 0.692 against 0.660 for expression alone, a difference of 0.032 (−0.093 to 0.147), which is descriptive only.
+- **If asked about validation:** the plan is to validate in PACA-AU/ICGC, which has matched methylation. In 50 matched donors with 30 deaths the joint fit had concordance 0.692 against 0.660 for expression alone, a difference of 0.032 (−0.093 to 0.147), which is descriptive only.
 
 <!-- Chapter 4 lines 455–482; DECISIONS.md 2026-10-01. -->
 :::
 
-## Survival must shape the factorization, and the two data types must be balanced {data-menu-title="Limitations and future work" data-footer-part="Discussion"}
+## Ongoing work involves a survival-informed factorization and balancing of data types of differing sizes {data-menu-title="Limitations and future work" data-footer-part="Discussion"}
 
 ::: {.columns}
 ::: {.column width="50%"}
@@ -764,7 +764,7 @@ $$
   - Choose the supervision weight by recovery, false-active programs and calibration.
   - Re-select the number of programs at that weight.
 - Complete the expression and methylation model and relate shared and type-specific programs to survival.
-  - Balance 10,000 sites against 2,218 genes by weighting methylation only in shared scores or summarizing sites by region.
+  - Balance 10,000 sites against 2,218 genes by weighting methylation only in the shared patient weights or summarizing sites by region.
 :::
 :::
 
