@@ -133,11 +133,11 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 ::: {.notes}
 [0.75 min | running 4]
 
-- A loading tells us how a gene contributes to the program. Positive and negative loadings describe two poles of a contrast.
+- A program has two parts. Looking at the figure on the left, the gene loadings tell us which genes define the program, with one bar for each gene's loading. In this illustration, the genes with negative loadings, in orange, are basal-like genes, and the genes with positive loadings, in blue, are classical-like genes. The program contrasts these two sets of genes.
 
-- A patient's score locates their expression along that contrast: it is their standardized expression ($\mathbf Y$) weighted by the loadings ($\mathbf F$).
+- The figure on the right shows where each tumor lies along that contrast, with one dot per tumor. Tumors on the left are more basal-like, and tumors on the right are more classical-like. A patient's score is their standardized expression, Y, weighted by the loadings, F, which we call the projection YF. A high score means high expression of the positive-loading genes and low expression of the negative-loading genes.
 
-- The sign of a program is arbitrary. Flipping the signs of the loadings and scores together gives the same fit, so the poles are named after fitting. We compare each pole's top genes and the program score with published signatures, and a program that correlates strongly with the Moffitt basal-like signature is called basal-like at that pole. The figure shows one example orientation.
+- The sign of a program is arbitrary, since flipping the signs of the loadings and the scores together gives the same fit. That means we name the poles after the fit. We compare each pole's top genes and the program score with published signatures. A program whose score correlates strongly with the Moffitt basal-like signature would be called basal-like at that pole. The figure shows one example orientation.
 
 <!-- Submitted Chapter 4, lines 75–79. -->
 :::
@@ -156,11 +156,13 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 ::: {.notes}
 [1.25 min | running 5.25]
 
-- Cell composition can explain more expression variation than a prognostic program.
+- To see why survival might need to influence the factorization, I'll start with empirical Bayes matrix factorization, or EBMF. Looking at the top diagram, EBMF approximates the expression matrix Y as the scores L times the loadings F transposed. It estimates a separate prior for each program's scores and loadings, so shrinkage and sparsity adapt to each program. Its only input is expression.
 
-- EBMF, empirical Bayes matrix factorization, approximates expression as scores times loadings and estimates a separate prior for each program, so the amount of shrinkage and sparsity adapts to each program. It uses expression alone. We use EBMF as shorthand for EBMF followed by a Cox fit. SSBMF stands for survival-supervised Bayesian matrix factorization.
+- The usual way to add survival is a second step, which is what the top diagram shows. After EBMF estimates L and F, a Cox fit uses the projection YF, with F held fixed, together with survival time and event to estimate the Cox coefficients, beta. I'll call this the two-step fit, and throughout the talk I'll use "EBMF" to mean this two-step pipeline.
 
-- In the two-step fit, both Cox models use the expression projected onto the gene loadings, $\mathbf Y\mathbf F$, and the two-step fit holds $\mathbf F$ fixed. The dashed arrow marks a route for survival to affect the loadings in SSBMF. The results later in the talk show how little the loadings changed in PDAC at unit survival weight.
+- In the two-step fit, survival plays no part in choosing the programs. A program that predicts survival but explains little of the expression variance can be missed, or merged into another factor.
+
+- In SSBMF, shown in the bottom diagram, the Cox term can also update F. That is the dashed arrow. A related method, DeSurv, supervises nonnegative matrix factorization with a Cox loss.
 
 <!-- Submitted Chapter 4, lines 51–55 and 95–99. The notebook's two-step versus joint fitting diagram separates the Cox step from loading estimation. -->
 :::

@@ -62,7 +62,9 @@ def parse_slides():
 def spoken_text(lines):
     """Notes text excluding HTML comments (source cues are not spoken)."""
     txt = "\n".join(lines)
-    return re.sub(r"<!--.*?-->", "", txt, flags=re.S)
+    txt = re.sub(r"<!--.*?-->", "", txt, flags=re.S)
+    # "- [If asked: ...]" lines are reference answers, not part of the spoken script
+    return "\n".join(l for l in txt.split("\n") if not l.strip().startswith("- [If asked"))
 
 
 def notes_html(lines):
@@ -77,11 +79,15 @@ def notes_html(lines):
             continue
         bullet = s.startswith("- ")
         s = s[2:] if bullet else s
+        asked = s.startswith("[If asked")
         s = html.escape(s, quote=False)
         s = re.sub(r"&lt;(/?su[bp])&gt;", r"<\1>", s)  # keep <sub>/<sup>
         s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
         s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
-        out.append(f"<li>{s}</li>" if bullet else f"<p>{s}</p>")
+        if asked:
+            out.append(f"<li class='asked'>{s}</li>")
+        else:
+            out.append(f"<li>{s}</li>" if bullet else f"<p>{s}</p>")
     body = "<ul>" + "".join(out) + "</ul>" if out else "<p class='none'>(no notes)</p>"
     src = "".join(f"<div class='src'>{html.escape(c.strip())}</div>" for c in comments)
     return body + src
@@ -120,7 +126,7 @@ h2{margin:.1em 0 .2em;font-size:1.1em;color:#13294B}
 .meta .over{color:#b34226;font-weight:700}
 ul{padding-left:1.2em;margin:.3em 0}li{margin:.5em 0}
 .src{font-size:.75em;color:#777;margin-top:.5em;border-top:1px dashed #ddd;padding-top:.3em}
-.none{color:#999}code{background:#eef;padding:0 .2em}
+.asked{color:#666;font-size:.9em;background:#fffbe6;padding:.2em .4em;list-style:none;margin-left:-1.2em}.none{color:#999}code{background:#eef;padding:0 .2em}
 h1{font-size:1.1em;margin:1.4em auto .2em;max-width:1400px;color:#13294B}
 """
 
