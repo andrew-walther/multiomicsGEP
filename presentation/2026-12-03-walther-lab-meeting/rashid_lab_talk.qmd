@@ -349,17 +349,21 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 :::
 
 ::: {.notes}
-[1.25 min | running 11.25]
+[1 min | running 11]
 
-- We evaluate SSBMF in simulated data and in real PDAC cohorts. Looking at the left panel, each simulated dataset has three programs, and each program is active in 300 of 2,000 genes. Expression is the patient weights times the gene loadings plus noise. Only the third program is prognostic, with Weibull survival times and about 30% censoring, and we set its share of the expression variance to 0.05%, 0.1%, or 0.2%.
+- We evaluate SSBMF in simulated data and in real PDAC cohorts. In the left panel, each simulated dataset has three programs with one of them being prognostic. Gene loadings and patient weights are simulated from an exponential distribution and survival times are drawn from a Weibull distribution.
 
-- The middle panel shows the real data. We train on two PDAC cohorts, TCGA-PAAD with 144 patients and CPTAC with 129, and we choose the rank by five-fold cross-validation on those 273 patients. We then freeze the fits.
+- The middle panel shows the real data. We train on two PDAC cohorts, TCGA-PAAD and CPTAC, choose the rank by five-fold cross-validation, and then freeze the fits.
 
-- The right panel lists the five external cohorts, which together contain 616 records from 568 donors. They are held out and scored once with the frozen fits. The two PACA-AU cohorts share 47 donors, so the bootstrap intervals resample donors together.
+- The right panel lists the five external cohorts. They are held out and scored once with the frozen fits.
 
 - For the methylation extension later in the talk, we trained on matched expression and methylation from TCGA-PAAD. PACA-AU, from ICGC, also has matched methylation and is planned as the validation set.
 
 -----
+
+- **Question: the simulated data.** Each simulated dataset has three programs, each active in 300 of 2,000 genes, and expression is the patient weights times the gene loadings plus noise. Only the third program is prognostic, with about 30% censoring, and its share of the expression variance is set to 0.05%, 0.1%, or 0.2%.
+
+- **Question: the cohort sizes.** TCGA-PAAD has 144 patients and CPTAC has 129, giving 273 training patients. The five external cohorts together contain 616 records from 568 donors. The two PACA-AU cohorts share 47 donors, so the bootstrap intervals resample donors together.
 
 - **Question: the simulation design.** Crossing four survival strengths with the three variance shares gives 12 settings, with 10 datasets in each.
 
@@ -385,7 +389,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 :::
 
 ::: {.notes}
-[1.75 min | running 13]
+[1.75 min | running 12.75]
 
 - Next, let's look at how the simulation settings vary. In the panel on the left, each dataset has three programs. Programs 1 and 2 have no survival effect, and the third is the planted prognostic program. It carries a small share of the expression variance, either 0.05%, 0.1%, or 0.2%, which is why we call it a faint program.
 
@@ -411,7 +415,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 :::
 
 ::: {.notes}
-[1 min | running 14]
+[1 min | running 13.75]
 
 - This figure compares validation concordance for SSBMF and EBMF in each simulated dataset. Each panel is one survival strength, from realistic on the left to very strong on the right. Each point is one dataset, with EBMF on the horizontal axis and SSBMF on the vertical axis, and the symbol shows the planted variance share. A point above the dashed diagonal means SSBMF ranked patients better than EBMF in that dataset.
 
@@ -433,7 +437,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <img src="../prelim-slides/figures/rashid_faint_recovery_loading.png" alt="Absolute correlation with the planted loadings for each dataset at the 0.05 percent variance share, with recovery counts by survival strength" style="display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%;max-height:900px!important;object-fit:contain">
 
 ::: {.notes}
-[0.75 min | running 14.75]
+[0.75 min | running 14.5]
 
 - This figure shows whether each method recovers the faintest planted program, the one carrying 0.05% of the expression variance. Each panel shows results for a specific survival strength, where each point represents a dataset. The vertical axis is the absolute correlation between the planted loadings and the best-matching fitted program. A dataset counts as recovered when the correlation reaches 0.7 and the matched program is survival-active with the correct coefficient sign.
 
@@ -463,7 +467,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 :::
 
 ::: {.notes}
-[1.25 min | running 16]
+[1.25 min | running 15.75]
 
 - Now we turn to the real PDAC data and the choice of the number of latent programs, or rank. The figure shows mean cross-validated concordance in the two training cohorts for each rank from 2 to 12, with error bars of one standard error. Concordance is lower at ranks 2 to 4 and then levels off from rank 5 onward, between 0.649 and 0.666.
 
@@ -504,7 +508,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <div class="take-home" style="margin-top: 0.5em; text-align: center; font-size: 0.88em;">Supervision barely moved the loadings: each SSBMF program matches one EBMF program with correlation above 0.99.</div>
 
 ::: {.notes}
-[1 min | running 17]
+[1 min | running 16.75]
 
 - Here, we illustrate how much survival influenced the loadings. Looking at the left panel, we show, for each of the five SSBMF programs, the share of the loading precision that comes from survival.
 
@@ -536,7 +540,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <p class="fig-note"><strong>Concordance:</strong> probability higher-risk patient dies first in a comparable pair<br><strong>Calibration slope:</strong> external Cox coefficient $\gamma$ on the risk score, $h(t) = h_0(t)\exp(\gamma \times \text{risk score})$</p>
 
 ::: {.notes}
-[1 min | running 18]
+[1 min | running 17.75]
 
 - Now we turn to the external validation. We froze the fits and scored the five external cohorts once. In the left panel, concordance for SSBMF, in blue, and EBMF, in orange, is almost identical in every cohort. Averaged with equal weight over the five cohorts, concordance was 0.630 for SSBMF and 0.631 for EBMF. This agrees with the previous slide: nearly identical loadings give similar rankings.
 
@@ -562,7 +566,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <p class="fig-note">616 records from 568 donors and 414 deaths from five cohorts. Each cohort is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by cohort and unadjusted.</p>
 
 ::: {.notes}
-[1 min | running 19]
+[1 min | running 18.75]
 
 - Next, we pool the external cohorts together to consider whether individual programs separate survival. Each panel shows a survival-active program with the protective Program 2 on the left and the adverse Program 4 on the right. Within each cohort, the patients are split at the cohort median program score. Of note, Program 2 has a negative survival coefficient so the higher risk group is below the median. The reverse is the case for Program 4.
 
@@ -591,7 +595,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <!-- Saved rank-five loading comparison: rashid_program_hr_comparison.csv. -->
 
 ::: {.notes}
-[0.75 min | running 19.75]
+[0.75 min | running 19.5]
 
 - This figure shows the unadjusted hazard ratios for each program stratified by cohort. The hazard ratios for the supervised method (SSBMF) are in blue and unsupervised method (EBMF) is in orange.
 
@@ -622,7 +626,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <p class="src">ADEX is aberrantly differentiated endocrine exocrine. Preranked gene set enrichment: Subramanian 2005, fgsea (Korotkevich 2016). Gene sets: Liberzon 2015 (Hallmark), Bailey 2016, Young 2026 (DeSurv).</p>
 
 ::: {.notes}
-[1 min | running 20.75]
+[1 min | running 20.5]
 
 - Next, we consider whether the programs align with known pancreatic cancer biology. Each cell in the heatmap is a normalized enrichment score from preranked gene set enrichment using the signed loadings. The gene sets are sourced from Bailey, DeSurv, and the MSigDB Hallmark collection. Red marks a gene set among a program's largest positive loadings, blue marks one among the largest negative loadings, and an asterisk marks an adjusted p-value below 0.05.
 
@@ -659,7 +663,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 </div>
 
 ::: {.notes}
-[0.5 min | running 21.25]
+[0.5 min | running 21]
 
 - Here, each block of columns holds the largest positive and largest negative loadings of one program, and the rows show every program's loading on those genes. Color gives the scaled loading.
 
@@ -690,7 +694,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <div class="card amber" style="margin: 0;"><h3>Open item</h3>Identify a supervision weight that produces a survival-informed factorization with calibrated risk scores.</div>
 
 ::: {.notes}
-[0.75 min | running 22]
+[0.75 min | running 21.75]
 
 - To summarize the simulation, SSBMF recovered a faint program when survival was much more strongly tied to it than in PDAC. At a true-risk concordance of 0.95, SSBMF recovered the program in 4 of 10 datasets and EBMF in 0 of 10. At 0.69, the setting closest to PDAC, neither fit recovered it.
 
@@ -733,7 +737,7 @@ $$
 <div class="card" style="margin: 0; background: #E8F3E8; border: 2px solid #3E7D3E;"><strong>Prediction:</strong> held-out concordance did not improve with the addition of methylation data.</div>
 
 ::: {.notes}
-[0.75 min | running 22.75]
+[0.75 min | running 22.5]
 
 - This slide describes the structure of the proposed model extension, which is still in progress. Each data type has its own loadings and its own point-Laplace prior, the patient weights are shared across data types, and the risk score uses the projection from both.
 
@@ -781,7 +785,7 @@ $$
 :::
 
 ::: {.notes}
-[1.25 min | running 24]
+[1.25 min | running 23.75]
 
 - Some of the primary limitations are these. Survival changed the programs only when it was much stronger than in PDAC, and at a supervision weight of 1 it supplies a small fraction of the loading precision relative to expression.
 
@@ -826,7 +830,7 @@ PDAC cohorts
 <p class="contact-email">awalther@unc.edu</p>
 
 ::: {.notes}
-[0.25 min | running 24.25]
+[0.25 min | running 24]
 
 - Thank you to Dr. Rashid and Dr. Liu for their guidance and to the Rashid Lab for your feedback. I'll open it up for discussion now and I'm happy to take questions.
 :::
