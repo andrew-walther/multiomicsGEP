@@ -723,15 +723,27 @@ $$
 ::: {.notes}
 [1 min | running 24.75]
 
-- Each data type has its own loadings and loading prior. Shared patient scores link the matrices. The proposal uses both projections in the survival risk score.
+- This slide describes the structure of the proposed model extension, which is still in progress. Each data type has its own loadings and its own point-Laplace prior, the patient weights are shared across data types, and the risk score uses the projection from both.
 
-- The combined fit used 2,218 genes and 10,000 CpG sites selected from 182,934 eligible sites. Methylation supplied 29% to 97% of score precision across the five programs. The share measures reconstruction precision. It does not measure explained variance or contribution to survival prediction. These program numbers are specific to the combined fit. Down-weighting methylation emptied its loading blocks before balancing the shared scores.
+- The data types differ in size, with 10,000 CpG sites against 2,218 genes, and methylation supplied 29% to 97% of the shared patient-weight precision across the five programs.
 
-- At 100,000 sites and at all eligible sites, the clearest methylation-specific program was almost unexplained by the five expression scores. Its strongest gene sets point to an immune component.
+- The extension also considers the information added by methylation. In fits of methylation alone on 144 matched TCGA patients, one program recurred across site counts and the five expression programs explained very little of it. Its top gene sets were allograft rejection and TNF-α signaling, which suggests an immune component.
 
-- Canonical correlations, the held-out concordance table and the precision figure are in the backup slides.
+-----
 
-<!-- Submitted Chapter 4, lines 201–209, 453–482. -->
+- If asked about the joint fit: the joint model produced no program unique to it, since every joint program matched a single-modality program in each loading block. Held-out concordance did not improve over expression alone.
+
+- If asked about the concordance numbers: the joint fits had mean concordance 0.531 with separate loading priors and 0.536 with a pooled prior, against 0.591 for expression alone and 0.545 for methylation alone, with paired differences of −0.060 (standard error 0.024) and −0.055 (0.030). Across site counts, methylation alone gave 0.50 to 0.55 against 0.582 for expression on the same folds.
+
+- If asked about the imbalance: the precision share measures reconstruction precision, not explained variance or contribution to survival prediction. Down-weighting methylation emptied its loading blocks before it balanced the data types. The planned fixes are on the next slide.
+
+- If asked about the immune program: the finding is descriptive, in-sample, and preliminary. It appeared at 100,000 and all eligible sites. At 50,000 sites it had a single-program match of 0.89 and R² of 0.25 on expression, and at 10,000 sites it was spread over two programs.
+
+- If asked about feature selection: the 10,000 sites were selected from 182,934 eligible sites, with screening and imputation done once on all 144 patients before the split.
+
+- If asked about validation: the plan is to validate in PACA-AU/ICGC, which has matched methylation. In 50 matched donors with 30 deaths the joint fit had concordance 0.692 against 0.660 for expression alone, a difference of 0.032 (−0.093 to 0.147), which is descriptive only.
+
+<!-- Chapter 4 lines 455–482; DECISIONS.md 2026-10-01. -->
 :::
 
 ## Survival must shape the factorization, and the two data types must be balanced {data-menu-title="Limitations and future work" data-footer-part="Discussion"}
