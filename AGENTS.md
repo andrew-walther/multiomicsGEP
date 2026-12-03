@@ -38,6 +38,21 @@ criteria. LB with fold-in was compared on 2026-11-12 and YFB stays.
 Multimodal development is deferred until supervision has a direction. The single-modality
 R package can start once the model meets its acceptance criteria.
 
+## Part III talks (2026-12-03)
+
+`presentation/2026-12-03-walther-lab-meeting/rashid_lab_talk.qmd` is the source of truth for the
+Rashid Lab talk (2026-12-03) and for the prelim Part III deck. Its speaker notes were revised slide by
+slide: about 23.5 minutes of spoken script for the 24 main slides, optional answers under a `-----`
+divider as `**Question: topic.**` items, and a source comment per slide. Do not edit
+`prelim/part3_ssbmf.qmd` by hand; fix the lab-meeting deck and rerun
+`python3 presentation/2026-12-03-walther-lab-meeting/tools/make_prelim_part3.py`, then rerun
+`slides/prelim/tools/assemble_prelim.py` in bios-dissertation. `notes/README.md` in that folder lists
+the notes viewer, speaker-notes PDF, companion document and their builders (`tools/`). Wording fixed by
+the author: external SSBMF and EBMF concordance is "similar"; expression plus methylation "did not
+improve"; L is "patient weights", F is "gene loadings", and "score" means the projection **YF**. The
+shared figures `rashid_matrix_workflow` and `rashid_cohorts` use the "Weights L" labels
+(`presentation/prelim-slides/tools/make_schematics.R`, `make_chapter_exhibits.R`).
+
 ## Key Instructions
 
 - **Deliverable and code attribution:** Do not name assistant tools or include tool-attribution lines in presentation deliverables or code. Tool names remain appropriate in explicit review handoffs. Andrew requested this on 2026-10-15; it supersedes earlier template author lines.

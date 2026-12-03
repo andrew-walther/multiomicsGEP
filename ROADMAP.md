@@ -300,6 +300,14 @@ The entries below retain dated implementation and evaluation history.
 
 ## 🔥 Immediate Priorities
 
+- [x] **Part III script for the 2026-12-03 Rashid Lab talk and the oral prelim (2026-12-03).**
+  Speaker notes for all 24 main and the backup slides were revised, with a notes viewer,
+  speaker-notes PDF and companion document in
+  `presentation/2026-12-03-walther-lab-meeting/notes/`. The prelim Part III deck was regenerated from it
+  (`tools/make_prelim_part3.py`) and the combined prelim deck reassembled. The speaker-view copy of the
+  notes still needs updating by the author. The survival-weight question (weights between 1 and 2) is
+  the open item at line 23 of this file.
+
 - [x] **Organize the unified writeup for advisor review (2026-10-12).**
   The proposed sections, evidence assessment, figure/table plan, and 54-source
   inventory are in `paper/writeup/2026-10-16-writeup/_process/planning.html`, with an editable Quarto source
