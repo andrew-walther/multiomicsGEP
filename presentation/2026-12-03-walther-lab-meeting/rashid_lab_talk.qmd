@@ -463,6 +463,8 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - **Question: the larger variance shares.** At 0.1% and 0.2%, both methods recovered the program in 8 to 10 of 10 datasets.
 
+- **Question: what survival-active means.** The posterior mean Cox coefficient is at least 1.96 posterior standard deviations from zero.
+
 - **Question: the recovery rule.** The coefficient must be at least 1.96 posterior standard deviations from zero for SSBMF, or 1.96 Cox standard errors for EBMF.
 
 <!-- Rank-five cell_summary.csv and metrics.csv (abs_r); November 20 progress book; submitted Chapter 4, line 119 (recovery rule). -->
