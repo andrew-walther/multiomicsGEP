@@ -816,9 +816,7 @@ PDAC cohorts
 ::: {.notes}
 [0.5 min | running 26.5]
 
-- Thank you to Dr. Rashid, Dr. Liu, and the Rashid Lab. I'm happy to take questions.
-
-<!-- Acknowledgements from the November 28 draft and Chapter 4. -->
+- Thank you to Dr. Rashid and Dr. Liu for their guidance and to the Rashid Lab for your feedback. I'll open it up for discussion now and I'm happy to take questions.
 :::
 
 ## {.section-divider data-background-color="#13294B" data-menu-title="Backup" data-footer-part=""}
