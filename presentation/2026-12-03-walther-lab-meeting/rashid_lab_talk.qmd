@@ -423,13 +423,19 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1.5 min | running 14.75]
 
-- Each panel is one survival strength at the faintest planted share, 0.05% of expression variance. Each point is a simulated dataset and shows the absolute correlation between the planted loadings and the best-matching fitted program. Diamonds mark the medians. A dataset counts as recovered when that correlation is at least 0.7 and the matched program is survival-active with the correct coefficient sign.
+- This figure shows whether each method recovers the faintest planted program, the one carrying 0.05% of the expression variance. Each panel shows results for a specific survival strength, where each point represents a dataset. The vertical axis is the absolute correlation between the planted loadings and the best-matching fitted program. A dataset counts as recovered when the correlation reaches 0.7 and the matched program is survival-active with the correct coefficient sign.
 
-- At this share SSBMF recovery was zero, zero, three, and four out of ten as survival strengthened. EBMF had zero in all four settings. The SSBMF median correlation rose from 0.228 through 0.299 and 0.433 to 0.540. The EBMF median was 0.102 throughout, because the expression matrix is the same across survival settings and EBMF uses expression alone.
+- In the realistic and moderate panels on the left, neither method recovered the program in any dataset. SSBMF recovered the program in 3 of 10 datasets in the strong setting and 4 of 10 in the very strong setting, while EBMF never recovered the planted program.
 
-- At the larger shares, 0.1% and 0.2%, both methods recovered the program in eight to ten of ten datasets. Those panels are in the backup slides.
+-----
 
-- Recovery requires absolute loading correlation of at least 0.7, the correct direction, and a coefficient at least 1.96 posterior standard deviations from zero for SSBMF or 1.96 Cox standard errors for EBMF.
+- If asked why the EBMF points stay low: EBMF uses expression alone, and the expression data are the same in every survival setting. Its median correlation was 0.102 throughout.
+
+- If asked about the SSBMF medians: they rose from 0.228 through 0.299 and 0.433 to 0.540 across the four settings. The diamonds in the figure mark the medians.
+
+- If asked about the larger variance shares: at 0.1% and 0.2%, both methods recovered the program in 8 to 10 of 10 datasets.
+
+- If asked about the recovery rule: the coefficient must be at least 1.96 posterior standard deviations from zero for SSBMF, or 1.96 Cox standard errors for EBMF.
 
 <!-- Rank-five cell_summary.csv and metrics.csv (abs_r); November 20 progress book; submitted Chapter 4, line 119 (recovery rule). -->
 :::
