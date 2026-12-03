@@ -453,13 +453,19 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1.25 min | running 16]
 
-- We applied the one-standard-error rule to ranks two through twelve. Concordance from five through twelve ranged from 0.649 to 0.666. The highest mean is at rank ten, marked in gold, and rank five, in blue, is the smallest rank whose mean is within one standard error of it. The dashed line is that threshold.
+- Now we turn to the real PDAC data and the choice of the number of latent programs, or rank. The figure shows mean cross-validated concordance in the two training cohorts for each rank from 2 to 12, with error bars of one standard error. Concordance is lower at ranks 2 to 4 and then levels off from rank 5 onward, between 0.649 and 0.666.
 
-- We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank five on their own and one selected rank ten.
+- With the one-standard-error rule, the selected rank is the smallest rank whose concordance is within one standard error of the largest concordance value. This promotes a parsimonious factorization. In the figure, the highest mean is at rank 10, in gold, and the dashed line is one standard error below it. Rank 5, in blue, is the smallest rank above that line, and it is the rank we selected, K equals 5.
 
-- We checked choices in simulation and used five-fold cross-validation on the two training cohorts to select the model. The five external cohorts scored the frozen fit.
+- We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank 5 on their own, and the fifth selected rank 10.
 
-- Pruning lost the planted program in simulation. For weights one through fifty, the training partial log-likelihood varied by 0.635. We kept weight one.
+-----
+
+- If asked about convergence: in this partition, rank 5 converged in all five folds, rank 10 in two, and rank 12 in none. Across the five partitions, rank 5 converged in all 25 folds, rank 7 in 18, and rank 12 in 1.
+
+- If asked about the average over partitions: the rule applied to the averaged curve also selects rank 5, with mean concordance 0.643 against a best of 0.651 at rank 12.
+
+- If asked why we did not prune: pruning from rank 7 lost the planted program in simulation (recovered in 2 of 20 datasets, against 17 and 19 of 20 for unpruned fits).
 
 <!-- Submitted Chapter 4, lines 174–178, 731 and Table tab:k-grid. -->
 :::
