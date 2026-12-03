@@ -42,9 +42,9 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 ::: {.notes}
 [0.5 min | running 0.5]
 
-- I'm Andrew Walther. Today I'll ask when survival information changes the gene programs we estimate from pancreatic cancer expression data.
+- Good morning/afternoon. My name is Andrew Walther, and today I'll be presenting my progress so far on the work titled "Survival-Supervised Bayesian Matrix Factorization for Prognostic Molecular Program Discovery in Pancreatic Cancer".
 
-- I'll show where supervision helped in simulation and then compare the fitted models in external cohorts.
+- The goal of this project is to build a factorization of tumor sample data that is informed by survival. With it we can understand what the latent factors contain, how they relate to survival, and whether combining multiple data types could provide further biological insight.
 
 <!-- Submitted Chapter 4, title and aims. -->
 :::
@@ -54,16 +54,18 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 <div class="agenda-rows" style="margin-top: 0.8em;">
 <div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Background</span><span>Pancreatic cancer prognosis, bulk expression, and why expression-only fitting can miss prognostic programs</span></div>
 <div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Methods</span><span>The SSBMF model, priors, survival weight, external scoring, and preprocessing</span></div>
-<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Results</span><span>Data (simulation and PDAC), rank selection, simulation of a low-variance prognostic program, and external PDAC performance</span></div>
-<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Discussion</span><span>Take-home, the expression and methylation extension, and future work</span></div>
+<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Results</span><span>Data (simulation and PDAC), simulation of a low-variance prognostic program, rank selection, and external PDAC performance</span></div>
+<div class="agenda-row"><span class="agenda-num">•</span><span class="agenda-name">Discussion</span><span>Take-home, a prototype extension to methylation, and ongoing work</span></div>
 </div>
 
 ::: {.notes}
 [0.75 min | running 1.25]
 
-- Since the August lab meeting we switched to signed priors, selected rank through training cross-validation, and compared the models at the same rank.
+- I'll begin with the project background, which covers pancreatic cancer prognosis, bulk expression, and why fitting expression alone can miss a prognostic program. The methods then describe the model, its priors, and how survival enters the fit.
 
-- The Results section covers the data, rank selection, simulation, and external PDAC validation. The Discussion then shows what happened when we added methylation.
+- The results cover the data, a simulation of a faint prognostic program, the choice of the number of programs, and external validation in PDAC cohorts.
+
+- I'll finish with the take-home, a prototype extension that adds methylation, and ongoing work.
 
 <!-- November 20 progress book, Rashid Lab Meeting Update. -->
 :::
