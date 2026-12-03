@@ -494,15 +494,21 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1.25 min | running 17.25]
 
-- At unit weight the Cox term enters the objective without any scaling relative to the expression term. Loading precision is the inverse of the uncertainty in a gene's loading and adds components from expression and survival. The left panel shows the survival part as a share of the total, on a log scale.
+- Here, we illustrate how much survival influenced the loadings. Looking at the left panel, we show, for each of the five SSBMF programs, the share of the loading precision that comes from survival. Loading precision is the inverse of the uncertainty in a gene's loading, and it combines a component from expression and a component from survival.
 
-- The five programs: Program 2 is protective at its positive pole, and the positive poles of Programs 4 and 5 are adverse. These three are survival-active. Program 3 has a positive coefficient below the activity threshold, and Program 1 has a coefficient that the fit estimated at zero, which accounts for its survival share of about 3 in 10<sup>15</sup>. Survival-active means that the posterior mean coefficient is at least 1.96 posterior standard deviations from zero.
+- In the fit, there are 3 survival-active programs. Program 2 is protective, and Programs 4 and 5 are adverse. However, expression determined the loadings almost entirely as survival supplied less than three parts per million of the loading precision.
 
-- Among the three active programs the survival share ranged from 0.7 to 2.5 parts per million, and Program 3 was 0.2 parts per million. The share scales with the squared coefficient, which was small, and with the program's variance share.
+- The right panel compares the SSBMF loadings with those from the EBMF fit, which is the same model at a survival weight of zero. Each SSBMF program matches one EBMF program with a correlation above 0.99, and the correlations between non-matching programs are near zero which indicates that supervision barely moved the loadings.
 
-- The right panel compares the SSBMF loadings with those of the EBMF fit (w<sub>S</sub> = 0). Matched loading correlations ranged from 0.999994 to 0.9999997, and the largest correlation between non-matching programs was 0.12. The 50 largest genes agreed in 49 or 50 of 50 for every program.
+-----
 
-- The full correspondence heatmap was a backup slide and is now shown here at reduced size.
+- If asked about the other two programs: Program 3 is inactive because its coefficient is below the activity threshold, and Program 1 has a coefficient that the fit estimated at zero.
+
+- If asked about the exact numbers: the survival share was 0.7 to 2.5 parts per million among the active programs, 0.2 parts per million for Program 3, and about 3 in 10 to the 15 for Program 1. The matched loading correlations ranged from 0.999994 to 0.9999997, and the largest correlation between non-matching programs was 0.12. The 50 largest loadings agreed in 49 or 50 of 50 genes for every program.
+
+- If asked why the share is so small: it scales with the squared coefficient, which was small, and falls with the program's variance share.
+
+- If asked what survival-active means: the posterior mean coefficient is at least 1.96 posterior standard deviations from zero.
 
 <!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
 :::
