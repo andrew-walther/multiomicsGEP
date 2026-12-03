@@ -612,13 +612,21 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1 min | running 21.75]
 
-- The colors give normalized enrichment scores from preranked gene set enrichment analysis using the signed loadings. The rows are Bailey, DeSurv and MSigDB Hallmark gene sets.
+- Next, we consider whether the programs align with known pancreatic cancer biology. Each cell in the heatmap is a normalized enrichment score from preranked gene set enrichment using the signed loadings. The gene sets are sourced from Bailey, DeSurv, and the MSigDB Hallmark collection. Red marks a gene set among a program's largest positive loadings, blue marks one among the largest negative loadings, and an asterisk marks an adjusted p-value below 0.05.
 
-- Program 2 is positively enriched for ADEX and the classical DeSurv signature, and negatively enriched for epithelial–mesenchymal transition and the basal-like signature. Its coefficient is negative, so the positive pole is the protective pole and the negative pole is the adverse one.
+- Program 2, the protective program, has the aberrantly differentiated endocrine exocrine signature, or ADEX, and the classical signature at its positive pole, and epithelial–mesenchymal transition, or EMT, and the basal-like signature at its negative pole. Classical-like genes mark the protective pole, and basal-like and EMT genes mark the adverse pole.
 
-- Program 4 and Program 5 have positive coefficients, so their positive poles are the adverse poles. Program 4 pairs ADEX (acinar and endocrine genes) at its adverse pole with allograft-rejection and interferon-γ signatures at its other pole, and it was survival-active in only three of five training folds. Program 5 pairs stromal/immune and mitotic signatures at its adverse pole.
+- Programs 4 and 5 are adverse at their positive poles. Program 4 pairs ADEX genes at that pole with allograft rejection and interferon-γ signatures at the other. Program 5 pairs stromal and mitotic signatures at its adverse pole.
 
-- The signs of the programs are arbitrary, so the poles are named after the fit. A positive NES places a gene set at the positive-loading pole.
+-----
+
+- If asked how the p-values were adjusted: Benjamini–Hochberg, controlling the false discovery rate within each program, not Holm. The test is two-sided on the signed loadings over the 2,218 modeled genes, for gene sets of 10 to 500 genes, run with the fgsea package.
+
+- If asked where the gene sets come from: Hallmark is from release 2026.1 of the Molecular Signatures Database (MSigDB; Liberzon 2015). ADEX is the aberrantly differentiated endocrine exocrine signature from the Bailey 2016 pancreatic cancer subtypes. D1 classical, D2 proCAF stroma, and D3 basal-like are the DeSurv signatures from Young (2026), a dissertation.
+
+- If asked about the signs: the signs of the programs are arbitrary, so the poles are named after the fit. Program 2 has a negative coefficient, so its positive pole is protective; Programs 4 and 5 have positive coefficients, so their positive poles are adverse. A positive NES places a gene set at the positive-loading pole.
+
+- If asked about Program 4: it was survival-active in only three of five training folds. Its adverse acinar pole may reflect normal pancreas in the bulk sample, so its label describes its genes rather than tumor biology.
 
 <!-- Submitted Chapter 4, lines 416–439 and saved programs_enrichment.csv. -->
 :::
