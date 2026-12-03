@@ -322,6 +322,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 - The survival weight, in the box on the right, sets how much the Cox term counts relative to expression. At zero, survival drops out of every update and we recover expression-only EBMF. Every PDAC fit I'll show uses a weight of one, as the model didn't converge at larger values of the weight. Choosing the weight from the data is part of our ongoing work.
 
 - Survival can influence the factorization only through the loading update, where the Cox term adds to the precision of each gene's loading. That share grows with the weight, the squared coefficient and the event rate, and it falls with the number of genes and the program's variance share, so survival has the most influence on low-variance programs, which are the ones supervision is meant to find.
+
 -----
 
 - **Question: how each update stays in closed form.** The Cox term is replaced once per sweep by a quadratic approximation around the current risk scores, and the prior parameters are estimated by empirical Bayes at the end of each sweep.
