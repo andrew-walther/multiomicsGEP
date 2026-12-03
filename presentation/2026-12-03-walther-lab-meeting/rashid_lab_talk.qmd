@@ -80,16 +80,18 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 ### Study aims
 
 1. Model molecular data and survival together and quantify uncertainty in the survival associations.
-2. Choose the supervision weight and number of programs from the data.
+2. Choose a supervision weight that yields a survival-informed factorization, and the number of programs, from the data.
 3. Find shared and data-type-specific programs in matched expression and methylation.
-4. Compare with existing methods in simulations and external PDAC cohorts.
+4. Compare SSBMF with existing methods in simulations and external PDAC cohorts.
 
 ::: {.notes}
 [1.25 min | running 2.5]
 
-- Pancreatic ductal adenocarcinoma, or PDAC, is the most common pancreatic cancer. The SEER figure covers pancreatic cancer overall.
+- Pancreatic ductal adenocarcinoma, or PDAC, is the most common type of pancreatic cancer, and the survival prognosis is poor. The SEER five-year relative survival of 13.7% covers pancreatic cancer overall.
 
-- Published expression classifications group patients differently. A continuous score can describe expression variation within a subtype.
+- Several published classifications describe the expression of these tumors. Collisson described three subtypes, Bailey described four, and Moffitt used virtual microdissection to identify tumor and stromal signatures. These classifications assign each patient to a single group. A continuous score can also describe variation in the expression levels within a subtype.
+
+- The method I'll share today is survival-supervised Bayesian matrix factorization, or SSBMF. This project has a couple key aims. The first is to model molecular data and survival together and to quantify uncertainty in the survival associations. The second is to choose a supervision weight that yields a survival-informed factorization and to identify the number of programs from the data. The third is to find shared and data-type-specific programs in matched expression and methylation. The final aim is to compare SSBMF with existing methods in simulations and in external PDAC cohorts.
 
 <!-- Literature review, Clinical Need and PDAC Prognosis; submitted Chapter 4, lines 47–55. -->
 :::
@@ -106,9 +108,13 @@ Department of Biostatistics, University of North Carolina at Chapel Hill<br/>
 ::: {.notes}
 [0.75 min | running 3.25]
 
-- One row of the expression matrix is one tumor sample: its expression across all genes. Each gene measurement in that row combines expression from malignant cells, fibroblasts, and immune cells.
+- The expression data in the cohorts we use were measured in bulk tumor samples. Looking at the figure on the left, a single pancreatic tumor sample contains malignant epithelial cells, fibroblasts, and immune cells.
 
-- A high measurement could reflect a change in cell composition or a change in expression within those cells.
+- In bulk measurement, the RNA from all of these cells is pooled, as the arrow shows. The result is one measurement per gene for the whole sample. In the figure on the right, each row of the expression matrix is one tumor sample, and it holds that tumor's expression across all genes.
+
+- Each gene measurement in a row combines signal from all three cell types. A high value for a gene could reflect a change in cell composition or expression within those cells.
+
+- We'll look at a representation of that mixture through programs on the next slide.
 
 <!-- Submitted Chapter 4, lines 47–49. -->
 :::
