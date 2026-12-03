@@ -515,7 +515,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
 :::
 
-## SSBMF and EBMF have the same external concordance in all five PDAC cohorts {data-menu-title="External performance" data-footer-part="Results"}
+## SSBMF and EBMF have similar external concordance in all five PDAC cohorts {data-menu-title="External performance" data-footer-part="Results"}
 
 <img src="../prelim-slides/figures/rashid_external_performance.png" alt="External concordance and calibration slopes with intervals for SSBMF and EBMF in five cohorts" class="fig-full" style="max-height: 610px;">
 
@@ -526,11 +526,17 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1.25 min | running 18.5]
 
-- The mean gives equal weight to the five cohorts. For the paired interval we resample donors together across the PACA-AU cohorts.
+- Now we turn to the external validation. We froze the fits and scored the five external cohorts once. In the left panel, concordance for SSBMF, in blue, and EBMF, in orange, is almost identical in every cohort. Averaged with equal weight over the five cohorts, concordance was 0.630 for SSBMF and 0.631 for EBMF. This agrees with the previous slide: nearly identical loadings give similar rankings.
 
-- Concordance measures ranking. Calibration slopes differ across cohorts: both fits overstated the hazard differences in Moffitt (slopes 0.35 and 0.33) and understated them in PACA-AU RNA-seq (1.85 and 1.60). The SSBMF slopes were 6% to 16% larger than the EBMF slopes in every cohort.
+- The right panel shows calibration slopes. Concordance measures how well a score ranks patients, and the calibration slope measures whether the size of the score differences matches the observed hazard differences, with a slope of 1 being nominal. Both fits overstated the hazard differences in Moffitt, with slopes of 0.35 and 0.33, and understated them in PACA-AU RNA-seq, with slopes of 1.85 and 1.60.
 
-- Concordance was also similar to the alternatives trained on the same 273 patients: mean 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST. The paired intervals for their differences with SSBMF include zero (backup slide "B: Comparators"). EBMF at ranks 15 and 40 had lower concordance than the rank-5 SSBMF fit.
+-----
+
+- If asked about the paired difference: it was minus 0.001, with an interval from minus 0.010 to 0.008. For the paired interval we resample donors together across the PACA-AU cohorts.
+
+- If asked how the SSBMF slopes compare with the EBMF slopes: the SSBMF slopes were 6% to 16% larger in every cohort.
+
+- If asked about other methods: mean external concordance was 0.614 for DeSurv, 0.619 for elastic-net Cox, and 0.599 for PurIST, all trained on the same 273 patients. The paired intervals for their differences with SSBMF include zero. EBMF at ranks 15 and 40 had lower concordance than the rank-5 SSBMF fit.
 
 <!-- Submitted Chapter 4, lines 298–340. -->
 :::
