@@ -659,6 +659,10 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - If asked about the digestive-enzyme genes: they are acinar enzyme genes. Acinar content in a bulk tumor sample can reflect normal pancreas, so the label describes the genes, not tumor biology.
 
+- If asked about the color scale: each loading is divided by the largest absolute loading in its program, so colors compare genes within a program, not across programs.
+
+- If asked how this fits the enrichment slide: Program 4's immune pole here is the pole where the enrichment slide found allograft rejection and interferon-γ signatures.
+
 <!-- Submitted Chapter 4, lines 435 and 444. -->
 :::
 
