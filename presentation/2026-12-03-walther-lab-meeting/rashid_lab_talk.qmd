@@ -568,11 +568,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - If asked about individual cohorts: per-cohort curves are in the backup slides.
 
-## Program 2 was protective and Program 4 adverse in all five cohorts {data-menu-title="External hazard ratios" data-footer-part="Results"}
+## Program 2 is protective and Program 4 is adversely associated with survival in the external cohorts {data-menu-title="External hazard ratios" data-footer-part="Results"}
 
 <img class="fig-full" src="../prelim-slides/figures/rashid_external_program_hr_boxed.png" alt="Unadjusted cohort-specific hazard ratios for matched SSBMF and EBMF programs, with Program 2 all below 1 and Program 4 all above 1" style="max-height: 770px;">
 
-<p class="fig-note">The boxes mark hazard ratios below 1 (Program 2) and above 1 (Program 4). Point estimates fall inside the box in all five cohorts. Three Program 2 intervals exclude 1. Each Cox regression includes one program score, with no other program or clinical covariate. The dashed line marks a hazard ratio of 1.</p>
+<p class="fig-note">The boxes mark hazard ratios below 1 (Program 2) and above 1 (Program 4). Point estimates fall inside the box in all five cohorts. Three intervals exclude 1 for each of Programs 2 and 4. Each Cox regression includes one program score, with no other program or clinical covariate. The dashed line marks a hazard ratio of 1.</p>
 
 <p class="fig-note">SSBMF and EBMF estimates nearly overlap. The largest absolute difference is 0.00604 (Program 5, PACA-AU RNA-seq).</p>
 
@@ -581,9 +581,17 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1 min | running 20.75]
 
-- Three Program 2 intervals exclude one. For PACA-AU RNA-seq the upper limit is 0.998.
+- This figure shows the unadjusted hazard ratios for each program stratified by cohort. The hazard ratios for the supervised method (SSBMF) are in blue and unsupervised method (EBMF) is in orange.
 
-- Program 4 points toward higher hazard in all five. Program 5 varies by cohort. These are unadjusted associations.
+- Note in the left panel that the Program 2 hazard ratios are below one in all five cohorts with three out of five intervals excluding one. In the middle panel, the Program 4 estimates are above one in all five cohorts where three out of five intervals exclude one. Again, the results for the two models are nearly identical for each cohort.
+
+-----
+
+- If asked about Program 5: its estimates vary by cohort.
+
+- If asked about the intervals: for PACA-AU RNA-seq, the upper limit for Program 2 is 0.998.
+
+- If asked about the models: each Cox regression includes one program score, with no other program or clinical covariate. The largest absolute difference between SSBMF and EBMF was 0.00604, for Program 5 in PACA-AU RNA-seq.
 
 <!-- Submitted Chapter 4, lines 894–915. -->
 :::
