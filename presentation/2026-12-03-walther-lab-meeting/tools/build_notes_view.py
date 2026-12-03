@@ -59,19 +59,20 @@ def parse_slides():
     return slides
 
 
+def split_asked(txt):
+    """Split notes text at the first '-----' line: (spoken script, if-asked material)."""
+    parts = re.split(r"(?m)^\s*-{5,}\s*$", txt, maxsplit=1)
+    return parts[0], (parts[1] if len(parts) > 1 else "")
+
+
 def spoken_text(lines):
-    """Notes text excluding HTML comments (source cues are not spoken)."""
-    txt = "\n".join(lines)
-    txt = re.sub(r"<!--.*?-->", "", txt, flags=re.S)
-    # "- [If asked: ...]" lines are reference answers, not part of the spoken script
-    return "\n".join(l for l in txt.split("\n") if not l.strip().startswith("- [If asked"))
+    """Spoken script only: no HTML comments, nothing after the '-----' separator."""
+    txt = re.sub(r"<!--.*?-->", "", "\n".join(lines), flags=re.S)
+    return split_asked(txt)[0]
 
 
-def notes_html(lines):
-    """Convert the small Markdown subset used in the notes to HTML."""
-    txt = "\n".join(lines)
-    comments = re.findall(r"<!--(.*?)-->", txt, flags=re.S)
-    txt = re.sub(r"<!--.*?-->", "", txt, flags=re.S)
+def md_lines(txt):
+    """Render the small Markdown subset used in the notes as list items and paragraphs."""
     out = []
     for raw in txt.split("\n"):
         s = raw.strip()
@@ -79,16 +80,24 @@ def notes_html(lines):
             continue
         bullet = s.startswith("- ")
         s = s[2:] if bullet else s
-        asked = s.startswith("[If asked")
         s = html.escape(s, quote=False)
         s = re.sub(r"&lt;(/?su[bp])&gt;", r"<\1>", s)  # keep <sub>/<sup>
         s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
         s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
-        if asked:
-            out.append(f"<li class='asked'>{s}</li>")
-        else:
-            out.append(f"<li>{s}</li>" if bullet else f"<p>{s}</p>")
-    body = "<ul>" + "".join(out) + "</ul>" if out else "<p class='none'>(no notes)</p>"
+        out.append(f"<li>{s}</li>" if bullet else f"<p>{s}</p>")
+    return out
+
+
+def notes_html(lines):
+    """Spoken script, then (after a divider) the optional if-asked material."""
+    txt = "\n".join(lines)
+    comments = re.findall(r"<!--(.*?)-->", txt, flags=re.S)
+    txt = re.sub(r"<!--.*?-->", "", txt, flags=re.S)
+    script, asked = split_asked(txt)
+    body = "<ul>" + "".join(md_lines(script)) + "</ul>" if script.strip() else "<p class='none'>(no notes)</p>"
+    if asked.strip():
+        body += ("<div class='askdiv'>If asked only &mdash; not part of the script</div>"
+                 "<ul class='asked'>" + "".join(md_lines(asked)) + "</ul>")
     src = "".join(f"<div class='src'>{html.escape(c.strip())}</div>" for c in comments)
     return body + src
 
@@ -126,7 +135,7 @@ h2{margin:.1em 0 .2em;font-size:1.1em;color:#13294B}
 .meta .over{color:#b34226;font-weight:700}
 ul{padding-left:1.2em;margin:.3em 0}li{margin:.5em 0}
 .src{font-size:.75em;color:#777;margin-top:.5em;border-top:1px dashed #ddd;padding-top:.3em}
-.asked{color:#666;font-size:.9em;background:#fffbe6;padding:.2em .4em;list-style:none;margin-left:-1.2em}.none{color:#999}code{background:#eef;padding:0 .2em}
+.asked{color:#555;background:#fffbe6;padding:.3em .6em .3em 1.6em;border-radius:4px}.askdiv{margin-top:.8em;border-top:3px double #b34226;padding-top:.3em;color:#b34226;font-size:.8em;font-weight:700;text-transform:uppercase}.none{color:#999}code{background:#eef;padding:0 .2em}
 h1{font-size:1.1em;margin:1.4em auto .2em;max-width:1400px;color:#13294B}
 """
 
