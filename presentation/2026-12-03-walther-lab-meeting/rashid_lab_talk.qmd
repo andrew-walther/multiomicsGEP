@@ -547,21 +547,26 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 <div class="take-home" style="text-align: center;">Higher-risk groups had shorter survival for both programs. Schoenfeld tests indicate the hazard ratio changed over follow-up.</div>
 
-<p class="fig-note">616 patients and 414 deaths from five cohorts. Each cohort is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by cohort and unadjusted.</p>
+<p class="fig-note">616 records from 568 donors and 414 deaths from five cohorts. Each cohort is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by cohort and unadjusted.</p>
 
 ::: {.notes}
 [1.25 min | running 19.75]
 
-- Program 2 has a negative training coefficient, so its higher-risk group is the below-median group. Program 4 has a positive coefficient, so its higher-risk group is above the median.
+- Next, we pool the external cohorts together to consider whether individual programs separate survival. Each panel shows a survival-active program with the protective Program 2 on the left and the adverse Program 4 on the right. Within each cohort, the patients are split at the cohort median program score. Of note, Program 2 has a negative survival coefficient so the higher risk group is below the median. The reverse is the case for Program 4.
 
-- Cohort-stratified log-rank p was below 0.001 for both programs. Hazard ratios for the higher-risk group were 1.49 (1.23 to 1.81) for Program 2 and 1.40 (1.15 to 1.70) for Program 4.
+- For both programs, the high-risk group has shorter survival. This higher-risk group had a hazard ratio of 1.49 for Program 2 and 1.40 for Program 4. The log-rank test results for both programs were statistically significant. These hazard ratios are unadjusted, meaning the models contain only the program split and cohort strata, with no clinical covariates.
 
-- The Schoenfeld test of proportional hazards gave p = 0.033 for Program 2 and p = 0.008 for Program 4. The curves separate early and move closer after about 36 months, so the hazard ratio is an average over follow-up.
+-----
 
-- The intervals treat records as independent, and 47 donors are shared between the two PACA-AU cohorts, so they are somewhat too narrow. Program 5 is also adverse in training but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
+- If asked how the split is signed: each cohort is split at its own median, and the split is signed so that the higher-risk group follows the training coefficient.
 
-- Per-cohort curves are in the backup slides. Tests from `tools/make_fig_pooled_program_km.R`.
-:::
+- If asked about the Schoenfeld tests: the p-values were 0.033 for Program 2 and 0.008 for Program 4, which indicates that the hazard ratio changed over follow-up. The curves separate early and move closer after about 36 months, which means each hazard ratio is an average over follow-up.
+
+- If asked about the intervals: they treat records as independent, although 47 donors appear in both PACA-AU cohorts. The intervals are therefore somewhat too narrow.
+
+- If asked about Program 5: it is also adverse in training, but its pooled median split gave a hazard ratio of 0.99 (log-rank p = 0.94).
+
+- If asked about individual cohorts: per-cohort curves are in the backup slides.
 
 ## Program 2 was protective and Program 4 adverse in all five cohorts {data-menu-title="External hazard ratios" data-footer-part="Results"}
 
@@ -1075,7 +1080,7 @@ $$
 <div style="flex: 1;"><div class="card" style="margin: 0 0 0.6em; font-size: 0.8em; line-height: 1.35;"><strong>Cutpoint:</strong> 0.618 training SD, set on training data and applied to every cohort<br><strong>Log-rank:</strong> tests whether the two survival curves differ<br><strong>Schoenfeld:</strong> tests whether the hazard ratio stays constant over follow-up</div><div class="take-home" style="text-align: center; font-size: 0.85em;">Higher-risk patients had shorter survival: hazard ratio 1.69 (1.34 to 2.14).</div></div>
 </div>
 
-<p class="fig-note">616 patients and 414 deaths from five cohorts. Log-rank test and hazard ratio are stratified by cohort and unadjusted. Per-cohort curves are in the next backup slide.</p>
+<p class="fig-note">616 records from 568 donors and 414 deaths from five cohorts. Log-rank test and hazard ratio are stratified by cohort and unadjusted. Per-cohort curves are in the next backup slide.</p>
 
 ::: {.notes}
 Moved from the main deck (2026-12-02).
