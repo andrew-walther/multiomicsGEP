@@ -307,11 +307,21 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1.25 min | running 9.75]
 
-- The objective combines expression reconstruction, a weighted survival term, and penalties for departing from the priors.
+- Now, let's consider how the model is fit. We maximize the evidence lower bound, or ELBO, shown in the equation at the top. It has three parts. The first is the expected log-likelihood of the expression data. The second is the Cox partial log-likelihood, multiplied by the survival weight, w S. The third is a penalty for how far each posterior factor moves away from its prior.
 
-- The variational posterior q factorizes across programs and, for the loadings, across genes. At zero weight we recover the expression-only factorization. Our reported SSBMF uses weight one, and the PDAC results later show that expression supplies most of the loading precision at that weight.
+- In the box on the left, the variational posterior q is independent across programs and, for the loadings, across genes. We choose q to maximize the ELBO, which balances fit to expression and survival against the priors. This is accomplished by coordinate ascent where, in each sweep, we update the Cox coefficients, patient weights, and the gene loadings one block at a time, followed by updating the noise precision. To keep each update in closed form, the Cox term is replaced once per sweep by a quadratic approximation around the current risk scores. The prior parameters are estimated by empirical Bayes at the end of each sweep, and fitting stops when the ELBO change falls below a small tolerance or after 300 sweeps.
 
-- Survival’s share of loading precision measures how much of the information fixing each gene’s loading comes from survival, with the rest coming from expression. The same Cox weight has less influence when expression determines a loading precisely.
+- The survival weight, in the box on the right, sets how much the Cox term counts relative to expression. At zero, survival drops out of every update and we recover expression-only EBMF. Every PDAC fit I'll show uses a weight of one as the model didn't converge at larger values of the weight. Choosing the weight from the data is part of our ongoing work.
+
+- Survival can influence the factorization only through the loading update, where the Cox term adds to the precision of each gene's loading. Precision is the inverse of the uncertainty in that loading. The survival share of that precision grows with the weight, with the squared coefficient, and with the event rate, and it falls as the number of genes or the program's variance share grows. That means survival has the most influence on low-variance programs, which are the ones supervision is meant to find.
+
+-----
+
+- If asked about the coefficient update: expectations under q add the loading variance to the squared projection, which brings loading uncertainty into the coefficient estimate.
+
+- If asked about the quadratic approximation: it is a second-order expansion with a diagonal Hessian. Each update then becomes a normal-means problem, solved with the ebnm package. The ELBO can fall slightly between sweeps because the expansion and the priors are refit each sweep.
+
+- If asked about the weight search: at rank 5 the grid was 1, 2, 5, 10, 20 and 50, with training partial log-likelihood −773.551 at weight 1 and −774.186 at weight 50. The search kept 27 inner fits that reached the sweep limit, although every selected outer fit and the full fit converged. In simulation, every fit at a fixed weight of 40 or more stopped at the sweep limit.
 
 <!-- Submitted Chapter 4, lines 91–107. -->
 :::
