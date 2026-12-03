@@ -137,6 +137,13 @@ ul{padding-left:1.2em;margin:.3em 0}li{margin:.5em 0}
 .src{font-size:.75em;color:#777;margin-top:.5em;border-top:1px dashed #ddd;padding-top:.3em}
 .asked{color:#555;background:#fffbe6;padding:.3em .6em .3em 1.6em;border-radius:4px}.askdiv{margin-top:.8em;border-top:3px double #b34226;padding-top:.3em;color:#b34226;font-size:.8em;font-weight:700;text-transform:uppercase}.none{color:#999}code{background:#eef;padding:0 .2em}
 h1{font-size:1.1em;margin:1.4em auto .2em;max-width:1400px;color:#13294B}
+@media print{
+@page{size:letter landscape;margin:.4in}
+body{background:#fff;font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header{position:static}
+.slide{break-inside:avoid;box-shadow:none;border:1px solid #ccd;margin:.5em 0;max-width:none}
+.thumb{flex:0 0 300px}.thumb img{width:300px}
+}
 """
 
 
