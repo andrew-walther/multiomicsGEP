@@ -261,7 +261,7 @@ Larger $\eta_i$ (patient log-risk score) $\Rightarrow$ greater hazard of an even
 
 - On the previous slide, the log-risk score eta was the projection Y F times the Cox coefficients beta, and the equation here shows that again on the left. Each coefficient, beta k, has a Normal prior with mean zero and an estimated variance, sigma k squared. This is the prior in the middle of the equation.
 
-- The term on the right is the Cox partial log-likelihood. Each patient who had an event contributes the difference between their own risk score and the log of the summed exponentiated risk scores of everyone still at risk at that patient's time. More simply, the likelihood compares the patient who died with the patients who were still being followed at that time, and it rewards higher risk scores for the patient who died. A larger risk score eta i means a greater hazard of an event.
+- The term on the right is the Cox partial log-likelihood. Each patient who had an event contributes the difference between their own risk score and the log of the summed exponentiated risk scores of everyone still at risk at that patient's time. Put simply, the likelihood compares the patient who died with the patients who were still being followed at that time, and it rewards higher risk scores for the patient who died. A larger risk score eta i means a greater hazard of an event.
 
 - The box on the right shows how a new patient is scored. We apply the stored loadings and coefficients directly to that patient's expression, with no refitting. The new patient's expression is standardized within their own cohort, in the same way as the training data.
 
