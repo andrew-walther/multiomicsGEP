@@ -11,7 +11,10 @@
 #      Rscript results/benchmark_sim/run_training_cv_redo.R smoke|grid [cores]
 #      Rscript results/benchmark_sim/run_training_cv_redo.R brerun 3 5
 #      Rscript results/benchmark_sim/run_training_cv_redo.R summary
-# Registration: 2026-11-12 entry "F" in docs/plans/2026-10-16-round2-attempts-log.md.
+#      Rscript results/benchmark_sim/run_training_cv_redo.R ebmf_run <cores> [seeds]   (rank_ebmf part, 2026-12-04)
+#      Rscript results/benchmark_sim/run_training_cv_redo.R ebmf_greedy | ebmf_summary
+# Registration: 2026-11-12 entry "F" in docs/plans/2026-10-16-round2-attempts-log.md;
+#   rank_ebmf part: 2026-12-04 entry "EBMF rank under the training CV" in the same log.
 # ============================================================
 # Settled model: fit_ssbmf_yfb(canonicalize = TRUE, w_S = 1), point-Laplace L and F,
 # per-program Normal beta, no pruning, pooled TCGA + CPTAC, no strata. Every arm uses the
@@ -83,10 +86,10 @@ f_prepare <- function() {
 #' @examples
 #' # f_fit(Y, time, status, 7, FALSE, cfg)
 f_fit <- function(Y, time, status, K, center, cfg, prior_LF = "point_laplace",
-                  prior_beta = "normal", beta_prior_mode = "per_program") {
+                  prior_beta = "normal", beta_prior_mode = "per_program", w_S = 1) {
   fit_ssbmf_yfb(Y, time, status, K = K, max_iter = cfg$cavi$max_iter, tol = cfg$cavi$tol,
                 prior_LF = prior_LF, prior_beta = prior_beta, beta_prior_mode = beta_prior_mode,
-                canonicalize = TRUE, w_S = 1,
+                canonicalize = TRUE, w_S = w_S,
                 alpha = cfg$benchmark$alpha, verbose = FALSE, trace_supervision = TRUE,
                 center_projection = center)
 }
@@ -400,6 +403,166 @@ f_summary_seeds <- function() {
   invisible(NULL)
 }
 
+# EBMF rank under the same CV (registered 2026-12-04) ----
+# Registration: docs/plans/2026-12-04-ebmf-rank-cv-plan.md. Training data only.
+E_OUT  <- "results/benchmark_sim/outputs/ebmf_rank_cv_2026-12-04"
+E_PRIV <- "data/ebmf_rank_cv_2026-12-04"
+E_SEEDS <- 2026:2030
+
+#' Fit unsupervised EBMF on one training fold and score the held-out fold
+#'
+#' arm "A_repo": fit_ssbmf_yfb(w_S = 0) with the SSBMF grid settings. arm "B_flashier":
+#' flashier::flash(var_type = 2, greedy_Kmax = K, backfit = TRUE). Both give a loading
+#' matrix F (p x r) and training scores S = Y_tr F. Held-out risk is Y_te F b, where b comes
+#' from an unpenalized training-fold coxph on S (pooled, no strata, as the SSBMF grid).
+#' For arm A the fit's own beta is also recorded, to document whether it is updated at w_S = 0.
+#' Undefined Cox coefficients are set to 0 and counted (n_na_coef); the fit is not dropped.
+#' @param task Row with arm, K, fold, seed. @param z Prepared inputs. @param cfg Config.
+#' @return Status string; writes one checkpoint (metrics only plus the held-out risk).
+#' @examples
+#' # e_task(data.frame(arm = "B_flashier", K = 3L, fold = 1L, seed = 2026L), z, cfg)
+e_task <- function(task, z, cfg) {
+  key <- sprintf("%s_K%02d_f%d_s%d", task$arm, task$K, task$fold, task$seed)
+  path <- file.path(E_PRIV, paste0(key, ".rds"))
+  if (file.exists(path)) return(paste(key, "done earlier"))
+  Y <- z$Y$D4_Z; fold <- f_folds(task$seed, z$cohort, z$status)
+  te <- which(fold == task$fold); tr <- which(fold != task$fold)
+  set.seed(42L)
+  run <- lfp_try({
+    if (task$arm == "A_repo") {
+      f <- f_fit(Y[tr, , drop = FALSE], z$time[tr], z$status[tr], task$K, FALSE, cfg, w_S = 0)
+      list(F = f$EF, conv = isTRUE(f$history$converged), n_iter = f$history$n_iter,
+           beta_max = max(abs(f$EBeta)))
+    } else {
+      f <- flashier::flash(Y[tr, , drop = FALSE], var_type = 2, greedy_Kmax = task$K,
+                           backfit = TRUE, verbose = 0)
+      list(F = if (f$n_factors > 0) flashier::ldf(f, type = "2")$F else matrix(0, ncol(Y), 0),
+           conv = isTRUE(all(f$converged)), n_iter = NA_integer_, beta_max = NA_real_)
+    }
+  })
+  row <- data.frame(arm = task$arm, K = task$K, fold = task$fold, seed = task$seed,
+                    fit_sec = run$seconds, warnings = run$warnings, error = NA_character_,
+                    rank_achieved = NA_integer_, converged = FALSE, n_iter = NA_integer_,
+                    beta_max_fit = NA_real_, n_na_coef = NA_integer_, C_within = NA_real_,
+                    C_pooled = NA_real_)
+  if (inherits(run$value, "error") || ncol(run$value$F) == 0) {
+    row$error <- if (inherits(run$value, "error")) conditionMessage(run$value) else "no factors returned"
+    saveRDS(list(metrics = row), path); return(paste(key, "ERROR", row$error))
+  }
+  F <- run$value$F; S <- Y[tr, , drop = FALSE] %*% F
+  cox <- survival::coxph(survival::Surv(z$time[tr], z$status[tr]) ~ S)
+  b <- coef(cox); nb <- sum(!is.finite(b)); b[!is.finite(b)] <- 0
+  risk <- drop(Y[te, , drop = FALSE] %*% F %*% b)
+  row[c("rank_achieved", "converged", "n_iter", "beta_max_fit", "n_na_coef")] <-
+    list(ncol(F), run$value$conv, run$value$n_iter, run$value$beta_max, nb)
+  cc <- lfp_concordance(risk, z$time[te], z$status[te], z$cohort[te])
+  row$C_within <- cc$C_within; row$C_pooled <- cc$C_pooled
+  saveRDS(list(metrics = row, te = te, risk = risk), path)
+  sprintf("%s ok %.0fs rank %d", key, run$seconds, ncol(F))
+}
+
+#' Run EBMF rank tasks on a PSOCK cluster (failures stay as status lines)
+#' @param design Data frame of arm, K, fold, seed. @param cores Worker count.
+#' @return Character status vector.
+#' @examples
+#' # e_run(e_design(2026L), 8)
+e_run <- function(design, cores) {
+  dir.create(E_PRIV, recursive = TRUE, showWarnings = FALSE)
+  cl <- parallel::makePSOCKcluster(cores, outfile = file.path(E_PRIV, "workers.log"))
+  on.exit(parallel::stopCluster(cl))
+  parallel::clusterExport(cl, c("E_PRIV", "F_IN", "f_fit", "f_folds", "e_task"))
+  parallel::clusterEvalQ(cl, { Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1,
+    VECLIB_MAXIMUM_THREADS = 1); source("results/benchmark_sim/run_lf_prior_comparison.R")
+    lfp_load(); suppressPackageStartupMessages(library(flashier))
+    cfg <- yaml::read_yaml("config/globals.yml"); z <- readRDS(F_IN); NULL })
+  unlist(parallel::parLapplyLB(cl, split(design, seq_len(nrow(design))), function(t)
+    tryCatch(e_task(t, z, cfg), error = function(e) paste("TASK ERROR", conditionMessage(e))),
+    chunk.size = 1L))
+}
+
+#' Task list for the EBMF rank study, larger K first
+#' @param seeds Fold seeds. @param K Rank grid. @param arms Arms.
+#' @return Data frame of tasks.
+#' @examples
+#' e_design(2026L)
+e_design <- function(seeds = E_SEEDS, K = K_GRID, arms = c("A_repo", "B_flashier")) {
+  d <- expand.grid(arm = arms, K = K, fold = 1:5, seed = seeds, stringsAsFactors = FALSE)
+  d[order(-d$K, d$seed), ]
+}
+
+#' Summarize the EBMF rank study next to SSBMF's selected ranks
+#'
+#' One-SE rule per arm and partition, and on the partition-averaged curve. SSBMF rows come
+#' from the saved fits (fits.csv for seed 2026, seeds_curves.csv for 2027-2030) and the
+#' seed-2026 SSBMF choice must be K = 5. Stops if any registered fit lacks a finite C.
+#' Errors, non-convergence and short ranks are counted, never dropped.
+#' @return NULL; writes e_fits.csv, e_curves.csv, e_choices.csv, e_average.csv, e_ssbmf_curve.csv.
+#' @examples
+#' # e_summary()
+e_summary <- function() {
+  if (dir.exists(E_OUT) && length(list.files(E_OUT))) stop("Output dir exists; refusing to overwrite: ", E_OUT)
+  dir.create(E_OUT, recursive = TRUE)
+  fits <- lfp_bind(lapply(list.files(E_PRIV, full.names = TRUE, pattern = "rds$"),
+                          function(f) readRDS(f)$metrics))
+  d <- e_design(); key <- function(x) paste(x$arm, x$K, x$fold, x$seed)
+  if (!setequal(key(fits), key(d)) || anyDuplicated(key(fits)) || any(!is.finite(fits$C_within)))
+    stop("Incomplete EBMF fits: need every arm x K x fold x seed once with finite C_within")
+  write.csv(fits[order(fits$arm, fits$seed, fits$K, fits$fold), ], file.path(E_OUT, "e_fits.csv"), row.names = FALSE)
+  cur <- do.call(rbind, lapply(split(fits, list(fits$arm, fits$seed, fits$K), drop = TRUE), function(s)
+    data.frame(arm = s$arm[1], seed = s$seed[1], K = s$K[1], mean_C = mean(s$C_within),
+      se_C = sd(s$C_within) / sqrt(nrow(s)), folds_converged = sum(s$converged),
+      mean_rank_achieved = mean(s$rank_achieved), folds_short_rank = sum(s$rank_achieved < s$K),
+      folds_na_coef = sum(s$n_na_coef > 0), max_beta_fit = suppressWarnings(max(s$beta_max_fit)))))
+  # SSBMF reference curves (same folds and metric), D4_Z, K = 2..12
+  b <- read.csv(file.path(F_OUT, "fits.csv")); b <- b[b$fold > 0 & b$input == "D4_Z" & b$K %in% K_GRID & b$part != "reference", ]
+  sb <- do.call(rbind, lapply(split(b, b$K), function(s) data.frame(arm = "SSBMF_YFB", seed = 2026L,
+    K = s$K[1], mean_C = mean(s$C_within), se_C = sd(s$C_within) / sqrt(nrow(s)),
+    folds_converged = sum(s$converged), mean_rank_achieved = s$K[1], folds_short_rank = 0L,
+    folds_na_coef = 0L, max_beta_fit = NA_real_)))
+  sd2 <- read.csv(file.path(F_OUT, "seeds_curves.csv")); sd2 <- sd2[sd2$input == "D4_Z", ]
+  sb2 <- data.frame(arm = "SSBMF_YFB", seed = sd2$seed, K = sd2$K, mean_C = sd2$mean_C, se_C = sd2$se_C,
+    folds_converged = sd2$folds_converged, mean_rank_achieved = sd2$K, folds_short_rank = 0L,
+    folds_na_coef = 0L, max_beta_fit = NA_real_)
+  sb2 <- sb2[sb2$seed != 2026L, ]
+  cur <- rbind(cur, sb, sb2)
+  write.csv(cur[order(cur$arm, cur$seed, cur$K), ], file.path(E_OUT, "e_curves.csv"), row.names = FALSE)
+  one_se <- function(s) { s <- s[order(s$K), ]; i <- which.max(s$mean_C); thr <- s$mean_C[i] - s$se_C[i]
+    data.frame(arm = s$arm[1], seed = s$seed[1], best_K = s$K[i], best_C = s$mean_C[i],
+               threshold = thr, one_se_K = min(s$K[s$mean_C >= thr])) }
+  ch <- do.call(rbind, lapply(split(cur, list(cur$arm, cur$seed), drop = TRUE), one_se))
+  stopifnot(ch$one_se_K[ch$arm == "SSBMF_YFB" & ch$seed == 2026] == 5L)   # reproduces the registered K = 5
+  write.csv(ch[order(ch$arm, ch$seed), ], file.path(E_OUT, "e_choices.csv"), row.names = FALSE)
+  avg <- do.call(rbind, lapply(split(cur, list(cur$arm, cur$K), drop = TRUE), function(s) data.frame(
+    arm = s$arm[1], K = s$K[1], mean_C = mean(s$mean_C), mean_fold_se = mean(s$se_C),
+    sd_split_means = sd(s$mean_C), folds_converged = sum(s$folds_converged), n_splits = nrow(s))))
+  avg <- do.call(rbind, lapply(split(avg, avg$arm), function(s) { s <- s[order(s$K), ]
+    i <- which.max(s$mean_C); thr <- s$mean_C[i] - s$mean_fold_se[i]
+    s$threshold <- thr; s$selected <- s$K == min(s$K[s$mean_C >= thr]); s }))
+  write.csv(avg, file.path(E_OUT, "e_average.csv"), row.names = FALSE)
+  print(ch[order(ch$arm, ch$seed), ]); print(avg[avg$selected, ])
+  invisible(NULL)
+}
+
+#' Flashier's own greedy rank on all training patients
+#'
+#' One flash() fit on all 273 patients, greedy_Kmax = 50, backfit = FALSE, to report where
+#' greedy factor addition stops. Reaching 50 means "at least 50".
+#' @return NULL; writes e_greedy.csv.
+#' @examples
+#' # e_greedy()
+e_greedy <- function() {
+  z <- readRDS(F_IN); dir.create(E_OUT, recursive = TRUE, showWarnings = FALSE)
+  out <- file.path(E_OUT, "e_greedy.csv"); if (file.exists(out)) stop("Refusing to overwrite ", out)
+  set.seed(42L)
+  r <- lfp_try(flashier::flash(z$Y$D4_Z, var_type = 2, greedy_Kmax = 50L, backfit = FALSE, verbose = 0))
+  if (inherits(r$value, "error")) stop("Greedy fit failed: ", conditionMessage(r$value))
+  n <- r$value$n_factors
+  write.csv(data.frame(n_patients = nrow(z$Y$D4_Z), greedy_Kmax = 50L, backfit = FALSE, n_factors = n,
+    reached_ceiling = n >= 50L, flashier_converged = isTRUE(all(r$value$converged)),
+    seconds = r$seconds, warnings = r$warnings), out, row.names = FALSE)
+  print(read.csv(out)); invisible(NULL)
+}
+
 # Main ----
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE); mode <- args[1]
@@ -443,6 +606,17 @@ if (sys.nframe() == 0L) {
     st <- f_run(d[order(-d$K), ], cores)
     writeLines(st, file.path(F_OUT, "task_status_seeds.txt")); print(table(grepl(" ok | done earlier", st)))
   }
+  if (mode %in% c("ebmf_smoke", "ebmf_run")) {
+    # Registered 2026-12-04. ebmf_run <cores> [seed ...]: fits for the given seeds (default all five).
+    sds <- if (length(args) > 2) as.integer(args[3:length(args)]) else E_SEEDS
+    z0 <- readRDS(F_IN); stopifnot(identical(f_folds(2026L, z0$cohort, z0$status), as.integer(z0$fold)))
+    d <- if (mode == "ebmf_smoke") e_design(2026L, 3L)[c(1, 2), ] else e_design(sds)
+    if (mode == "ebmf_smoke") d$fold <- 1L
+    st <- e_run(d, cores); print(st)
+    if (mode == "ebmf_run") writeLines(st, file.path(E_PRIV, sprintf("task_status_%s.txt", paste(sds, collapse = "_"))))
+  }
+  if (mode == "ebmf_summary") { lfp_load(); e_summary() }
+  if (mode == "ebmf_greedy") { lfp_load(); e_greedy() }
   if (mode == "seeds_summary") { lfp_load(); f_summary_seeds() }
   if (mode == "summary") { lfp_load(); f_summary() }
 }
