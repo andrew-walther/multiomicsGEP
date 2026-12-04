@@ -1,6 +1,6 @@
 # Current project state {.unnumbered}
 
-Updated November 30, 2026.
+Updated December 4, 2026.
 
 The working model is YFB at K = 5 with point-Laplace
 scores and loadings, per-program Normal survival coefficients, pooled TCGA and CPTAC

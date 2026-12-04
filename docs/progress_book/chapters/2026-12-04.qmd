@@ -1,0 +1,110 @@
+# December 4, 2026
+
+This week we presented the work at the Rashid Lab meeting, received five requests on it, and wrote down how we will respond to each.
+
+<!-- Dates: lab meeting on December 3 and prelim exam on December 7 from the lab-meeting issues plan, 2026-12-04-lab-meeting-issues-plan.md. -->
+
+## Executive summary
+
+**Where things stand.** There are no new method results since November 30. The lab-meeting deck was presented at the December 3 Rashid Lab meeting. Part III of the prelim is generated from that deck. The check of whether EBMF also selects $K = 5$ under the same training cross-validation is running. The prelim exam is December 7. The next step is still to strengthen survival supervision of the loadings, and this chapter lays out a plan for it.
+
+<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md (Context); current-state.qmd and the November 30 chapter for the status of the supervision work. -->
+
+**Key points**
+
+1. **The lab filed five requests on the talk.** Two concern the slides before the prelim, one asks for an EBMF rank check, and two concern the survival weight. The table below gives the request, the planned response and the timing for each.
+2. **The weak survival influence has a technical cause.** The expression likelihood has $p$ gene terms and the survival likelihood has one, so survival supplies at most about $1.5 \times 10^{-4}$ of the loading precision at $w_S = 1$.
+3. **Scaling by $n$ and $p$ alone is unlikely to work.** It would put the weight in the thousands. In the PDAC fit a rough break-even is about $w_S = 110$, above which the fit favors a degenerate solution that uses low-variance directions.
+4. **Three candidate changes are planned.** Each is tested against the registered recovery, false-active and convergence criteria before any PDAC training CV.
+
+<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md; 2026-11-20-supervision-influence-brainstorm-findings.md, sections 1 and 2; 2026-12-04-survival-supervision-handoff-prompt.md, section 2. -->
+
+## Rashid Lab meeting, December 3
+
+Naim Rashid filed five issues on the talk in this repository, and the lab keeps a checklist of action items from the meeting in [rashidlab/lab-meetings#5](https://github.com/rashidlab/lab-meetings/issues/5). The table gives the request in each issue, the response we plan and when it happens.
+
+| Issue | Request | Planned response | Timing |
+|---|---|---|---|
+| [#7](https://github.com/andrew-walther/multiomicsGEP/issues/7) | Fewer words per slide, equation slides that focus on the equation and notation, and multipart slides revealed one piece at a time. | Deferred until the Part II script is done, then applied to later talks. The definition cards stay in this deck because three of the five committee members work outside this area. | After 12/7 |
+| [#8](https://github.com/andrew-walther/multiomicsGEP/issues/8) | Show the per-dataset distributions on slide 13, with overlaid boxplots or violins. | Rebuild the figure from the saved per-dataset metrics and update the prelim deck to match. | Before 12/7 |
+| [#9](https://github.com/andrew-walther/multiomicsGEP/issues/9) | Put the expression and Cox terms on a common scale, as DeSurv does with $n$ and $p$. | Review DeSurv's scaling, propose an analogous scaling for SSBMF and test it. See the supervision section below. This is the top priority after the prelim. | After 12/7 |
+| [#10](https://github.com/andrew-walther/multiomicsGEP/issues/10) | Check whether EBMF also selects $K = 5$ under the same cross-validation, and whether SSBMF improves on EBMF in real data. | Run the check described in the next section. At unit weight SSBMF is effectively EBMF, so the answer to the second question is that it does not yet improve on EBMF in the data. | Check today, written up by 12/7 |
+| [#11](https://github.com/andrew-walther/multiomicsGEP/issues/11) | Add a plan slide near the end for the supervision weight and scaling problem, say whether the problem is technical or biological, and show the real-data results as pending. | Add the slide, stating that the problem is technical, with a summary of the plan below. | Before 12/7 |
+
+<!-- Sources: issues 7 to 11 in andrew-walther/multiomicsGEP; rashidlab/lab-meetings#5; 2026-12-04-lab-meeting-issues-plan.md (Context and Phases 1 to 3) for the planned responses, timing and the definition-card decision. -->
+
+## EBMF rank under training CV
+
+The check repeats the training cross-validation that selected $K = 5$ for SSBMF, with EBMF in place of SSBMF. It uses the same five folds, the same repeat partitions and the same one-standard-error rule on held-out within-cohort concordance, over ranks 2 to 12. Two EBMF arms are fit on the training folds only. The first is the repository's own fit with survival weight $w_S = 0$. The second is the flashier package with its greedy rank search and backfitting, scored by a Cox model fit on the training-fold scores. A separate flashier fit on all 273 training patients lets the package choose its own rank up to a ceiling of 50. The external cohorts are not used.
+
+The fits are running. The selected ranks and the concordance curves will be added to this section when they finish.
+
+<!-- PLACEHOLDER: the ebmf-rank-cv session replaces this paragraph with the selected K by partition for each arm, next to SSBMF's K = 5 in four of five partitions, and flashier's own greedy rank. -->
+
+<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md, Phase 1; results/benchmark_sim/run_training_cv_redo.R for the folds, rank grid and rule. -->
+
+## Survival supervision: diagnosis and proposed solutions
+
+### Why survival has so little influence
+
+The weak influence is technical. In the joint model the expression part contributes one Gaussian term for each of $p$ genes, while survival contributes one Cox partial likelihood. At $w_S = 1$ survival supplies at most about $1.5 \times 10^{-4}$ of the loading precision along survival-active programs in the PDAC training fit, and the median per gene is about $10^{-6}$. The fit is the posterior the model implies, so this is correct behavior, not a coding error. The fitted loadings match EBMF with correlation above 0.99999.
+
+<!-- Sources: 2026-11-20-supervision-influence-brainstorm-findings.md, section 1 and summary; 2026-12-04-survival-supervision-handoff-prompt.md, section 2. -->
+
+Raising the weight has a limit. Large $w_S$ lets survival act through low-variance and null-space directions of the expression matrix, because there are more genes than patients. In the PDAC fit the Cox partial log likelihood improved by 403 nats while the expression log likelihood fell by about 44,600, so the weighted sum prefers the degenerate fit when $w_S$ exceeds about 110. This compares two fits and ignores the KL terms, so it is a rough guide and not a proof. In the earlier simulation cells with 0.1% planted variance, $w_S = 10$ lowered held-out C by about 0.08 relative to EBMF plus Cox and lost a program that the two-step fit recovers in 8 or 9 of 10 datasets. Weights of 100 and above did not converge.
+
+<!-- Sources: 2026-11-20-supervision-influence-brainstorm-findings.md, section 2 (about 110 break-even, 403 and 44,600 nats) and section 7 (w_S = 10 results). -->
+
+### Scaling by $n$ and $p$
+
+Naim's suggestion follows the loss that DeSurv states, which divides the expression term by the size of the data. In SSBMF terms that corresponds to a survival weight in the thousands, well above the break-even of about 110, so it is in the weight range where the fit overfits. Reading DeSurv's code shows that its stated loss is not what keeps it stable. Four features do that:
+
+- The survival step is set as a fixed share of the reconstruction step, measured by gradient norms. This divides out the size of the survival coefficient, so survival keeps acting when the coefficient is small. In SSBMF the survival message is proportional to $E[\beta]$ and $E[\beta^2]$, so a small coefficient makes the survival term negligible. This is the one DeSurv mechanism we have not tested.
+- Steps are bounded and backtracked, and a step is accepted only if the loss does not increase.
+- The loadings are nonnegative and have unit norm, so they have no gene contrasts and cannot use the low-variance directions that break SSBMF at large weights.
+- The noise level is common to all genes and fixed, so no gene's noise precision can collapse.
+
+Copying the gradient-share rule gives up a fixed objective, so the resulting model has to be judged out of sample.
+
+<!-- Sources: 2026-12-04-survival-supervision-handoff-prompt.md, section 3 (DeSurv src/functions.cpp, update_W_damped_backtrack and calc_loss_cpp); issue 9. -->
+
+### Candidate changes
+
+The plan tests the following candidates one at a time against a matched baseline with paired seeds, then tests the two most promising together. Each will have unit tests written first. At a survival share of zero, each must reproduce the $w_S = 0$ fit exactly.
+
+| Candidate | Change | What it tests |
+|---|---|---|
+| C1 | Remove the dependence of the survival update on the size of $\beta$ (using only its sign, or a floor on $E[\beta^2]$) and set its weight for each program so that survival reaches a target share of the loading precision (grid 0.05, 0.1, 0.2, 0.33). The $\beta$ update is unchanged. | Whether a weak $\beta$ is what mutes survival. |
+| C2 | Use only the top $r$ principal components of the expression matrix in the Cox term (grid 10, 25, 50, 100, chosen by inner CV). The Gaussian term keeps the full matrix. | Whether blocking low-variance directions is what lets survival move the loadings safely. |
+| C3 | C1 and C2 together, with noise precisions fixed at the values from the expression-only fit. | Whether the two fixes only work together. |
+| C4 (optional) | C1 in the nonnegative diagnostic fitter. | Nonnegativity as an alternative to C2. |
+
+We hypothesize that each candidate alone fails. Without a larger survival share, a restricted direction space does not change the loadings, and with one, the unrestricted fit overfits. This would explain why each of the seven fitted single changes in the November 28 screen recovered 0 of 30 programs in the primary condition.
+
+<!-- Sources: 2026-12-04-survival-supervision-handoff-prompt.md, sections 4 (H1 to H3) and 8; 2026-11-28-survival-supervision-screen-findings.md for the 0 of 30 results. -->
+
+### Test bed and evaluation
+
+The simulated programs in the screen held 0.05% to 0.1% of expression variance, while Program 5 in the PDAC fit holds 3.6% and DeSurv's leading factor holds 7%. DeSurv's demonstrated gain was separating and sharpening programs, not finding nearly invisible ones. We therefore plan an additional test bed with an entangled pair. A non-prognostic program holds 2% to 5% of the variance, and a prognostic program holds 0.5% to 1% and shares 30% to 60% of its genes with it, with correlated scores. EBMF at the working rank is expected to return a mixture of the two. Matched permuted-survival cells will accompany it, with 400 patients, 2,000 genes, rank 5 and 30 paired seeds as before.
+
+Evaluation reads four layers in order: whether the change did what it targets, whether the loadings moved, whether they moved toward the planted program, and whether held-out prediction and false-active counts under permuted survival hold up. A real mechanism should show a steady trend across the share or rank grid, so a gain at one setting alone is treated as noise. The registered recovery, false-active and convergence criteria still decide whether a change advances to PDAC training CV. The external cohorts are not used to tune or score.
+
+<!-- Sources: 2026-12-04-survival-supervision-handoff-prompt.md, sections 4 (H4), 7 and 9; AGENTS.md for the registered criteria and the external-cohort rule. Percentages of variance for PDAC programs from the handoff, section 4. -->
+
+## Recent decisions
+
+- Treat the weak survival influence as a technical problem of scale and direction, not a biological one, because the weight needed to balance the terms leads to overfitting in simulation and in the PDAC fit.
+- Keep the definition cards in the lab-meeting deck for the prelim, because three of the five committee members work outside this area. Fewer words per slide and click reveals apply to later talks.
+- Work on survival supervision first after the prelim, ahead of the multi-modality extension.
+
+<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md; project memory for the order of work after the prelim. -->
+
+## Open items
+
+- Finish the EBMF rank check and add the selected ranks to this chapter ([#10](https://github.com/andrew-walther/multiomicsGEP/issues/10)).
+- Rebuild slide 13 with the per-dataset distributions and add the supervision plan slide to the prelim deck before December 7 ([#8](https://github.com/andrew-walther/multiomicsGEP/issues/8), [#11](https://github.com/andrew-walther/multiomicsGEP/issues/11)).
+- After the prelim, register the entangled test bed, implement and test C1 to C3, and evaluate them under the recovery, false-active and convergence criteria ([#9](https://github.com/andrew-walther/multiomicsGEP/issues/9)).
+- Settle five design choices before the matching phases: whether the entangled test bed becomes a primary success criterion, how to decouple from $\beta$ (sign only or a floor on $E[\beta^2]$), whether an adaptive weight without a fixed objective is acceptable for the reported model, whether a hard rank restriction is acceptable, and whether noise precisions are fixed in the reported model.
+- Return to the multi-modality extension once supervision has a direction.
+
+<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md; 2026-12-04-survival-supervision-handoff-prompt.md, section 11. -->
