@@ -3148,3 +3148,21 @@ CSV sources and exact document text are in the final section of
 `docs/findings/2026-11-12-methylation-single-modality-findings.md`. K = 5 aggregate
 outputs are under `results/multimodal_real/outputs/methylation_single_modality_2026-11-12/K05/`,
 including `factor_characterization/`. Patient-level K = 5 data remain ignored.
+
+## 2026-12-04 — EBMF rank under the training CV (registered before execution)
+
+Question from the 12/3 lab meeting (issue #10): does unsupervised EBMF select K = 5 under the
+training CV that selected K = 5 for SSBMF-YFB? Full registration:
+[ebmf-rank-cv-plan](2026-12-04-ebmf-rank-cv-plan.md). Runner part `rank_ebmf` in
+`results/benchmark_sim/run_training_cv_redo.R`. Training data only (273 TCGA and CPTAC
+patients, prepared input `data/training_cv_redo_inputs_2026-11-12.rds`); external cohorts are
+not touched.
+
+Arms: A, `fit_ssbmf_yfb(w_S = 0)` with the SSBMF grid settings, scored by a training-fold
+`coxph` on `Y_tr %*% EF` when β is not updated; B, `flashier::flash(var_type = 2,
+greedy_Kmax = K, backfit = TRUE)` with the same scoring and the achieved rank recorded.
+K = 2 to 12, five folds balanced by cohort and event, seed 2026 then 2027 to 2030, held-out
+within-cohort C, one-SE rule (smallest K with mean C at least the best mean minus the fold SE
+at the best K). Failed, non-converged or short-rank fits stay in the denominators. One further
+flashier fit on all 273 patients with `greedy_Kmax = 50` and no backfit reports where greedy
+fitting stops. Output: `results/benchmark_sim/outputs/ebmf_rank_cv_2026-12-04/`.
