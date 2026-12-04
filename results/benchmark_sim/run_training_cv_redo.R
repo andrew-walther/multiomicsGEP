@@ -500,8 +500,8 @@ e_design <- function(seeds = E_SEEDS, K = K_GRID, arms = c("A_repo", "B_flashier
 #' @examples
 #' # e_summary()
 e_summary <- function() {
-  if (dir.exists(E_OUT) && length(list.files(E_OUT))) stop("Output dir exists; refusing to overwrite: ", E_OUT)
-  dir.create(E_OUT, recursive = TRUE)
+  if (file.exists(file.path(E_OUT, "e_fits.csv"))) stop("Summary outputs exist; refusing to overwrite: ", E_OUT)
+  dir.create(E_OUT, recursive = TRUE, showWarnings = FALSE)
   fits <- lfp_bind(lapply(list.files(E_PRIV, full.names = TRUE, pattern = "rds$"),
                           function(f) readRDS(f)$metrics))
   d <- e_design(); key <- function(x) paste(x$arm, x$K, x$fold, x$seed)
@@ -514,7 +514,7 @@ e_summary <- function() {
       mean_rank_achieved = mean(s$rank_achieved), folds_short_rank = sum(s$rank_achieved < s$K),
       folds_na_coef = sum(s$n_na_coef > 0), max_beta_fit = suppressWarnings(max(s$beta_max_fit)))))
   # SSBMF reference curves (same folds and metric), D4_Z, K = 2..12
-  b <- read.csv(file.path(F_OUT, "fits.csv")); b <- b[b$fold > 0 & b$input == "D4_Z" & b$K %in% K_GRID & b$part != "reference", ]
+  b <- read.csv(file.path(F_OUT, "fits.csv")); b <- b[b$fold > 0 & b$input == "D4_Z" & b$K %in% K_GRID, ]   # includes the task A reference fits at K = 7
   sb <- do.call(rbind, lapply(split(b, b$K), function(s) data.frame(arm = "SSBMF_YFB", seed = 2026L,
     K = s$K[1], mean_C = mean(s$C_within), se_C = sd(s$C_within) / sqrt(nrow(s)),
     folds_converged = sum(s$converged), mean_rank_achieved = s$K[1], folds_short_rank = 0L,
