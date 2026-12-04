@@ -6,7 +6,7 @@ This week we presented the work at the Rashid Lab meeting, received five request
 
 ## Executive summary
 
-**Where things stand.** There are no new method results since November 30. The lab-meeting deck was presented at the December 3 Rashid Lab meeting. Part III of the prelim is generated from that deck. The check of whether EBMF also selects $K = 5$ under the same training cross-validation is running. The prelim exam is December 7. The next step is still to strengthen survival supervision of the loadings, and this chapter lays out a plan for it.
+**Where things stand.** There are no new method results since November 30. The lab-meeting deck was presented at the December 3 Rashid Lab meeting. Part III of the prelim is generated from that deck. On the first of five training partitions, EBMF also selects $K = 5$. The four repeat partitions are still running. The prelim exam is December 7. The next step is still to strengthen survival supervision of the loadings, and this chapter lays out a plan for it.
 
 <!-- Sources: 2026-12-04-lab-meeting-issues-plan.md (Context); current-state.qmd and the November 30 chapter for the status of the supervision work. -->
 
@@ -37,11 +37,20 @@ Naim Rashid filed five issues on the talk in this repository, and the lab keeps 
 
 The check repeats the training cross-validation that selected $K = 5$ for SSBMF, with EBMF in place of SSBMF. It uses the same five folds, the same repeat partitions and the same one-standard-error rule on held-out within-cohort concordance, over ranks 2 to 12. Two EBMF arms are fit on the training folds only. The first is the repository's own fit with survival weight $w_S = 0$. The second is the flashier package with its greedy rank search and backfitting, scored by a Cox model fit on the training-fold scores. A separate flashier fit on all 273 training patients lets the package choose its own rank up to a ceiling of 50. The external cohorts are not used.
 
-The fits are running. The selected ranks and the concordance curves will be added to this section when they finish.
+**Seed-2026 partition (repeat partitions still running).** Both EBMF arms select $K = 5$, the same rank SSBMF selects on this partition. Mean held-out C by rank, with the repository fit first and flashier second:
 
-<!-- PLACEHOLDER: the ebmf-rank-cv session replaces this paragraph with the selected K by partition for each arm, next to SSBMF's K = 5 in four of five partitions, and flashier's own greedy rank. -->
+| $K$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Repository EBMF | .605 | .621 | .621 | .644 | .645 | .646 | .645 | .634 | .646 | .656 | .643 |
+| flashier | .606 | .622 | .621 | .644 | .646 | .645 | .647 | .635 | .643 | .653 | .638 |
 
-<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md, Phase 1; results/benchmark_sim/run_training_cv_redo.R for the folds, rank grid and rule. -->
+The two arms agree within 0.005 at every rank, and flashier reached the full requested rank each time. The best mean C is at $K = 11$ in both arms, with a fold standard error of about 0.024. The one-standard-error thresholds are about .632 for the repository fit and .629 for flashier. $K = 4$ falls below both and $K = 5$ clears both. The curve has the same shape as SSBMF's, with a low plateau at ranks 2 to 4 and a flat curve from rank 5 on.
+
+The rank cutoff therefore comes from the expression data and not from the survival term. At unit weight this result does not show supervision lowering the selected rank, as Amber's DeSurv did relative to NMF. It rests on one of five partitions, and SSBMF selected $K = 10$ on the 2028 partition. The repository fits at $K \ge 8$ mostly reached the 300-sweep cap, which does not change the selection. Flashier's own greedy rank on all 273 patients is also still running.
+
+<!-- PLACEHOLDER: the ebmf-rank-cv session updates this section with the selected K by partition for each arm, next to SSBMF's K = 5 in four of five partitions, and flashier's own greedy rank. -->
+
+<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md, Phase 1; results/benchmark_sim/run_training_cv_redo.R for the folds, rank grid and rule; seed-2026 numbers reported by the ebmf-rank-cv session from checkpoints in the ignored data/ebmf_rank_cv_2026-12-04 directory, with the aggregate CSVs to follow in docs/findings/2026-12-04-ebmf-rank-cv-findings.md. -->
 
 ## Survival supervision: diagnosis and proposed solutions
 
@@ -101,7 +110,7 @@ Evaluation reads four layers in order: whether the change did what it targets, w
 
 ## Open items
 
-- Finish the EBMF rank check and add the selected ranks to this chapter ([#10](https://github.com/andrew-walther/multiomicsGEP/issues/10)).
+- Finish the EBMF rank check on the four repeat partitions and flashier's own greedy rank, then update this chapter ([#10](https://github.com/andrew-walther/multiomicsGEP/issues/10)).
 - Rebuild slide 13 with the per-dataset distributions and add the supervision plan slide to the prelim deck before December 7 ([#8](https://github.com/andrew-walther/multiomicsGEP/issues/8), [#11](https://github.com/andrew-walther/multiomicsGEP/issues/11)).
 - After the prelim, register the entangled test bed, implement and test C1 to C3, and evaluate them under the recovery, false-active and convergence criteria ([#9](https://github.com/andrew-walther/multiomicsGEP/issues/9)).
 - Settle five design choices before the matching phases: whether the entangled test bed becomes a primary success criterion, how to decouple from $\beta$ (sign only or a floor on $E[\beta^2]$), whether an adaptive weight without a fixed objective is acceptable for the reported model, whether a hard rank restriction is acceptable, and whether noise precisions are fixed in the reported model.
