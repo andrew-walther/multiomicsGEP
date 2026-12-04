@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-e196add9810e8777687702019779b7d3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-cc99cf4f927a30d4a239d93fd358e4a4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -315,7 +315,7 @@ window.Quarto = {
 <!-- Dates: lab meeting on December 3 and prelim exam on December 7 from the lab-meeting issues plan, 2026-12-04-lab-meeting-issues-plan.md. -->
 <section id="executive-summary" class="level2" data-number="18.1">
 <h2 data-number="18.1" class="anchored" data-anchor-id="executive-summary"><span class="header-section-number">18.1</span> Executive summary</h2>
-<p><strong>Where things stand.</strong> There are no new method results since November 30. The lab-meeting deck was presented at the December 3 Rashid Lab meeting. Part III of the prelim is generated from that deck. On the first of five training partitions, EBMF also selects <span class="math inline">\(K = 5\)</span>. The four repeat partitions are still running. The prelim exam is December 7. The next step is still to strengthen survival supervision of the loadings, and this chapter lays out a plan for it.</p>
+<p><strong>Where things stand.</strong> There are no new method results since November 30. The lab-meeting deck was presented at the December 3 Rashid Lab meeting. Part III of the prelim is generated from that deck. EBMF also selects <span class="math inline">\(K = 5\)</span> under the same training cross-validation, on the first partition and on the curve averaged over five partitions. The prelim exam is December 7. The next step is still to strengthen survival supervision of the loadings, and this chapter lays out a plan for it.</p>
 <!-- Sources: 2026-12-04-lab-meeting-issues-plan.md (Context); current-state.qmd and the November 30 chapter for the status of the supervision work. -->
 <p><strong>Key points</strong></p>
 <ol type="1">
@@ -377,7 +377,7 @@ window.Quarto = {
 <section id="ebmf-rank-under-training-cv" class="level2" data-number="18.3">
 <h2 data-number="18.3" class="anchored" data-anchor-id="ebmf-rank-under-training-cv"><span class="header-section-number">18.3</span> EBMF rank under training CV</h2>
 <p>The check repeats the training cross-validation that selected <span class="math inline">\(K = 5\)</span> for SSBMF, with EBMF in place of SSBMF. It uses the same five folds, the same repeat partitions and the same one-standard-error rule on held-out within-cohort concordance, over ranks 2 to 12. Two EBMF arms are fit on the training folds only. The first is the repository’s own fit with survival weight <span class="math inline">\(w_S = 0\)</span>. The second is the flashier package with its greedy rank search and backfitting, scored by a Cox model fit on the training-fold scores. A separate flashier fit on all 273 training patients lets the package choose its own rank up to a ceiling of 50. The external cohorts are not used.</p>
-<p><strong>Seed-2026 partition (repeat partitions still running).</strong> Both EBMF arms select <span class="math inline">\(K = 5\)</span>, the same rank SSBMF selects on this partition. Mean held-out C by rank, with the repository fit first and flashier second:</p>
+<p><strong>Seed-2026 partition.</strong> Both EBMF arms select <span class="math inline">\(K = 5\)</span>, the same rank SSBMF selects on this partition. Mean held-out C by rank, with the repository fit first and flashier second:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 8%">
@@ -441,9 +441,53 @@ window.Quarto = {
 </tbody>
 </table>
 <p>The two arms agree within 0.005 at every rank, and flashier reached the full requested rank each time. The best mean C is at <span class="math inline">\(K = 11\)</span> in both arms, with a fold standard error of about 0.024. The one-standard-error thresholds are about .632 for the repository fit and .629 for flashier. <span class="math inline">\(K = 4\)</span> falls below both and <span class="math inline">\(K = 5\)</span> clears both. The curve has the same shape as SSBMF’s, with a low plateau at ranks 2 to 4 and a flat curve from rank 5 on.</p>
-<p>The rank cutoff therefore comes from the expression data and not from the survival term. At unit weight this result does not show supervision lowering the selected rank, as Amber’s DeSurv did relative to NMF. It rests on one of five partitions, and SSBMF selected <span class="math inline">\(K = 10\)</span> on the 2028 partition. The repository fits at <span class="math inline">\(K \ge 8\)</span> mostly reached the 300-sweep cap, which does not change the selection. Flashier’s own greedy rank on all 273 patients is also still running.</p>
-<!-- PLACEHOLDER: the ebmf-rank-cv session updates this section with the selected K by partition for each arm, next to SSBMF's K = 5 in four of five partitions, and flashier's own greedy rank. -->
-<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md, Phase 1; results/benchmark_sim/run_training_cv_redo.R for the folds, rank grid and rule; seed-2026 numbers reported by the ebmf-rank-cv session from checkpoints in the ignored data/ebmf_rank_cv_2026-12-04 directory, with the aggregate CSVs to follow in docs/findings/2026-12-04-ebmf-rank-cv-findings.md. -->
+<p><strong>Five partitions.</strong> The same check on the four repeat partitions gives the one-standard-error choice below, next to SSBMF’s.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Fold seed</th>
+<th>Repository EBMF</th>
+<th>flashier</th>
+<th>SSBMF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>2027</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>2028</td>
+<td>6</td>
+<td>6</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>2029</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>2030</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>The repository fit selects <span class="math inline">\(K = 5\)</span> in four of five partitions, flashier in three, and SSBMF in four. The EBMF departures are one rank above or below 5. On the curve averaged over the five partitions the rule selects <span class="math inline">\(K = 5\)</span> for both arms and for SSBMF (mean <span class="math inline">\(C\)</span> 0.642, 0.641 and 0.643). The three averaged curves have the same shape and differ by at most 0.006 at any rank: about 0.61 to 0.62 at ranks 2 to 4, a step of about 0.02 at rank 5, and a plateau of 0.64 to 0.65 from rank 5 to 12.</p>
+<p>Flashier’s own greedy search on all 273 patients did not stop. It added factors up to the ceiling of 50, so its own stopping rank is at least 50.</p>
+<p>The rank cutoff therefore comes from the expression data and not from the survival term. At unit weight this result does not show supervision lowering the selected rank, as Amber’s DeSurv did relative to NMF. The rule picks the first rank on a flat plateau, so it does not show that <span class="math inline">\(K = 5\)</span> predicts better than larger ranks. The repository fit did not converge within 300 sweeps in most folds at ranks 8 to 12 (it converged in 172 of 275 fits), as the SSBMF fits did, and flashier converged in all 275. These fits stay in the averages. All 550 fits returned without errors. The five partitions share the same patients, so they show sensitivity to the fold assignment and not sampling variability.</p>
+<!-- Sources: 2026-12-04-lab-meeting-issues-plan.md, Phase 1; results/benchmark_sim/run_training_cv_redo.R for the folds, rank grid and rule; docs/findings/2026-12-04-ebmf-rank-cv-findings.md and the aggregate CSVs in results/benchmark_sim/outputs/ebmf_rank_cv_2026-12-04/ (e_choices.csv, e_average.csv, e_greedy.csv, e_fits.csv). -->
 </section>
 <section id="diagnostics-and-potential-solutions-for-supervision-influence" class="level2" data-number="18.4">
 <h2 data-number="18.4" class="anchored" data-anchor-id="diagnostics-and-potential-solutions-for-supervision-influence"><span class="header-section-number">18.4</span> Diagnostics and potential solutions for supervision influence</h2>
@@ -550,7 +594,7 @@ window.Quarto = {
 <section id="open-items" class="level2" data-number="18.6">
 <h2 data-number="18.6" class="anchored" data-anchor-id="open-items"><span class="header-section-number">18.6</span> Open items</h2>
 <ul>
-<li>Finish the EBMF rank check on the four repeat partitions and flashier’s own greedy rank, then update this chapter (<a href="https://github.com/andrew-walther/multiomicsGEP/issues/10">#10</a>).</li>
+<li>Reply to Naim on <a href="https://github.com/andrew-walther/multiomicsGEP/issues/10">#10</a> with the EBMF rank result, and port it to prelim slide 14 after the deck work.</li>
 <li>Rebuild slide 13 with the per-dataset distributions and add the supervision plan slide to the prelim deck before December 7 (<a href="https://github.com/andrew-walther/multiomicsGEP/issues/8">#8</a>, <a href="https://github.com/andrew-walther/multiomicsGEP/issues/11">#11</a>).</li>
 <li>After the prelim, register the entangled test bed, implement and test C1 to C3, and evaluate them under the recovery, false-active and convergence criteria (<a href="https://github.com/andrew-walther/multiomicsGEP/issues/9">#9</a>).</li>
 <li>Settle five design choices before the matching phases: whether the entangled test bed becomes a primary success criterion, how to decouple from <span class="math inline">\(\beta\)</span> (sign only or a floor on <span class="math inline">\(E[\beta^2]\)</span>), whether an adaptive weight without a fixed objective is acceptable for the reported model, whether a hard rank restriction is acceptable, and whether noise precisions are fixed in the reported model.</li>
