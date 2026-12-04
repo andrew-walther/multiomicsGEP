@@ -1,0 +1,224 @@
+# Plan: respond to the 12/3 lab-meeting issues, before and after the 12/7 prelim
+
+Written 2026-12-04. Status: draft, awaiting Andrew's approval. No phase has started.
+
+## Context
+
+At the 12/3 Rashid Lab meeting, Naim filed five issues against
+`presentation/2026-12-03-walther-lab-meeting/rashid_lab_talk.qmd`, plus a checklist
+(rashidlab/lab-meetings#5). Part III of the prelim deck is generated from this talk:
+lab slides 3–23 become prelim slides 44–64. So every deck fix is made once in the lab
+.qmd and then ported.
+
+| Issue | Ask | When |
+|---|---|---|
+| #10 | Does EBMF also select K = 5 under the same training CV? Is SSBMF any better than EBMF on real data (slides 15–16)? | today |
+| #8 | Slide 13: show the per-dataset distributions (overlaid boxplots or violins) | before 12/7 |
+| #11 | A plan slide near the end for the supervision weight and scaling problem, saying whether it is technical or biological. Show the real-data results as pending. | before 12/7 |
+| #7 | Fewer words per slide, equation slides, click reveals | deferred (see Phase 3) |
+| #9 | Put the expression and Cox terms on a common scale, as DeSurv does with n and p | top priority after the prelim |
+
+Deadlines are today 2pm ET (the 12/4 progress chapter and the EBMF rank) and Monday
+12/7 1pm ET (the prelim). The Part II script is not finished yet, so any deck change
+must be small and must leave the practiced script intact.
+
+What the exploration found:
+
+- **Nothing saved answers #10.** K = 5 came from `results/benchmark_sim/run_training_cv_redo.R`:
+  K grid 2–12, five folds balanced by cohort and event with seed 2026, repeat partitions
+  with seeds 2027–2030, held-out within-cohort C (`lfp_concordance`), and the one-SE
+  rule. The outputs are in `outputs/training_cv_redo_2026-11-12/`. The only saved EBMF
+  results are external C at fixed ranks 5, 15 and 40
+  (`k5_working_2026-11-12/prompt7_desurv_style/`). Flashier's own greedy rank has never
+  stopped short of its ceiling, which was 20 in `ebmf_cox_external/run_log.txt`.
+- **Slide 13** is built by `presentation/prelim-slides/tools/make_fig_near_threshold_gain.R`
+  from `results/benchmark_sim/outputs/yfb_near_threshold_k5_2026-11-19/metrics.csv`
+  (`abs_r`, arms `A1_w1` and `twostep`). It shows jittered points with median diamonds,
+  and the medians are hard-coded as checks (lines 200–201).
+- **Slide 14's figure** values are hard-coded in `make_chapter_exhibits.R` (lines 275–302).
+- **The deck has no fragments.** The word "pending" does not appear in it. The supervision
+  item appears only as the amber "Open item" card (slide 21) and in the future-work column
+  (slide 23).
+- **`tools/build_companion.py`** keys its `GUIDE` dict by slide number (lines 77–100). A
+  new slide shifts the numbers after it.
+- **Branch policy (from Andrew):** progress-book and deck work belongs on `main`.
+  `ssbmf/survival-supervision-yfb` is only for the supervision experiments. That branch
+  is 112 commits ahead of `main`, and they mix deck and notebook work with supervision
+  code. The supervision commits include c2fb4102, f2573836, c2d64360, 4243e15f and the
+  11/28 screen code and tests.
+
+## Phase 0: move the deck and notebook work to main (today, first)
+
+1. List the commits in `main..ssbmf/survival-supervision-yfb` and put each into one of
+   three groups:
+   - **Main:** touches only `presentation/`, `docs/progress_book/`, `docs/` notes or the
+     status docs.
+   - **Branch:** touches `code/`, `results/`, `tests/` or `derivations/`.
+   - **Mixed:** touches both.
+   Show Andrew the grouping before any cherry-pick. Mixed commits get split: the
+   documentation half goes to `main` and the code half stays on the branch.
+2. Check the 11/30 chapter's links to findings and plans that live only on the branch.
+   Those docs are documentation, so they move to `main` with it. Code, results and
+   tests stay on the branch.
+3. Cherry-pick onto `main` in order and run `quarto render docs/progress_book` to check.
+   Push `main`, which publishes the book through the gh-pages workflow. Then rebase or
+   merge `main` back into the branch so the two don't diverge.
+4. From now on, deck and notebook commits go straight to `main`, and supervision code
+   goes on the branch. Save this as a feedback memory.
+
+Verify: the book renders, and `git diff main...branch --stat` shows only code, results,
+tests and their findings.
+
+## Phase 1: EBMF rank under the same CV (issue #10, today, before 2pm)
+
+1. Before fitting, register a short entry. Use `docs/plans/2026-12-04-ebmf-rank-cv-plan.md`
+   plus a row in `docs/plans/README.md` and the attempts-log line the runner's header
+   asks for. The entry states the question, the arms and the rule. It also says the fits
+   use training data only and never touch the external cohorts.
+2. Add a `rank_ebmf` part to `run_training_cv_redo.R`. It reuses `f_folds`, the prepared
+   input `data/training_cv_redo_inputs_2026-11-12.rds`, `K_GRID = 2:12`,
+   `lfp_concordance` and the one-SE summary. It writes to a new output directory, and
+   the runner refuses to overwrite one that exists. Two arms:
+   - **A, the repo's EBMF:** `fit_ssbmf_yfb(..., w_S = 0)` with the same settings as the
+     SSBMF grid. First check in the code whether β is still updated at w_S = 0. If it is
+     not, score with a training-fold `coxph` on `Y_tr %*% EF`.
+   - **B, the package itself, as Andrew asked:** `flashier::flash(Y_tr, var_type = 2,
+     greedy_Kmax = K, backfit = TRUE)`, then a training-fold `coxph` on the scores, as in
+     `run_prompt7_ebmf.R` lines 17–19. Record the rank flashier actually reaches at
+     each K.
+3. Fit the seed-2026 partition first (fits up to K = 12 take about 20 minutes per K, so
+   run on several cores in the background). Then fit the four repeat partitions.
+4. **Flashier's own greedy rank:** one fit on all 273 training patients with
+   `greedy_Kmax = 50`, reporting where greedy fitting stops. If it again reaches the
+   ceiling, report that as the answer: "at least 50".
+5. Use `summary` to write `choices.csv` with K by partition for each arm, next to SSBMF's
+   (K = 5 in four of five partitions).
+6. Write a short findings note in `docs/findings/`. Then reply to Naim's question on
+   slides 15–16 using the matched-K comparison already on file (mean external C 0.630
+   vs 0.631 at K = 5): at unit weight SSBMF is effectively EBMF, so it does not yet beat
+   EBMF on real data. Like Amber's NMF comparison, the selected K is reported for both
+   methods.
+
+Verify: arms A and B agree on the selected K, or the disagreement is explained. The
+SSBMF row in the same summary reproduces K = 5 for seed 2026.
+
+## Phase 2: 12/4 progress-book chapter (today, before 2pm, on main)
+
+`docs/progress_book/chapters/2026-12-04.qmd`, with a line added to `_quarto.yml`. It
+follows the 11/30 template: a one-sentence lede, an executive summary, the lab-meeting
+update, open items and recent decisions, with `<!-- Sources -->` comments. The tone is
+plain, with no semicolons or dashes as punctuation (`human-writer` skill). Sections:
+
+1. **Executive summary.** No new method results since 11/30. The deck and prelim Part III
+   were finished and practiced. The EBMF rank was checked.
+2. **Rashid Lab meeting, 12/3.** A table of issues #7–#11 with links: the ask, the plan
+   and the timing.
+3. **EBMF rank under training CV.** The Phase 1 table and one figure, or "running" with
+   the seed-2026 result if the repeat partitions aren't done.
+4. **Survival supervision: diagnosis and proposed solutions.** Summarized from the
+   handoff prompt. Supervision is weak for technical reasons: p Gaussian gene terms
+   against one Cox term, with survival supplying at most about 1.5×10⁻⁴ of loading
+   precision. Simple scaling by n and p puts the weight in the thousands, which overfits
+   through low-variance directions when p > n (the break-even is about w_S = 110).
+   DeSurv's working mechanism is a gradient share, plus nonnegativity and a fixed noise
+   level. The candidates:
+   - **C1:** a survival share decoupled from β, at a target set by the weight.
+   - **C2:** a hard top-r restriction of the survival term.
+   - **C3:** C1 + C2 with fixed τ.
+   - **C4:** an optional nonnegative variant.
+   The section also covers the entangled-program test bed and the registered gate.
+5. **Open items and the order after the prelim.** Supervision first, then the M-modality
+   extension.
+
+The current-state chapter gets a new date and an EBMF-rank item if it's on the
+checklist. The checklist count stays at 16/27 unless an item changes, and the count is
+shown in two places, lines 246 and 248.
+
+Verify: `quarto render docs/progress_book` with no errors and links resolve. Push `main`,
+then check the published page.
+
+## Phase 3: deck changes before 12/7 (lab .qmd first, then the prelim port)
+
+Edit only `rashid_lab_talk.qmd` and the figure scripts. Never hand-edit
+`prelim/part3_ssbmf.qmd`.
+
+1. **Slide 13 (#8): build both versions and pick one.** Add two outputs to
+   `make_fig_near_threshold_gain.R` from the same data and checks:
+   - `rashid_faint_recovery_loading_violin.png`: SSBMF and EBMF violins side by side in
+     each survival panel, the 10 dataset points on top, median marks, the 0.7 line and
+     the recovery counts.
+   - `..._box.png`: the same layout with overlaid boxplots.
+   The current file stays unchanged until Andrew chooses. Both are shown to him in the
+   preview.
+2. **Slide 14 (#10):** add a short callout card ("EBMF under the same CV selected K = …;
+   flashier's greedy rank ≥ …"). Add the numbers to the notes, with a new
+   `**Question: EBMF rank.**` item below the `-----` divider.
+3. **Show the real-data results as pending (#11):** add one line each to slide 15's
+   take-home and slide 16's note ("unit-weight fit; supervised refit pending"). Slide
+   21's amber card points to the plan slide.
+4. **New plan slide (#11), after slide 23 and before the Thank you slide.** Its heading
+   is written so the slide could stand alone, for example "The supervision imbalance is
+   technical, and the plan tests three fixes". Two columns of short phrases:
+   - **Diagnosis:** the scale (p gene terms against one Cox term), why n·p parity alone
+     overfits, and that DeSurv's working mechanism is a gradient share.
+   - **Plan:**
+     1. Share-controlled survival update, decoupled from β (DeSurv-style parity).
+     2. Restrict survival to the leading expression directions.
+     3. Both together, with fixed noise precision.
+     4. Evaluate with the recovery, false-active and convergence gate and a new
+        entangled-program simulation, then on PDAC training CV, re-selecting K.
+   About 1 minute of notes, with Question items on the break-even weight, DeSurv and
+   the timeline (supervision first, then the M-modality extension).
+5. **Rebuild:**
+   1. Render the deck.
+   2. Run `tools/update_markers.py` and `tools/build_notes_view.py`, then print
+      `notes/speaker_notes.pdf`.
+   3. Update the `GUIDE` keys in `build_companion.py` for the new slide, and rebuild
+      the companion PDF if it is still used.
+   4. Run `python3 tools/make_prelim_part3.py`.
+   5. Run `slides/prelim/tools/assemble_prelim.py` in bios-dissertation and commit
+      there.
+6. **Issue #7 is deferred.** Andrew wants to finish the Part II script first. If time
+   allows on Sat/Sun, do only the three named items: the signed-priors box on slide 7
+   moved to the notes, and click reveals on slides 10 and 11. Keep the definition cards
+   that help the three committee members from outside this area. Record #7's guidance
+   for later talks and the defense.
+
+Verify: render the lab and prelim decks and check slides 13, 14, 15, 16 and the new
+slide in the browser preview at deck size (no overflow). The total running time stays
+within the Part III budget. A slide-map diff shows only the intended changes.
+
+## Phase 4: after the prelim (#9 and #11, top priority, on the supervision branch)
+
+Run `docs/prompts/2026-12-04-survival-supervision-handoff-prompt.md` phase by phase,
+stopping at each STOP checkpoint:
+
+1. **Phase 0:** check the tests (879 expected) and the `canonicalize = FALSE` hazard.
+2. **Phase 1:** the share trace. Include an explicit "n,p-parity" weight, w_S ∝ np/d,
+   to answer #9 directly with numbers.
+3. **Phase 2:** register the entangled-program test bed.
+4. **Phase 3:** C1–C4, with tests written first.
+5. **Phase 4:** factorial evaluation under the gate.
+6. **Phase 5:** report, then independent review before merging.
+
+Decisions 1–5 in the handoff's Section 11 are taken with Andrew before their phases.
+The M-modality extension follows.
+
+## Phase 5: housekeeping
+
+- **Each phase:** update `PROJECT_STATUS.qmd`, `DECISIONS.md`, `ROADMAP.md`, the
+  current-state chapter and `README.md`. Commit daily (lab action item).
+- **Lab-meetings #5:** draft a reply with links for each item. Andrew approves or
+  posts it, because it is outward-facing. Tick boxes only after he says so.
+- **Review:** before Phase 1's findings and the new plan slide are called done, a fresh
+  subagent reviews them independently.
+
+## Critical files
+
+- `results/benchmark_sim/run_training_cv_redo.R` (new `rank_ebmf` part) and
+  `run_prompt7_ebmf.R` (flashier pattern)
+- `presentation/2026-12-03-walther-lab-meeting/rashid_lab_talk.qmd`, `tools/*.py`
+- `presentation/prelim-slides/tools/make_fig_near_threshold_gain.R` and
+  `make_chapter_exhibits.R`
+- `docs/progress_book/chapters/2026-12-04.qmd`, `_quarto.yml` and `current-state.qmd`
+- `bios-dissertation/slides/prelim/tools/assemble_prelim.py` (rerun only)
