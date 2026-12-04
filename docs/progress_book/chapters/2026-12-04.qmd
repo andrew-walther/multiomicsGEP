@@ -15,7 +15,8 @@ This week we presented the work at the Rashid Lab meeting, received five request
 1. **The lab filed five requests on the talk.** Two concern the slides before the prelim, one asks for an EBMF rank check, and two concern the survival weight. The table below gives the request, the planned response and the timing for each.
 2. **The weak survival influence has a technical cause.** The expression likelihood has $p$ gene terms and the survival likelihood has one, so survival supplies at most about $1.5 \times 10^{-4}$ of the loading precision at $w_S = 1$.
 3. **Scaling by $n$ and $p$ alone is unlikely to work.** It would put the weight in the thousands. In the PDAC fit a rough break-even is about $w_S = 110$, above which the fit favors a degenerate solution that uses low-variance directions.
-4. **Three candidate changes are planned.** Each is tested against the registered recovery, false-active and convergence criteria before any PDAC training CV.
+4. **Three candidate changes and one new proposal are planned.** Each is tested against the registered recovery, false-active and convergence criteria before any PDAC training CV.
+5. **The main supervision goal may need to shift from discovery to separation.** DeSurv's reported gains come from separating prognostic from non-prognostic structure in programs that explain a moderate share of variance, not from finding nearly invisible programs. We have not yet tested SSBMF on that problem.
 
 <!-- Sources: 2026-12-04-lab-meeting-issues-plan.md; 2026-11-20-supervision-influence-brainstorm-findings.md, sections 1 and 2; 2026-12-04-survival-supervision-handoff-prompt.md, section 2. -->
 
@@ -52,7 +53,7 @@ The rank cutoff therefore comes from the expression data and not from the surviv
 
 <!-- Sources: 2026-12-04-lab-meeting-issues-plan.md, Phase 1; results/benchmark_sim/run_training_cv_redo.R for the folds, rank grid and rule; seed-2026 numbers reported by the ebmf-rank-cv session from checkpoints in the ignored data/ebmf_rank_cv_2026-12-04 directory, with the aggregate CSVs to follow in docs/findings/2026-12-04-ebmf-rank-cv-findings.md. -->
 
-## Survival supervision: diagnosis and proposed solutions
+## Diagnostics and potential solutions for supervision influence
 
 ### Why survival has so little influence
 
@@ -77,6 +78,25 @@ Copying the gradient-share rule gives up a fixed objective, so the resulting mod
 
 <!-- Sources: 2026-12-04-survival-supervision-handoff-prompt.md, section 3 (DeSurv src/functions.cpp, update_W_damped_backtrack and calc_loss_cpp); issue 9. -->
 
+### Other mechanisms that limit survival's influence
+
+Two more mechanisms make the problem worse once survival does start to act. Gene noise precisions $\tau_j$ shrink toward zero for genes the loadings abandon, so those genes stop resisting, which speeds up the overfitting described above. And the sparse priors on the loadings treat small survival-driven shifts as noise, so moderate weights move fewer genes than expected. At large weights the updates also stop increasing the objective, so some results at large weights reflect the optimizer and not the model. The November 28 screen tested fixes for these (guarded updates, fixed noise, spectral shrinkage, tempering and others) and none targeted the dependence on $\beta$.
+
+<!-- Sources: 2026-12-04-survival-supervision-diagnosis-and-solutions.md, sections 3 and 4 (mechanisms M4 to M6); 2026-11-20-supervision-influence-brainstorm-findings.md, section 2 for the objective declining after about sweep 43. -->
+
+### Separating programs instead of finding low-variance programs
+
+DeSurv's reported gains are mostly about separation. Its leading factor explains about 7% of expression variance, so it is not a nearly invisible program. Its advantages were fewer factors and a higher fraction of true prognostic genes among a program's top genes in simulation, 0.50 compared with 0.07 for unsupervised NMF. A precision of 0.07 means the unsupervised program correlated with the prognostic one but its top genes mostly came from other co-expressed, non-prognostic structure. Supervision moved the prognostic genes to the top of the list within the same expression subspace. These figures are from our reading of the DeSurv paper and need to be confirmed against it before they are cited.
+
+This suggests two different goals for supervision.
+
+- **Discovery of a low-variance prognostic program.** Survival has to find a direction in gene space that expression barely constrains. Because there are more genes than patients, many such directions fit the training survival times, and at realistic signal strength the true one cannot be told apart from them. Only the strong-signal positive control recovered a program of this kind.
+- **Separation of a prognostic program from a non-prognostic one it is tangled with.** Expression already pins down the subspace and is nearly flat along the rotation between overlapping programs. Survival only has to choose a few rotation angles, about $K(K-1)/2$, from the events. That decision has little room to overfit, so a modest weight can make it.
+
+The prognostic programs we can see in PDAC hold 3.6% (Program 5) to 7% (DeSurv) of expression variance, and in simulation the two-step fit already recovers a planted program holding 0.1% in 8 of 10 datasets. We cannot tell directly whether real data contain low-variance prognostic programs, since a program no fit finds is invisible. The flat fits at $w_S = 1$ and the failures at large weights are consistent with prognostic structure that is shared with larger programs. Our proposal is to make separation the main supervision claim and to report discovery of very low-variance programs as a limitation, with the strong-signal control as evidence that the mechanism works when the signal allows it.
+
+<!-- Sources: 2026-12-04-survival-supervision-diagnosis-and-solutions.md, section 5 (the 0.50 and 0.07 gene precision, 7%, K(K-1)/2 angles and the recommendation; the note itself asks that the DeSurv figures be checked against the paper); 2026-11-20-supervision-influence-brainstorm-findings.md, sections 6 and 7 for 3.6%, 7% and the 8 of 10 recovery at 0.1%. -->
+
 ### Candidate changes
 
 The plan tests the following candidates one at a time against a matched baseline with paired seeds, then tests the two most promising together. Each will have unit tests written first. At a survival share of zero, each must reproduce the $w_S = 0$ fit exactly.
@@ -87,6 +107,7 @@ The plan tests the following candidates one at a time against a matched baseline
 | C2 | Use only the top $r$ principal components of the expression matrix in the Cox term (grid 10, 25, 50, 100, chosen by inner CV). The Gaussian term keeps the full matrix. | Whether blocking low-variance directions is what lets survival move the loadings safely. |
 | C3 | C1 and C2 together, with noise precisions fixed at the values from the expression-only fit. | Whether the two fixes only work together. |
 | C4 (optional) | C1 in the nonnegative diagnostic fitter. | Nonnegativity as an alternative to C2. |
+| New proposal | Fit EBMF with more programs than the working rank, hold that expression subspace nearly fixed, and let survival choose only the mixing of those programs. The sparse prior is reapplied after mixing. | Whether restricting supervision to separation, with far fewer free parameters than the loadings, avoids overfitting and allows a larger weight. How to keep the sparsity after mixing is an open question. |
 
 We hypothesize that each candidate alone fails. Without a larger survival share, a restricted direction space does not change the loadings, and with one, the unrestricted fit overfits. This would explain why each of the seven fitted single changes in the November 28 screen recovered 0 of 30 programs in the primary condition.
 
@@ -94,9 +115,11 @@ We hypothesize that each candidate alone fails. Without a larger survival share,
 
 ### Test bed and evaluation
 
+The entangled test bed below is the simulation that matches the separation goal. Every candidate so far was judged against a target that may be out of reach for any method.
+
 The simulated programs in the screen held 0.05% to 0.1% of expression variance, while Program 5 in the PDAC fit holds 3.6% and DeSurv's leading factor holds 7%. DeSurv's demonstrated gain was separating and sharpening programs, not finding nearly invisible ones. We therefore plan an additional test bed with an entangled pair. A non-prognostic program holds 2% to 5% of the variance, and a prognostic program holds 0.5% to 1% and shares 30% to 60% of its genes with it, with correlated scores. EBMF at the working rank is expected to return a mixture of the two. Matched permuted-survival cells will accompany it, with 400 patients, 2,000 genes, rank 5 and 30 paired seeds as before.
 
-Evaluation reads four layers in order: whether the change did what it targets, whether the loadings moved, whether they moved toward the planted program, and whether held-out prediction and false-active counts under permuted survival hold up. A real mechanism should show a steady trend across the share or rank grid, so a gain at one setting alone is treated as noise. The registered recovery, false-active and convergence criteria still decide whether a change advances to PDAC training CV. The external cohorts are not used to tune or score.
+On real data, success under the separation goal would mean a prognostic program whose top genes differ from its EBMF counterpart and are more coherent in enrichment tests, other programs staying close to EBMF, stability across folds and starts, and per-program hazard ratios that replicate in the external cohorts. Evaluation in simulation reads four layers in order: whether the change did what it targets, whether the loadings moved, whether they moved toward the planted program, and whether held-out prediction and false-active counts under permuted survival hold up. A real mechanism should show a steady trend across the share or rank grid, so a gain at one setting alone is treated as noise. The registered recovery, false-active and convergence criteria still decide whether a change advances to PDAC training CV. The external cohorts are not used to tune a method or choose among candidates.
 
 <!-- Sources: 2026-12-04-survival-supervision-handoff-prompt.md, sections 4 (H4), 7 and 9; AGENTS.md for the registered criteria and the external-cohort rule. Percentages of variance for PDAC programs from the handoff, section 4. -->
 
