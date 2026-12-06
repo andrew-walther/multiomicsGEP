@@ -35,6 +35,21 @@ text is in git history (`2350b5e4` and before).
    Brief A. Its result goes on a slide only if it meets the criteria in Section 4
    (Brief C).
 
+### Issue progress after Brief A (12/6; notes only, nothing posted to GitHub)
+
+| Issue | State |
+|---|---|
+| 7, fewer words and equation slides | The new proposal slide is equation-led. The rest waits until after the prelim. |
+| 8, slide 50 distributions | Addressed: the box-plot figure is on the slide. Reply not posted. |
+| 9, scale expression and Cox terms | The weighted objective is on the proposal slide and Brief B tests it. Open until the experiment and the simulation gate. |
+| 10, EBMF rank | Addressed on slide 51 and in the notes. Reply not posted. |
+| 11, plan slide and real-data results as pending | Addressed: results moved to backup, proposal slide added. The timeline slide waits until after the prelim. |
+| 12, "scored once" | Wording fixed. The paper items (which choices external C informed, holding out an unscored cohort) stay open. |
+| 13, interval coverage | Aim 1 wording softened and notes added. The cause stays open and depends on the supervision fix. |
+| 14, 15 | Untouched, after the prelim. |
+
+Replies to the issues and the lab-meetings checklist wait until after the prelim.
+
 ### After the prelim (in order)
 
 1. Supervision balance: full derivation, implementation, simulation gate and real-data
@@ -68,13 +83,13 @@ as 1.
 
 | # | Slide | Change | Status |
 |---|---|---|---|
-| A1 | 51, rank selection | Card: "EBMF under the same cross-validation also selects K = 5." One notes bullet and one `Question: EBMF rank` item (numbers in the #10 draft note). | to preview |
-| A2 | 47 and its notes, plus any "scored once" text | Replace "scored once" with Andrew's wording: **"All settings of the final model were selected by cross-validation in the training cohorts."** Add a `Question: external scoring history` item (earlier development scorings, the 11/12 training-only redo, alternatives all lower). | to preview |
-| A3 | 40, aims, item 1 (#13) | Revise for now instead of dropping the aim. Proposed: "Model molecular data and survival together, with posterior uncertainty for the survival associations." Add a notes item saying interval calibration is still being checked (0/30 coverage in simulation at w_S = 1). | to preview |
-| A4 | New slide after 52 | **Proposal slide** with the content in Section 3.6, once Andrew agrees on it | needs Section 3 agreement |
-| A5 | 53–57 → backup; 58 take-home; 60 limitations | Move the five real-data result slides to the start of Part III backup unchanged. Revise the take-home and limitations so no main slide relies on them. The current findings and limitations stay. They will be updated if the experiment gives new results. | to preview |
-| A6 | 50, faint-program recovery (#8) | Build violin and boxplot versions beside the current figure. Andrew picks one or keeps the current figure. | to preview |
-| A7 | whole deck | Render, check overflow and the math, recompute Part III timing, commit and push | last |
+| A1 | 51, rank selection | Card: "EBMF under the same cross-validation also selects K = 5." One notes bullet and one `Question: EBMF rank` item (numbers in the #10 draft note). | done 12/6, deck commit 9f374af; EBMF line worded as "Unsupervised Model: Under the same cross-validation procedure, EBMF also selects rank K=5." |
+| A2 | 47 and its notes, plus any "scored once" text | Replace "scored once" with Andrew's wording: **"All settings of the final model were selected by cross-validation in the training cohorts."** Add a `Question: external scoring history` item (earlier development scorings, the 11/12 training-only redo, alternatives all lower). | done 12/6, deck commit e672c0f. Final wording: all settings were selected by cross-validation in the training cohorts and the external cohorts only scored the frozen fits. The history question was dropped by Andrew, so the notes have no ready answer on earlier scorings. |
+| A3 | 40, aims, item 1 (#13) | Revise for now instead of dropping the aim. Proposed: "Model molecular data and survival together, with posterior uncertainty for the survival associations." Add a notes item saying interval calibration is still being checked (0/30 coverage in simulation at w_S = 1). | done 12/6, deck commit aefb90a, plus notes on why the intervals undercover (attenuated coefficients, cause not isolated) and how it would be addressed |
+| A4 | New slide after 52 | **Proposal slide** with the content in Section 3.6, once Andrew agrees on it | done 12/6, deck commit 72bc526. Backup derivation placed first in a new Methods group in Backup - Part III. A results slide would follow only if Brief B qualifies. |
+| A5 | 53–57 → backup; 58 take-home; 60 limitations | Move the five real-data result slides to the start of Part III backup unchanged. Revise the take-home and limitations so no main slide relies on them. The current findings and limitations stay. They will be updated if the experiment gives new results. | done 12/6, deck commit 33d4a7a. The moved slides sit in the "Real PDAC data" backup group, not at the very start of the backup. Slides 51 and 52 stay in the main deck for now and may be dropped or trimmed after Brief B. |
+| A6 | 50, faint-program recovery (#8) | Build violin and boxplot versions beside the current figure. Andrew picks one or keeps the current figure. | done 12/6. Box plot chosen. Script commit 7a2a50f9, deck commit 43984db. |
+| A7 | whole deck | Render, check overflow and the math, recompute Part III timing, commit and push | done 12/6, bios-dissertation pushed through c4b453b. Part III notes run 58.5 minutes, 148 slides, no overflow at 1920x1080. |
 
 ---
 
@@ -359,7 +374,8 @@ It is labeled preliminary (training data only, simulation gate not yet run).
 | 12/6 | #12 wording: "All settings of the final model were selected by cross-validation in the training cohorts." |
 | 12/6 | #15 overlap waits for the M-modality work. |
 | 12/6 | Cox term divided by d (deaths), with N as a noted alternative. Overall constant c = NP, so expression has weight (1 − ω) and survival ω · NP/d. ω grid covers the full range. Success signs: rising survival share, loadings less similar to EBMF, training and held-out C tracked. |
-| open | Final text of the proposal slide (preview under review). |
+| 12/6 | Proposal slide approved and inserted. Backups in all three parts are grouped under Carolina-blue subsection dividers (Part I: model and weights, simulation results, design properties and trial planning. Part II: designs, model and setup, grid results, robustness and sensitivity analyses, case-study planning. Part III: methods and the proposed objective, simulation results, real PDAC data, methylation extension). The five moved real-data slides sit with the real-data backups. |
+| 12/6 | Slide 50 uses the box-plot figure. The "Freeze the fits before external scoring" text in the slide 47 figure stays. Slide 47 and aim 4 keep naming the external cohorts. Slides 51 and 52 stay for now and may be dropped or trimmed after Brief B. |
 - 2026-12-06: Brief B runs in its own worktree, with the ignored result caches copied in. The canonical fitter gets an opt-in fixed τ (B0c). Guarded updates are not implemented for this screen. A falling objective trace counts as non-convergence instead.
 
 ## 6. Issue index
