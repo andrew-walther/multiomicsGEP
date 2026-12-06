@@ -11,33 +11,34 @@ rerun shown in the [current Part III deck](ssbmf_talk.html).
 
 ## Rehearsal index
 
-Slide IDs are the deck menu labels. **Main** points to material already in
+Slide numbers follow `OUTLINE.md`: main slides 1 to 17 and backup slides B1 to
+B32 (updated 2026-12-06 for the final deck). **Main** points to material already in
 the talk, **backup** points to an exhibit or technical note, and **spoken**
-marks details to give aloud.
+marks details to give aloud. The earlier III.n and III-Bn labels are retired.
 
 | Question | Where to answer |
 |---|---|
-| Q-01 What joint fitting adds | Main III.9, III.10, III.12 and III.13. Backup III-B2, III-B4, III-B8 and III-B16. |
-| Q-02 Why a larger fixed survival weight failed | Backup III-B2 and III-B3. |
-| Q-03 Cox partial likelihood in the objective | Main III.6 and backup III-B1. Explain the generalized Bayesian interpretation aloud. |
-| Q-04 Expression in both model terms | Main III.4 to III.6 and a spoken answer. |
-| Q-05 Loading uncertainty and coefficient attenuation | Backup III-B1, III-B5 and III-B14. |
-| Q-06 Training concordance difference | Backup III-B6. |
-| Q-07 Meaning of survival-active | Main III.10 and III.14. Explain the screening rule for the fitted programs aloud. |
-| Q-08 Rank choice and convergence | Backup III-B7. |
-| Q-09 Signed versus nonnegative priors | Main III.4 and backup III-B12. |
-| Q-10 Cohort scaling and missing genes | Backup III-B13 and spoken details on the missing-gene counts. |
-| Q-11 Shared baseline hazard | Main III.20 and backup III-B13. |
-| Q-12 Other comparators | Backup III-B9 and a spoken answer about comparisons still open. |
-| Q-13 Cox Hessian approximation | Backup III-B1. |
-| Q-14 Program 4 and exocrine expression | Main III.16 and backup III-B11. |
-| Q-15 Methylation scale and expression priors | Main III.18 and backup III-B15. Explain the scale and prior comparisons aloud. |
-| Q-16 What the joint expression and methylation model should show | Main III.17 and III.18. Backup III-B15. |
-| Q-17 SafeBayes and Holmes–Walker | Main III.20 and backup III-B3. Explain the distinction between calibration and stronger supervision aloud. |
-| Q-18 Risk-group cutpoint | Backup III-B10. |
+| Q-01 What joint fitting adds | Main 10, 11, 13 and 15. Backup B2, B3, B8 and B22. |
+| Q-02 Why a larger fixed survival weight failed | Main 14 and backup B5. |
+| Q-03 Cox partial likelihood in the objective | Main 6 and backup B1. Explain the generalized Bayesian interpretation aloud. |
+| Q-04 Expression in both model terms | Main 5 to 7 and a spoken answer. |
+| Q-05 Loading uncertainty and coefficient attenuation | Backup B3 and B4, and the reserve notes on main slide 1 (aim 1 and interval calibration). |
+| Q-06 Training concordance difference | Backup B21. |
+| Q-07 Meaning of survival-active | Main 11 and backup B28. Explain the screening rule for the fitted programs aloud. |
+| Q-08 Rank choice and convergence | Main 12. |
+| Q-09 Signed versus nonnegative priors | Main 5 and backup B7 and B20. |
+| Q-10 Cohort scaling and missing genes | Backup B6 and spoken details on the missing-gene counts. |
+| Q-11 Shared baseline hazard | Main 17 and backup B6. |
+| Q-12 Other comparators | Backup B23 and a spoken answer about comparisons still open. |
+| Q-13 Cox Hessian approximation | Backup B1 and B4. |
+| Q-14 Program 4 and exocrine expression | Backup B18 and B30. |
+| Q-15 Methylation scale and expression priors | Main 16 and backup B32. Explain the scale and prior comparisons aloud. |
+| Q-16 What the joint expression and methylation model should show | Main 16 and 17. Backup B31 and B32. |
+| Q-17 SafeBayes and Holmes–Walker | Main 14 and 17 and backup B5. Explain the distinction between calibration and stronger supervision aloud. |
+| Q-18 Risk-group cutpoint | Backup B24 and B25. |
 | Q-19 Other Bayesian survival-guided factor models | Spoken. |
-| Q-20 External concordance and comparators | Main III.13 and backup III-B8 and III-B9. |
-| Q-21 Coverage of coefficient intervals | Backup III-B14. |
+| Q-20 External concordance and comparators | Backup B16, B22 and B23. |
+| Q-21 Coverage of coefficient intervals | Reserve notes on main slide 1 (aim 1 and interval calibration), and backup B15. |
 
 ### Q-01. What does the Bayesian joint model add when the two fits find nearly the same programs on PDAC?
 
@@ -53,7 +54,7 @@ shown in the talk, the joint fit recovered the planted program in 4 of 10 datase
 none at the 0.05% planted share in the **very strong** survival setting. Mean validation
 concordance rose by 0.112. At that share in the setting closest to PDAC, neither fit recovered
 the program and the gain was 0.017. The submitted Chapter 4 used rank 7 and reports 5 of 10
-versus none and a gain of 0.156 in its strong-survival cell. The rank-7 result is in III-B4.
+versus none and a gain of 0.156 in its strong-survival cell. The rank-7 result is in backup B13.
 The discussion asks how to give survival more influence when the observed data support it
 and how to calibrate coefficient uncertainty.
 
@@ -96,7 +97,7 @@ in the working precision adds shrinkage toward zero. In the 2,000-gene fixed-wei
 simulation, the $w_S=1$ joint calibration slopes ranged from 1.45 to 3.23 across the
 three variance cells. The matched two-step slopes from the cross-validated-weight
 study, which used the same generator, ranged from 0.96 to 1.16. Slopes above one mean
-the fitted risks are too close together. The separate coverage check in III-B14
+the fitted risks are too close together. The separate coverage check (reserve notes on main slide 1)
 shows the resulting uncertainty still needs calibration (see Q-21).
 
 ### Q-06. Why is the training concordance difference positive (0.004) if the programs are identical?
@@ -268,4 +269,4 @@ the variational approximation are relevant to calibration, but the coverage chec
 not isolate their contributions. The study measured coverage for this generator and
 weight outside the submitted chapter
 ([November 4 study](../../docs/findings/2026-11-04-survival-weight-p2000-findings.md),
-III-B14).
+main slide 1).
