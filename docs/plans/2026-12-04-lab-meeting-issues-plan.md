@@ -4,7 +4,97 @@ Written 2026-12-04, updated 2026-12-05. Status: Phases 1 and 2 done (EBMF rank,
 12/4 chapter live). The pre-Monday sub-plan below supersedes Phase 3 for the order of
 work. Phases 0, 4 and 5 stand.
 
-## Update 2026-12-05: new issues and the pre-Monday sub-plan
+## Update 2026-12-05 (afternoon): Andrew's decisions and the revised pre-Monday plan
+
+This section supersedes the M1–M10 table below wherever they conflict. Codex runs
+the work from the briefs in
+[`docs/prompts/2026-12-05-prelim-codex-briefs.md`](../prompts/2026-12-05-prelim-codex-briefs.md).
+Claude reviews each result before it goes in the deck.
+
+### Decisions (Andrew, 12/5)
+
+- **No real-data results that are known to be wrong.** Prelim slides 53–57 move to
+  Part III backup: external concordance, pooled program KM, external hazard ratios,
+  enrichment, signed loadings. These are lab slides 16–20. Slides 51 (rank selection)
+  and 52 (survival share of loading precision) stay, and 52 sets up the problem.
+- **A proposal slide goes in after slide 52.** It puts the expression and Cox terms on
+  a common scale, with a weight ω ∈ [0, 1] chosen by cross-validation. This follows
+  the 12/4 advisor meeting.
+- **If time allows, there's a quick experiment on an isolated branch.** Its results
+  replace the moved slides only if they pass the gate in Brief B.
+- **Deferred until after the prelim:**
+  - the timeline slide (M4)
+  - the go/no-go date
+  - the aim tags (M2)
+  - the coverage backup slide (M6)
+  - issue #7
+  - a fallback-plan backup slide (only if absolutely needed)
+- **Defense dates:** abstract by 2027-03-04, thesis to the committee by 2027-03-18,
+  defense on 2027-04-09.
+- **Priority order:**
+  1. Loose ends: #10 callout, #15 check, #12 wording, #8 variants.
+  2. Move the real-data slides to backup.
+  3. The proposal slide.
+  4. The experiment, if time allows.
+
+### Answers to Andrew's questions
+
+- **#12, would a training-only refresh change any decision? No.** In the 11/12 redo
+  (`training_cv_redo_2026-11-12/paired.csv`), every alternative had *lower* training-CV
+  C than the incumbent:
+  - D2 screen: −0.012
+  - per-sample scaling: −0.020
+  - rank-z scaling: −0.017
+
+  So the incumbents win even without the one-SE bias toward them. K was re-chosen on
+  training data alone (7 → 5). No refit is needed. The accurate wording is that no
+  setting of the final model was chosen with external data, although the external
+  cohorts were scored during earlier development.
+- **#15, why overlap matters.** K = 5 and the gene screen were chosen by
+  cross-validation on all 273 TCGA + CPTAC patients, which includes those patients'
+  survival. If the 144 methylation patients are among them, the joint-model CV on the
+  144 reuses outcomes that already helped pick K and the genes. Each fold still holds
+  its patients out of the fit, but the settings were not chosen independently of them.
+  The bias is probably small. It favors the expression-only arm, because those settings
+  were tuned on expression, so it doesn't change the "methylation did not improve"
+  conclusion. A barcode check confirms the overlap.
+
+### The proposal, and two caveats to settle before the slide is final
+
+The advisors' form, with N patients, P genes and d events, normalizes each term to a
+per-element average:
+
+ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; YF)] − KL terms.
+
+- ω = 0 is EBMF. ω does not depend on N or P. ω is chosen jointly with K by training
+  CV, using a grid such as 0, 0.1, …, 0.5. DeSurv normalizes the same way: it divides
+  by ‖X‖², which is about NP for z-scored data, and by the number of events. Amber's
+  selected α was 0.3–0.4.
+- **Caveat 1: the KL terms (Andrew's question).** The KL terms do not involve the
+  likelihood, so their form does not change. But their *scale relative to the
+  likelihoods* does. Dividing the expression term by NP while keeping the KL at full
+  weight lets the priors swamp the data, and the loadings shrink toward zero. This
+  happened when the multimodal fit tempered a likelihood. The fix is to multiply the
+  whole objective by NP/(1 − ω), so expression keeps unit weight. The model then is
+  the existing fit with **w_S = ω/(1 − ω) · NP/d**, the same balance, with the priors
+  unchanged. This needs no new model code. A literal (1 − ω) tempering of the
+  expression term is a separate code change for after the prelim.
+- **Caveat 2: ω alone does not fix the overfitting.** With NP/d in the thousands here,
+  ω = 0.1 already means w_S of a few hundred. Past the break-even of about
+  w_S = 110, earlier fits overfit through low-variance expression directions (p > n)
+  and stopped converging (11/20 findings). The proposal therefore pairs ω with the
+  safeguards the earlier work identified:
+  - noise precision held fixed at the EBMF values
+  - guarded updates
+  - restricting survival to the leading expression directions
+
+  Success is judged by training-CV C and the registered simulation gate, not by how
+  far the loadings move from EBMF.
+- **N or d for the Cox term.** The notes say divide by N, and also "divide by the
+  number of elements summed over". The Cox partial likelihood sums over the d events,
+  as DeSurv's does, so d is the recommendation. The two differ by a factor of N/d.
+
+## Update 2026-12-05 (morning): new issues and the pre-Monday sub-plan
 
 ### Done since 12/4
 
