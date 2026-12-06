@@ -85,7 +85,10 @@ is clean.
 - **Only start after Andrew confirms the content in plan Section 3.6.**
 - Start from the reviewed preview
   `bios-dissertation/slides/prelim/draft/preview/proposal_preview.qmd`, plus any edits
-  Andrew gives. Insert that slide, with its notes, after slide 52.
+  Andrew gives. Insert that slide, with its notes, after slide 52. The preview file
+  also holds a backup slide, "From the likelihood to the weighted ELBO". Insert it at
+  the start of "Backup - Part III", after the five moved real-data slides from A5 if
+  those are already in.
 - Keep the text short. Let the equation and its notation carry the slide (issue #7).
   Set its footer part to match the neighboring slide.
 
