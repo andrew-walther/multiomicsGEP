@@ -132,7 +132,7 @@ is clean.
 
 ## Brief B: derivation check, then the ω experiment (multiomicsGEP)
 
-**Start only after Brief A is finished.** Work in the main checkout (no worktree). Cut a
+**Runs in Codex alongside Brief A** (Brief A edits only `bios-dissertation`, which a separate session handles). Work in the main multiomicsGEP checkout (no worktree). Cut a
 new branch `ssbmf/omega-weight` from `ssbmf/survival-supervision-yfb`. Patient-level
 inputs and fits stay under the ignored `data/` and are never committed. Do not touch the
 external cohorts. Remind Andrew that the registered recovery, false-active and
