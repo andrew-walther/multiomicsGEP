@@ -293,6 +293,8 @@ refinement, with a matched gene-loading correlation of 0.869.
 No weight met the preliminary results-slide criteria.
 The simulation adoption gate remains open. See the [training-data findings](docs/findings/2026-12-06-omega-weight-screen-findings.md).
 
+The coefficient-control screen first observed training separation at ω = 0.10. At K = 5, none of the three controls met the held-out retention criterion. See the [coefficient-control findings](docs/findings/2026-12-07-omega-separation-screen-findings.md).
+
 The single-modality fitters were renamed on 2026-11-04: `fit_ssbmf_yfb()` (η = (YF)β, formerly
 `fit_cox_on_yf()`) and `fit_ssbmf_lb()` (η = Lβ, formerly `fit_supervised_mf_modular()`). Dated
 entries below use the old names. See the 2026-11-04 entry in [DECISIONS.md](DECISIONS.md).

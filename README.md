@@ -95,6 +95,13 @@ Rscript results/benchmark_sim/run_omega_weight_screen.R refine_cv 5
 The second argument sets the worker count. The runner keeps fit objects in
 `data/` and writes aggregate tables to `results/benchmark_sim/outputs/`.
 
+The [coefficient-control screen](docs/plans/2026-12-07-omega-separation-screen-plan.md) uses survival-block weighting and shared fixed-slab coefficient priors. It reuses the original screen's expression-only reference and training folds.
+
+```sh
+Rscript results/benchmark_sim/run_omega_separation_screen.R full 5
+Rscript results/benchmark_sim/run_omega_separation_screen.R cv 5
+```
+
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)
 compares eight ways of changing the YFB loadings using synthetic survival
 outcomes. From the repository root, run calibration, paired evaluation, and the

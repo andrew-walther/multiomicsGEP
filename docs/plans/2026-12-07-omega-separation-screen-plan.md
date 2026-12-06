@@ -28,8 +28,8 @@ objective adds w_S times the Cox surrogate and subtracts w_S times
 KL(q(β) || g_β). The patient-weight and gene-loading KL terms stay at weight
 1. Dividing the survival block by w_S when optimizing β gives a unit Cox
 weight for its coefficient update and its empirical-Bayes prior fit. The
-gene-loading update still uses w_S for the Cox contribution. The control
-does not fix a Normal prior variance or cap a coefficient.
+gene-loading update still uses w_S for the Cox contribution. The fitted per-program Normal prior variances can change across sweeps, and
+the coefficient priors retain unbounded support.
 
 **B. Fix the point-Normal slab scale.** Set `survival_block_weight = FALSE`,
 `prior_beta = "point_normal"`, and `beta_prior_mode = "shared"`. Use
@@ -38,8 +38,7 @@ prior is half point mass at zero and half N(0, slab SD²). Hold the prior fixed
 within a sweep and re-estimate the mixture probability from the finite
 normal-means pseudo-observations after each sweep. The slab SD stays fixed
 and KL(q(β) || g_β) has weight 1. The β and gene-loading updates both use w_S
-for their Cox contributions. The Gaussian slab changes shrinkage rather
-than imposing a hard bound on a coefficient. The mixing probability may
+for their Cox contributions. The Gaussian slab changes the shrinkage scale and retains unbounded support. The mixing probability may
 reach zero.
 
 The fitter documents β on the log-hazard scale per SD of the canonical
@@ -98,3 +97,14 @@ and then `Rscript results/benchmark_sim/run_omega_separation_screen.R cv 5`
 from this worktree. The runner writes patient-level checkpoints under
 `data/omega_separation_screen_2026-12-07/` and aggregate tables under
 `results/benchmark_sim/outputs/omega_separation_screen_2026-12-07/`.
+
+## Implementation notes on the monitored objective
+
+The shared-prior KL in the trace uses the prior held during that sweep's
+coefficient updates. The recorded objective uses this KL after the
+mixing-probability refit. Canonicalization rescales the returned coefficient
+moments onto the updated score scale while the shared slab keeps its
+prescribed SD. A refit with zero slab mass can retain a placeholder
+slab SD in the prior object. That component has zero contribution to
+the prior distribution. The screen uses the recorded trace for its convergence
+rule.

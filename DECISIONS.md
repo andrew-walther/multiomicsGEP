@@ -3,6 +3,10 @@
 Architectural and analytical decisions made during development, in reverse chronological order.
 Each entry records what was decided, why, what was traded away, and which files implement it.
 
+## Coefficient controls do not remove high-weight separation
+
+Under the normalized objective, weighting coefficient KL with the Cox term and shrinking the shared point-Normal slab both left training separation at ω ≥ 0.10. At K = 5, none of the three controls met the held-out retention criterion. The registered simulation recovery, false-active and convergence gate remains in force. See the [coefficient-control findings](docs/findings/2026-12-07-omega-separation-screen-findings.md).
+
 ## 2026-12-06 Normalized survival weighting remains a training diagnostic
 
 The diagnostic uses expression power 1 − ω, Cox power ωNP/d, and unit KL

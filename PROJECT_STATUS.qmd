@@ -65,6 +65,10 @@ rule that does not depend on scale, and the false-activity interpretation in the
 near-threshold cell. The program rule has been reapplied at K = 5 and identifies only
 Program 2 as a main program.
 
+## Coefficient controls in the normalized survival-weight screen
+
+Survival-block weighting and shared point-Normal priors with slab SDs of 0.05 and 0.25 all separated training survival at every tested ω ≥ 0.10. At ω = 0.08 survival-block weighting lowered the matched correlation of active Program 5 to 0.684 and increased its directional survival precision share to 34.76%. At K = 5, none of the three controls met the held-out retention criterion. 50 of 75 fold fits converged. The simulation adoption gate still applies. See the [coefficient-control findings](docs/findings/2026-12-07-omega-separation-screen-findings.md).
+
 ## Normalized survival-weight screen (2026-12-06)
 
 On the fixed D4 training matrix at K = 5, both noise-precision arms converged

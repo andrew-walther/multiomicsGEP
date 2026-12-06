@@ -3158,3 +3158,5 @@ Outcome. Twelve of 26 full fits converged, including both expression-only refere
 ## 2026-12-07 normalized survival separation screen
 
 Registered 2026-12-06 in [the coefficient-control plan](2026-12-07-omega-separation-screen-plan.md). Compare survival-block weighting with shared point-Normal slabs of SD 0.05 and 0.25. Advance only converged full fits with training C below 1 and matched |r| below 0.95.
+
+Outcome. All 12 full fits at ω ≥ 0.10 separated. The three ω = 0.08 fits qualified for CV, and 50 of 75 folds converged. At K = 5, none of the three controls met the held-out retention criterion. See the [findings](../findings/2026-12-07-omega-separation-screen-findings.md).
