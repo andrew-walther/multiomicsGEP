@@ -287,6 +287,12 @@ criteria. LB with fold-in was compared on 2026-11-12 and YFB stays.
 Multimodal development is deferred until supervision has a direction. The single-modality
 R package can start once the model meets its acceptance criteria.
 
+The rank-restricted Cox screen met its training criterion in eight
+settings at K = 5. Each had a changed active program and retained
+held-out concordance under the registered rule. The simulation
+recovery, false-active and convergence gate remains open.
+[Findings](docs/findings/2026-12-07-omega-topr-screen-findings.md)
+
 The normalized survival-weight training screen is complete. The converged
 fits reached 28.05% directional survival precision in the post-registration
 refinement, with a matched gene-loading correlation of 0.869.

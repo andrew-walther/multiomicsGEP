@@ -3,6 +3,16 @@
 Architectural and analytical decisions made during development, in reverse chronological order.
 Each entry records what was decided, why, what was traded away, and which files implement it.
 
+## 2026-12-07 Rank-restricted Cox design remains opt-in
+
+The fitter can project the Cox design onto the leading training expression
+directions while retaining the full expression likelihood. The training
+screen found eight K = 5 settings with an active, substantially changed
+loading and held-out retention under the registered rule. The working
+specification remains the full Cox design at w_S = 1. Adoption still
+requires the registered simulation recovery, false-active and convergence
+gate. [Findings](docs/findings/2026-12-07-omega-topr-screen-findings.md)
+
 ## 2026-12-06 Normalized survival weighting remains a training diagnostic
 
 The diagnostic uses expression power 1 − ω, Cox power ωNP/d, and unit KL

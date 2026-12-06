@@ -95,6 +95,27 @@ Rscript results/benchmark_sim/run_omega_weight_screen.R refine_cv 5
 The second argument sets the worker count. The runner keeps fit objects in
 `data/` and writes aggregate tables to `results/benchmark_sim/outputs/`.
 
+The [rank-restricted survival screen](docs/plans/2026-12-07-omega-topr-screen-plan.md)
+uses the leading right singular vectors of training expression in the Cox
+design. The expression likelihood uses the full matrix.
+
+```r
+fit <- fit_ssbmf_yfb(Y_train, time_train, status_train, K = 5,
+                     canonicalize = TRUE, survival_rank = 25)
+risk <- predict_ssbmf_yfb(Y_test, fit$EF, fit$EBeta, fit$EF_norms,
+                          survival_basis = fit$survival_basis)$risk_scores
+```
+
+Supply the training genes in the original order. The screen applies the
+projection separately in each training fold. With the prepared training
+input and the earlier expression-only reference available, reproduce it
+from the repository root.
+
+```sh
+Rscript results/benchmark_sim/run_omega_topr_screen.R full 5
+Rscript results/benchmark_sim/run_omega_topr_screen.R cv 5
+```
+
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)
 compares eight ways of changing the YFB loadings using synthetic survival
 outcomes. From the repository root, run calibration, paired evaluation, and the

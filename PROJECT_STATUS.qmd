@@ -65,6 +65,18 @@ rule that does not depend on scale, and the false-activity interpretation in the
 near-threshold cell. The program rule has been reapplied at K = 5 and identifies only
 Program 2 as a main program.
 
+## Rank-restricted survival screen (2026-12-07)
+
+Restricting the Cox design to leading expression directions prevented
+training separation across the tested grid. All 18 full fits and 225
+fold fits converged. At K = 5, eight settings combined an active program
+with directional share of at least 5%, matched absolute loading
+correlation below 0.95, and held-out concordance within the prespecified
+margin. At 50 directions and ω = 0.30, the matched loading correlation
+was 0.141 and mean held-out C was 0.641 versus 0.644 for the two-step
+reference. The simulation recovery, false-active and convergence gate
+still governs adoption. [Findings](docs/findings/2026-12-07-omega-topr-screen-findings.md)
+
 ## Normalized survival-weight screen (2026-12-06)
 
 On the fixed D4 training matrix at K = 5, both noise-precision arms converged

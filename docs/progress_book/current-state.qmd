@@ -22,6 +22,7 @@ fits and low false activity.
 | Done | Share-targeted survival weight and fixed β prior | Neither adopted. Only small targets converged, and the loadings did not change. w_S = 1 stays |
 | Done | Eight candidate supervision changes | Seven candidates fit successfully and each recovered 0 of 30 weak programs in the realistic-signal condition at the study cutoff. Share targeting had no usable pilot |
 | Done | Recovery sensitivity and exploratory PDAC comparison | Unit-weight YFB shifted slightly toward the planted program. The Cox screen shifted more than twice as far on the Fisher z scale. PDAC ridge stability was compatible with its permutation benchmark |
+| Done | Rank-restricted Cox design training screen | All 18 full fits converged without separation. Eight settings showed loading movement and held-out retention at K = 5. See the [findings](../findings/2026-12-07-omega-topr-screen-findings.md) |
 | Done | Normalized survival-weight training screen | The estimated-τ refinement reached 28.05% directional survival precision with matched gene-loading correlation 0.869. No weight met the preliminary results-slide criteria. See the [findings](../findings/2026-12-06-omega-weight-screen-findings.md) |
 | Next | Stronger loading supervision (first priority) | Review the draft paired simulation with prespecified loading and gene-precision effects. Keep coefficient activity, direction and convergence as separate outcomes |
 | Paused | Multimodal modality balance (after supervision) | Next ideas in [balance-ideas notes](https://github.com/andrew-walther/multiomicsGEP/blob/main/docs/notes/2026-11-13-multimodal-balance-ideas-notes.md), starting with weighting methylation only in the score update |
@@ -244,9 +245,9 @@ Read the October 30 chapter for the normalization and the replay conditions.
 
 ## Completed Results
 
-<progress value="17" max="28" aria-label="Evidence items completed">17 of 28</progress>
+<progress value="18" max="29" aria-label="Evidence items completed">18 of 29</progress>
 
-**17 of 28 evidence items documented.** Each line of this checklist counts once.
+**18 of 29 evidence items documented.** Each line of this checklist counts once.
 Checked historical or diagnostic items have a saved result, even when it was
 negative. Open items describe evidence still needed for the survival-supervised
 method. Publication readiness depends on recovery, false activity, convergence and the final
@@ -263,6 +264,7 @@ for the final method.
 - [x] Document LB and YFB predictors, model updates, and the historical benchmark.
 - [x] Audit precision balance, posterior variance, and numerical failure modes with mechanism tests. See the [October 30 findings](chapters/2026-10-30.qmd).
 - [x] Evaluate loading supervision using recovery, false-active, and convergence criteria. Supervision matches the two-step fit on easy programs and beats it near the detection threshold. See the [November 6 chapter](chapters/2026-11-06.qmd).
+- [x] Screen rank-restricted training Cox designs. Eight settings met the K = 5 loading and held-out criteria. See the [findings](../findings/2026-12-07-omega-topr-screen-findings.md).
 - [x] Compare normalized survival weights with estimated and fixed noise precision on training data. No weight met the preliminary results-slide criteria. See the [screen](../findings/2026-12-06-omega-weight-screen-findings.md).
 - [ ] Establish a reproducible final fitting specification with preprocessing, rank and weight selection inside training, failure handling, and independent review.
 

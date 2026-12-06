@@ -3158,3 +3158,5 @@ Outcome. Twelve of 26 full fits converged, including both expression-only refere
 ## 2026-12-07 rank-restricted Cox design screen
 
 Registered before fitting in the [top-r screen plan](2026-12-07-omega-topr-screen-plan.md). The training-only K = 5 grid crosses three Cox design ranks with six survival weights. Converged settings with training C < 1 and minimum matched |r| < 0.95 advance to the seed-2026, K = 3–7 rank grid. Each fold learns its survival basis from its own training rows and uses a matched two-step reference. The simulation adoption gate remains in force.
+
+Outcome. All 18 full fits and all 225 fold fits converged. None of the full fits separated. Nine settings crossed the loading-movement threshold and eight met the K = 5 held-out retention rule. See the [findings](../findings/2026-12-07-omega-topr-screen-findings.md).
