@@ -4,7 +4,7 @@ Paste-in prompts, briefs and session handoffs.
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
-| 2026-12-05 | [prelim-codex-briefs](2026-12-05-prelim-codex-briefs.md) | Codex briefs for the 12/7 prelim: Part III deck edits in bios-dissertation (EBMF rank card, methylation overlap check, external-scoring wording, real-data slides to backup, proposal slide, slide 50 variants), the quick ω-weight screen on an isolated branch, and a conditional results slide | active |
+| 2026-12-05 | [prelim-codex-briefs](2026-12-05-prelim-codex-briefs.md) | Codex briefs for the 12/7 prelim, run in order: A, previewed deck edits in bios-dissertation; B, derivation check then the ω-weight screen; C, a conditional results slide | active (revised 2026-12-06) |
 | 2026-12-04 | [survival-supervision-handoff-prompt](2026-12-04-survival-supervision-handoff-prompt.md) | Phased handoff for diagnosing and fixing survival supervision balance in SSBMF-YFB: DeSurv comparison, share trace, entangled-program test bed, candidates C1–C4, evaluation protocol | active; after the prelim |
 | 2026-11-14 | [codex-bounded-risk-prompt](2026-11-14-codex-bounded-risk-prompt.md) | Hands S-17 to Codex: runner gaps to close, step order (real data before simulation), Sol/Terra routing, branch and push authorization, findings and review handoff | active |
 | 2026-11-13 | [codex-share-targeted-weight-prompt](2026-11-13-codex-share-targeted-weight-prompt.md) | Hands the S-16 share-targeted survival-weight plan to Codex: step order, stop conditions, Sol/Terra model routing, findings and review-handoff deliverables | complete (S-16 merged `df32eb1d`) |

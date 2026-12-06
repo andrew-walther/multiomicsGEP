@@ -1,214 +1,211 @@
-# Codex briefs for the 12/7 prelim fixes
+# Codex briefs for the 12/7 prelim
 
-Written 2026-12-05. Run one brief per Codex session, in the order below. Brief A and
-Brief B can run at the same time because they use different checkouts. Brief C runs only
-if B passes its gate. Claude reviews each result before it is presented.
+Written 2026-12-05, revised 2026-12-06. The plan they carry out is
+[`docs/plans/2026-12-04-lab-meeting-issues-plan.md`](../plans/2026-12-04-lab-meeting-issues-plan.md).
+Read its Sections 1–4 first.
 
-Plan and decisions: [`docs/plans/2026-12-04-lab-meeting-issues-plan.md`](../plans/2026-12-04-lab-meeting-issues-plan.md),
-section "Update 2026-12-05 (afternoon)". Read it first.
+Run the briefs **one at a time, in order**: A, then B, then C only if B qualifies.
+Within Brief A, do the items one at a time as well.
 
 ## Rules for every brief
 
-- Read `AGENTS.md` in each repository you touch, and follow it. Prose rules: plain,
-  literal wording, no semicolons or dashes as punctuation, American English, "fit" and
-  not "fitted" as a participle. Use "patient weights" for L, "gene loadings" for F and
-  "score" for YF. External SSBMF and EBMF concordance is "similar".
-- No tool-attribution or Co-Authored-By lines in commits or deliverables. The author is
-  Andrew Walther.
-- Commit small, logical steps with detailed messages. Push when a brief is done.
+- Read `AGENTS.md` in each repository you touch and follow it.
+- **Prose:** plain and literal, no semicolons or dashes as punctuation, American
+  English, "fit" (not "fitted") as a participle.
+- **Wording fixed by Andrew:** "patient weights" for L, "gene loadings" for F, "score"
+  for YF. External SSBMF and EBMF concordance is "similar".
+- **Commits:** no tool-attribution or Co-Authored-By lines. The author is Andrew
+  Walther. Commit each accepted change with a detailed message, and push at the end of
+  a brief.
 - Stop and report instead of working around a blocker.
 
 ---
 
-## Brief A: prelim deck edits (bios-dissertation, main)
+## Brief A: prelim deck edits, previewed one at a time
 
-**The presented deck is `bios-dissertation/slides/prelim/draft/prelim_deck.qmd`, rendered
-to `prelim_deck.html`. Edit it directly.** Do **not** run
-`slides/prelim/tools/assemble_prelim.py` or multiomicsGEP's `make_prelim_part3.py`,
-because both regenerate Part III and would overwrite these edits. Edit only the Part III
-region: main slides 43–61 and the "Backup - Part III" section. Andrew is writing the
-Part II script in the same repository, so first run `git status`. If `prelim_deck.qmd`
-has uncommitted changes, stop and ask Andrew to commit them.
+**The presented deck is `bios-dissertation/slides/prelim/draft/prelim_deck.qmd`**, which
+renders to `prelim_deck.html`. Edit it directly. **Never run `assemble_prelim.py` or
+`make_prelim_part3.py`**, because they regenerate Part III and would erase these edits.
+Edit only Part III: main slides 43–61 and the "Backup - Part III" section. Slide numbers
+count the title slide as 1.
 
-Slide numbers count the title slide as 1. Each slide is a `## ` heading. Current Part III
-main slides: 49 concordance gains, 50 faint-program recovery, 51 rank selection,
-52 loading precision, 53–57 real-data results, 58 take-home, 59 multimodal,
-60 limitations and future work, 61 thank you.
+Before starting, run `git status` in bios-dissertation and confirm that the working tree
+is clean.
 
-A1. **Slide 51, EBMF rank (issue #10).** Add one short card under the figure, in the
-  style of the existing cards: "EBMF under the same cross-validation also selects K = 5."
-  Add one notes bullet before the `-----` divider and one `**Question: EBMF rank.**` item
-  after it. Take the text and numbers from
-  `multiomicsGEP/docs/notes/2026-12-04-ebmf-rank-issue-reply-and-slide-draft.md` and
-  `multiomicsGEP/docs/findings/2026-12-04-ebmf-rank-cv-findings.md`:
-  - K = 5 in 4/5 partitions for the repository fit and 3/5 for flashier
+**Preview protocol, for every item:**
+
+1. Draft the change.
+2. Build a preview without touching the deck. Copy `prelim_deck.qmd` to
+   `slides/prelim/draft/preview/preview.qmd`, a folder that must be git-ignored (add it
+   to `.gitignore` if it is not). Apply the change there and render it with
+   `/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto render`.
+3. Save a PNG thumbnail of each changed slide with headless Chrome at 1920×1080, using a
+   `#/<slide-index>` URL. Use the `--print-to-pdf` page approach only if screenshots
+   fail.
+4. **Stop and show Andrew:** the slide text (old → new), the thumbnail paths and any
+   notes changes. Wait for "accept", "edit: …" or "reject".
+5. On accept, apply the change to `prelim_deck.qmd`, re-render and commit. On edit,
+   revise and preview again.
+
+**Items, in order:**
+
+**A1. Slide 51 (rank selection): EBMF card (#10).**
+- Add a short card under the figure: "EBMF under the same cross-validation also selects
+  K = 5."
+- Add one notes bullet before `-----` and a `**Question: EBMF rank.**` item after it.
+  The item gives:
+  - K = 5 in 4 of 5 partitions for the repository fit and 3 of 5 for flashier
   - K = 5 on the averaged curve for both
   - flashier's own greedy rank is at least 50
+  - at unit weight SSBMF is effectively EBMF, so it does not pick a smaller K, unlike
+    DeSurv against NMF
+- Sources: `multiomicsGEP/docs/findings/2026-12-04-ebmf-rank-cv-findings.md` and
+  `multiomicsGEP/docs/notes/2026-12-04-ebmf-rank-issue-reply-and-slide-draft.md`.
 
-A2. **Issue #15 check, read-only, local data.** Compare the 12-character TCGA barcodes in
-  `multiomicsGEP/data/methylation_single_modality_2026-11-12/design.rds` with the
-  TCGA_PAAD rows of the training folds
-  (`multiomicsGEP/results/benchmark_sim/outputs/yfb_supervised_real_2026-11-04/folds.csv`,
-  or the training-CV redo input if that file holds IDs). Report the overlap count. Write
-  only aggregate counts to `multiomicsGEP/docs/notes/2026-12-05-methylation-patient-overlap-note.md`,
-  with no barcodes, and add its README row. If they overlap, add one
-  `**Question: patient overlap.**` item to slide 59's notes. It says the 144 patients are
-  among the 273 used to choose K and the gene screen, so the joint held-out C is mildly
-  optimistic. That bias favors expression alone and does not change the conclusion.
+**A2. External-scoring wording (#12).**
+- Replace every "scored once" phrasing in the Part III slides and notes with: **"All
+  settings of the final model were selected by cross-validation in the training
+  cohorts."** These phrasings include "held out and scored once" and "froze the fits and
+  scored ... once", on the data slide (47) and the moved external-performance slide.
+- Add a `**Question: external scoring history.**` item to slide 47. It says that the
+  external cohorts were scored during earlier development, and that the 2026-11-12
+  training-only redo re-chose K (7 → 5). It also says every alternative screen or
+  scaling had lower training-CV C than the one kept. Source:
+  `multiomicsGEP/results/benchmark_sim/outputs/training_cv_redo_2026-11-12/paired.csv`.
 
-A3. **Issue #12 wording.** Find every "scored once", "held out and scored once" and
-  "froze the fits and scored ... once" in the Part III slides and notes (they appeared at
-  lab lines 358 and 559). Replace them with: "No setting of the final model was chosen
-  with the external cohorts." Add one `**Question: external scoring history.**` item to
-  the data slide (47). It says:
-  - the cohorts were scored during earlier development
-  - the training-only redo of 2026-11-12 re-chose K (7 → 5)
-  - every alternative screen and scaling had lower training-CV C than the incumbent
+**A3. Slide 40 (aims), item 1 (#13).**
+- Proposed text: "Model molecular data and survival together, with posterior
+  uncertainty for the survival associations."
+- Add a notes item saying interval calibration is still being checked: in simulation at
+  p = 2,000 and w_S = 1, the 95% intervals covered the true coefficient in 0 of 30 fits.
+- Check the slide's notes and the spoken script for "quantify", and propose matching
+  edits.
 
-  The source is `multiomicsGEP/results/benchmark_sim/outputs/training_cv_redo_2026-11-12/paired.csv`.
+**A4. New proposal slide after slide 52.**
+- **Only start after Andrew confirms the content in plan Section 3.6.**
+- Build it from Section 3.6: two columns, the ELBO_ω equation centered (MathJax), short
+  cues, notes and Questions as listed there.
+- Keep the text short. Let the equation and its notation carry the slide (issue #7).
 
-A4. **Move slides 53–57 to backup.** Cut the five slides, with their notes, and paste
-  them at the start of the "Backup - Part III" section. Turn each into a backup slide in
-  that section's format (the `Backup &middot;` title prefix, the `.backup-slide` class,
-  footer and menu title as in neighboring backups). Do not change their figures or
-  numbers. Then:
-  - **Slide 58 (take-home):** remove the PDAC card's external numbers. Replace them with
-    the problem in two short lines: at unit weight survival supplied under three parts
-    per million of loading precision, and the PDAC loadings matched EBMF. Point the amber
-    card to the next slide's proposal. Fix the notes to match.
-  - **Slide 60 (limitations and future work):** remove what the proposal slide now
-    covers, and keep the text short.
-  - Make sure no remaining main slide or note cites a moved result as if it were shown.
+**A5. Move slides 53–57 to backup, and revise slides 58 and 60.**
+- Move the five real-data result slides, with their notes and unchanged, to the start
+  of "Backup - Part III". Use that section's backup format: the `Backup &middot;` title
+  prefix, the `.backup-slide` class, and a footer and menu title like their neighbors'.
+- Preview revised versions of slide 58 (take-home) and slide 60 (limitations and future
+  work):
+  - Keep the simulation findings and the limitations.
+  - Replace the PDAC external numbers with the problem stated plainly. At unit weight,
+    survival supplied under three parts per million of loading precision and the PDAC
+    loadings matched EBMF.
+  - Point to the proposal slide.
+- Make sure no main slide or note cites a moved result as if it were shown.
 
-A5. **New proposal slide, after slide 52.** Title: "Proposed fix: put expression and
-  survival on a common scale, and choose the weight by cross-validation". Two columns.
-  - **Left, "Why survival has no influence":** p = 2,218 genes over N = 273 patients
-    give about 600,000 Gaussian terms against d Cox terms (one per event). At w_S = 1,
-    survival supplies at most about 1.5 × 10⁻⁴ of loading precision. The problem is
-    technical, not biological.
-  - **Right, "Proposed objective"**, centered, with the equation (MathJax):
-    $\text{ELBO}_\omega = \frac{1-\omega}{NP}\,\mathbb E_q\log p(\mathbf Y\mid \mathbf L,\mathbf F,\boldsymbol\tau) + \frac{\omega}{d}\,\mathbb E_q\log \mathrm{PL}(\boldsymbol\beta;\mathbf{YF}) - \text{KL}$,
-    with ω ∈ [0, 1], ω = 0 gives EBMF, and it is independent of N and P.
-    Then three short cues:
-    - choose (K, ω) jointly by training CV
-    - fix the noise precision and guard the updates, because large weights overfit
-      through low-variance directions when p > n
-    - judge it by the simulation recovery gate and held-out C
-  - **Notes (about 1.25 min):** the analogy to DeSurv's α (after its normalization the
-    selected α was 0.3–0.4), and that the next step is implementation. Questions after
-    `-----`:
-    - **KL terms:** they do not involve the likelihood, so their form is unchanged. The
-      objective is rescaled so expression keeps unit weight, which is the existing fit
-      with w_S = ω/(1 − ω) · NP/d.
-    - **why not just a large w_S:** the 11/20 break-even was about w_S = 110, and w_S = 10
-      lost a weak program in simulation.
-    - **technical or biological:** technical.
+**A6. Slide 50 (#8): distribution variants.**
+- In `multiomicsGEP/presentation/prelim-slides/tools/make_fig_near_threshold_gain.R`,
+  add two extra outputs from the same data and checks:
+  - `rashid_faint_recovery_loading_violin.png`: SSBMF and EBMF violins side by side in
+    each survival panel, with the 10 dataset points jittered on top, median marks, the
+    0.7 line and the recovery counts
+  - `..._box.png`: the same layout with boxplots
+- Keep the current figure. Show all three to Andrew. Swap the slide only if he picks a
+  new one (copy it to `bios-dissertation/slides/prelim/draft/figures/part3/`).
+- Commit the script change in multiomicsGEP on `main`.
 
-  Use the numbers in `multiomicsGEP/docs/findings/2026-11-20-supervision-influence-brainstorm-findings.md`.
-  Get d (training events) from the training-CV redo input or findings and state it.
-  Keep words few. Issue #7 asks for fewer words and the equation as the focus.
+**A7. Final check.**
+- Render the deck.
+- Check every changed slide and its neighbors at 1920×1080: no overflow, math renders,
+  backups display.
+- Recompute the Part III running-time markers (about 145 words per minute) if slides
+  were added or moved.
+- Commit and push bios-dissertation. Report a per-slide summary.
 
-A6. **Slide 50, issue #8 variants.** In
-  `multiomicsGEP/presentation/prelim-slides/tools/make_fig_near_threshold_gain.R`, add
-  two extra outputs from the same data and checks:
-  - `rashid_faint_recovery_loading_violin.png`: per survival panel, side-by-side SSBMF
-    and EBMF violins, the 10 dataset points jittered on top, median marks, the 0.7 line
-    and the recovery counts
-  - `rashid_faint_recovery_loading_box.png`: the same layout with boxplots
-
-  Keep the current figure unchanged. Copy both PNGs into
-  `bios-dissertation/slides/prelim/draft/figures/part3/`, but do **not** swap the slide.
-  Andrew chooses. Commit the script change in multiomicsGEP on `main`.
-
-A7. **Render and check.** Render `prelim_deck.qmd` with
-  `/Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto render`. Then check:
-  - slides 50–53, the new slide and the take-home at 1920×1080: no overflow, the math
-    renders
-  - the moved backups display
-  - the running-time markers on Part III main slides are still sensible (recompute by
-    hand if needed, about 145 words per minute)
-
-  Commit in bios-dissertation and push. Report slide numbers and a short diff summary.
-
-**Optional, only if Andrew asks:** port the same edits back to
-`multiomicsGEP/presentation/2026-12-03-walther-lab-meeting/rashid_lab_talk.qmd`. Do not
-regenerate Part III from it.
-
-Done means: A1–A7 committed, the deck renders, and a list of what changed per slide.
+**Optional, only if Andrew asks afterward:** port the accepted edits to
+`multiomicsGEP/presentation/2026-12-03-walther-lab-meeting/rashid_lab_talk.qmd` and/or
+`multiomicsGEP/presentation/prelim-slides/ssbmf_talk.qmd`.
 
 ---
 
-## Brief B: quick ω experiment (multiomicsGEP, isolated branch)
+## Brief B: derivation check, then the ω experiment (multiomicsGEP)
 
-**Goal.** By Sunday 12/6 at 6pm ET, find out whether the reparametrized weight gives
-real-data fits where survival has real influence without breaking the factorization.
-If not, the deck shows the proposal only. This is an exploratory screen, not adoption.
-Remind Andrew that the registered recovery, false-active and convergence gate governs
-adoption.
+**Start only after Brief A is finished.** Work in the main checkout (no worktree). Cut a
+new branch `ssbmf/omega-weight` from `ssbmf/survival-supervision-yfb`. Patient-level
+inputs and fits stay under the ignored `data/` and are never committed. Do not touch the
+external cohorts. Remind Andrew that the registered recovery, false-active and
+convergence gate governs adoption. This screen does not adopt anything.
 
-**Checkout.** Work in a separate checkout so the deck work on `main` is not disturbed.
-Create a git worktree at `../multiomicsGEP-omega` on a new branch
-`ssbmf/omega-weight`, cut from `ssbmf/survival-supervision-yfb`. That branch has the
-11/28 guard and spectral code. Patient data stay in the main checkout's ignored `data/`.
-Read them by absolute path, write new ones under ignored `data/` there, and never commit
-them.
+**B0. Derivation note, then STOP.** Write
+`derivations/SSBMF-YFB-model-derivations/components/omega_weight/2026-12-06-omega-weight-note.qmd`
+(and render it to PDF). It covers, following plan Section 3.2:
 
-B1. **Register before fitting.** Write `docs/plans/2026-12-05-omega-weight-screen-plan.md`
-  and add a README row and an attempts-log line. It records:
-  - the mapping w_S = ω/(1 − ω) · NP/d, expression at unit weight, KL unchanged
-  - the ω grid
-  - the guards
-  - the metrics and gate below
-  - training data only, external cohorts untouched
+1. The exact joint likelihood. The weighted, normalized ELBO_ω, with (1 − ω)/(NP) on
+   the expression term and ω/d on the Cox term (and the N alternative).
+2. Why the KL terms keep their form, and why their scale relative to the likelihood
+   still matters. The overall constant c, and the two choices for it. Show that
+   c = NP/(1 − ω) gives the existing fitter with w_S = ω/(1 − ω) · NP/d.
+3. Which precision and mean terms take the weights in the L, F, β and τ updates (the
+   F-combination equation A_F = A_gen + w_S A_surv, B_F = B_gen + w_S B_surv), and
+   whether the τ update changes under the c = NP choice.
+4. A cross-check against:
+   - `SSBMF-YFB-model-derivation-full.pdf`, the ELBO and the F update
+   - `derivations/SSBMF-LB-model-derivations/MF_Derivations_UpdateAlgo_REVISED.pdf`,
+     eq. 6, page 4
+   - DeSurv `src/functions.cpp`: `calc_loss_cpp` (normalization by ‖X‖² and events) and
+     `update_W_damped_backtrack` (gradient share)
+   The DeSurv source and papers are also in
+   `~/Library/CloudStorage/OneDrive-UniversityofNorthCarolinaatChapelHill/UNC Dissertation (Liu)/papers/DeSurv`.
+5. A code check that `w_S` in `code/fit_ssbmf_yfb.R` enters the F update, the β update
+   and the ELBO trace exactly as the note says. State the `survival_block_weight`
+   setting to use, and whether KL(q(β)) is weighted.
+6. A small numeric check, in the style of `verify_derivation.R`: on a tiny problem, the
+   coordinate update under the weighted ELBO matches a brute-force maximization.
+7. The ω → w_S table for the training data (N = 273, P = 2,218, d = 139).
 
-  Read `derivations/SSBMF-YFB-model-derivations/SSBMF-YFB-model-derivation-full.pdf`
-  (the ELBO and the F-combination equation). Add a half-page note there or in the plan
-  showing that weighting the two likelihood terms leaves the KL terms' form unchanged.
-  Show also that rescaling the objective so expression has weight 1 gives the mapping
-  above. Note that `survival_block_weight = TRUE` also weights KL(q(β)), and state which
-  setting is used. Check the arithmetic with numbers from the training data (N, P, d).
+**Stop after B0 and report.** Claude reviews the note before any fit.
 
-B2. **Fits at K = 5 on the 273 training patients**, using
-  `data/training_cv_redo_inputs_2026-11-12.rds` and the D4 per-cohort z-scored input.
-  - **Grid:** ω ∈ {0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3}. Print the w_S for each.
-    Expect the break-even (about w_S = 110) near ω ≈ 0.03 to 0.05.
-  - **Settings:** `canonicalize = TRUE`, point-Laplace priors, no pruning.
-  - **Guards, from the 10/30 and 11/28 work:** noise precision fixed at the ω = 0 fit's
-    values (`tau_fixed`/`tau_init` or the repo's equivalent), guarded or damped updates
-    if available, max_iter 300. Read the code for the exact argument names, and do not
-    add new model code for this screen.
-  - **Report for each ω:**
-    - convergence
-    - final objective
-    - survival share of loading precision: median, p90 and directional, per program
-    - E[β] and SD(β)
-    - matched loading |r| with the ω = 0 fit, per program
-    - min τ
-    - training C (descriptive)
+**B1. Register** `docs/plans/2026-12-06-omega-weight-screen-plan.md`, with a README row
+and an attempts-log line. It records:
+- the mapping and the grids
+- the τ arms
+- the metrics
+- the layered criteria (plan Section 3.5)
+- the results-slide criteria (plan Section 4)
 
-B3. **Training-CV C at K = 5** for each ω that converged in B2. Use the same seed-2026
-  folds and `lfp_concordance` as `run_training_cv_redo.R`. Report paired differences from
-  ω = 0 with fold SEs.
+**B2. Full-data fits at K = 5** on the 273 training patients
+(`data/training_cv_redo_inputs_2026-11-12.rds`, D4 per-cohort z-scored input).
+- **Grid:** ω ∈ {0, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5}, crossed with τ per gene
+  (default) versus τ fixed at the ω = 0 fit's values.
+- **Settings:** `canonicalize = TRUE`, point-Laplace priors, no pruning, max_iter 300,
+  and the existing guarded updates if they apply. Read the code for the argument names.
+  Add no new model code in this screen.
+- **Report for each fit:**
+  - convergence
+  - the objective trace
+  - survival share of loading precision per program (median, p90, directional)
+  - matched |r| with the ω = 0 fit
+  - E[β] and SD(β)
+  - min τ
+  - training C
 
-B4. **Gate for putting results in the deck.** All four must hold at one ω:
-  1. The full fit and at least 4 of 5 folds converged.
-  2. The survival share of loading precision is at least 5% on at least one
-     survival-active program.
-  3. The matched loading |r| with EBMF is below 0.95 for that program.
-  4. Training-CV C is not lower than ω = 0 by more than one fold SE.
+**B3. Overnight joint CV** over K ∈ {3, 4, 5, 6, 7} × the ω values whose full fit
+converged in B2. Use the better τ arm, the seed-2026 folds from
+`results/benchmark_sim/run_training_cv_redo.R` and held-out within-cohort C
+(`lfp_concordance`). Run in the background with several cores. Non-converged folds stay
+in the denominators.
 
-  Write `docs/findings/2026-12-05-omega-weight-screen-findings.md` with tables and the
-  gate verdict, stated literally. Earlier evidence predicts the gate may fail, because
-  large weights overfit before. A failed gate is a valid result. Commit on
-  `ssbmf/omega-weight` and push the branch. Do not merge it.
+**B4. Findings note**, `docs/findings/2026-12-06-omega-weight-screen-findings.md`.
+- Tables for B2 and B3.
+- The layered verdict (engagement, movement, generalization), stated literally.
+- Whether any ω meets the results-slide criteria.
+
+A null result is a valid result. Commit on `ssbmf/omega-weight` and push the branch.
+Do not merge it.
 
 ---
 
-## Brief C: results slide (only if Brief B passes its gate and Andrew approves)
+## Brief C: results slide (only if B4 meets the criteria and Andrew approves)
 
-Add one slide after the proposal slide in `prelim_deck.qmd`: "Preliminary: at ω = …,
-survival shapes the loadings without lowering training concordance". It holds one
-figure, built in `multiomicsGEP/presentation/prelim-slides/tools/` from the B findings
-CSVs: survival share and matched |r| against ω, plus training-CV C against ω with SEs.
-It also carries a "preliminary, training data only, not yet through the simulation gate"
-note. Do not show external cohort results. Render and check as in A7.
+- Build one figure in `multiomicsGEP/presentation/prelim-slides/tools/` from the B
+  CSVs: survival share and matched |r| against ω, and held-out C against ω with SEs.
+- Preview a slide after the proposal slide, titled "Preliminary: …", with the note
+  "training data only, simulation gate not yet run". Use the Brief A preview protocol.
+- No external-cohort results.
