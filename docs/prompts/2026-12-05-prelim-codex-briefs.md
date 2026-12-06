@@ -138,7 +138,7 @@ inputs and fits stay under the ignored `data/` and are never committed. Do not t
 external cohorts. Remind Andrew that the registered recovery, false-active and
 convergence gate governs adoption. This screen does not adopt anything.
 
-**B0. Derivation note, then STOP.** Write
+**B0. Derivation note.** Write
 `derivations/SSBMF-YFB-model-derivations/components/omega_weight/2026-12-06-omega-weight-note.qmd`
 (and render it to PDF). It covers, following plan Section 3.2:
 
@@ -167,12 +167,21 @@ convergence gate governs adoption. This screen does not adopt anything.
 6. A small numeric check, in the style of `verify_derivation.R`: on a tiny problem, the
    coordinate update under the weighted ELBO matches a brute-force maximization.
 7. The ω → w_S table for the training data (N = 273, P = 2,218, d = 139).
+8. Three caveats from the 12/6 review, stated in the note:
+   - ω is a larger survival weight on a bounded scale (ω = 0.025 ≈ w_S 110,
+     ω = 0.3 ≈ w_S 1,870), so the grid is dense near 0.
+   - Survival's per-gene precision share still falls roughly as 1/P, so ω is not fully
+     dataset-invariant.
+   - E[ℓ_Cox] is the existing quadratic surrogate, so the objective is the surrogate
+     bound the fitter already uses. With survival at power ωNP/d and KL(q(β)) at weight
+     1, watch for separation (large E[β], training C near 1).
+   ω ranges over [0, 1). ω = 1 is excluded.
 
 **This brief runs overnight while Andrew sleeps.** Do not stop for review after B0.
 Stop only if the numeric check (item 6) or the code check (item 5) fails. Claude
 reviews the note and the results in the morning, before anything reaches the deck.
 
-**B0b. Opt-in expression weight (after the B0 review).** Add an argument to
+**B0b. Opt-in expression weight (after B0's checks pass).** Add an argument to
 `fit_ssbmf_yfb()` (for example `expr_weight`, default 1, which leaves the fit unchanged)
 that multiplies the expression precision and mean contributions in the L and F updates,
 as derived in B0. Write tests first:
@@ -192,7 +201,7 @@ and an attempts-log line. It records:
 
 **B2. Full-data fits at K = 5** on the 273 training patients
 (`data/training_cv_redo_inputs_2026-11-12.rds`, D4 per-cohort z-scored input).
-- **Grid:** ω ∈ {0, 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9}. The primary form is
+- **Grid:** ω ∈ {0, 0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9} (dense near 0, where w_S passes the values that failed before). The primary form is
   c = NP: expr_weight = 1 − ω and w_S = ω · NP/d, with d = 139 deaths. Cross it with τ
   per gene (default) versus τ fixed at the ω = 0 fit's values. Also run the w_S-only form
   (expr_weight = 1, w_S = ω/(1 − ω) · NP/d) at ω = 0.1 and 0.3 as a check.
@@ -206,7 +215,7 @@ and an attempts-log line. It records:
   - matched |r| with the ω = 0 fit
   - E[β] and SD(β)
   - min τ
-  - training C
+  - training C (a jump toward 1 signals separation)
   - expression log likelihood and reconstruction RMSE
   - loading norms
 

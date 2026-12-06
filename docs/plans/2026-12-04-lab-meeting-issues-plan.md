@@ -118,13 +118,16 @@ p(Y, t, δ | L, F, τ, β) = ∏ᵢⱼ N(yᵢⱼ ; lᵢᵀfⱼ, 1/τⱼ) × PL(�
 
 with PL(β; YF) = ∏_{i: δᵢ = 1} exp(ηᵢ) / Σ_{j ∈ R(tᵢ)} exp(ηⱼ) and η = YFβ.
 
-Weighted, normalized ELBO, with ω ∈ [0, 1]:
+Weighted, normalized ELBO, with ω ∈ [0, 1):
 
 ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; YF)] − KL(q ‖ p).
 
 - **Each likelihood is divided by the number of terms it sums over.** That is NP for
-  expression and d for the Cox partial likelihood, which sums over deaths. This makes ω
-  mean the same thing for any N and P. DeSurv divides the same way: by ‖X‖², which is
+  expression and d for the Cox partial likelihood, which sums over deaths. This fixes the
+  ratio of the per-term averages for any N and P. It does not make ω fully
+  dataset-invariant: survival's share of each gene's loading precision still falls
+  roughly as 1/P (ρ ≈ [ω/(1 − ω)] E[β²] / (τ_j P v_k²)), so the selected ω can differ
+  across datasets and is chosen by CV. DeSurv divides the same way: by ‖X‖², which is
   about NP for standardized data, and by the number of events.
 - **d, not N (decided 12/6).** The Cox partial likelihood sums over the d deaths, so
   dividing by d averages it, as DeSurv does. Dividing by N is noted as an alternative.
@@ -164,6 +167,18 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
   point estimate without a prior, its update does not change. Brief B adds it with
   tests, and keeps the w_S-only form as a cross-check. ω = 1 is excluded, because with
   no expression term the factors are not identified.
+- **Review caveats (independent review, 12/6).** The algebra checks out: F_ω is the
+  ELBO of the power posterior ∝ p(Y | ·)^{1−ω} PL^{ωNP/d} g, divided by NP. ω = 0 is
+  EBMF, and the τ̂_j update is unchanged for ω < 1. Three points to carry into Brief B:
+  1. **ω is a larger survival weight on a bounded scale.** ω = 0.025 already equals
+     w_S ≈ 110, where earlier fixed weights began to fail, and ω = 0.3 equals
+     w_S ≈ 1,870. The grid must stay dense near 0. The safeguards, not the
+     reparametrization, are what should make larger ω usable.
+  2. **Separation risk.** Survival's power ωNP/d is large while KL(q(β)) keeps weight 1,
+     so the β prior offers little resistance. Report E[β], SD(β) and the training-C
+     jump, and state the `survival_block_weight` setting.
+  3. **E[ℓ_Cox] is the existing quadratic (Taylor) surrogate**, so "ELBO" means the
+     surrogate bound the fitter already uses, and PL is a pseudo-likelihood.
 
 ω on the w_S scale (d normalization; N normalization gives half of these values):
 
@@ -226,8 +241,9 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
 
 - **Coarse, then fine.** After the coarse grid, add points inside the ω region where
   survival's share rises but reconstruction and held-out C have not yet degraded.
-- **Joint training CV over (K, ω)**, over the full range ω ∈ {0, 0.01, 0.03, 0.1, 0.2,
-  0.3, 0.5, 0.7, 0.9} (fine near 0, where earlier fits changed most) and
+- **Joint training CV over (K, ω)**, over the full range ω ∈ {0, 0.005, 0.01, 0.02, 0.03,
+  0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9} (dense near 0, where w_S passes the values that
+  failed before) and
   K ∈ {3, …, 7}. ω's bounded range makes the grid easy to specify. External cohorts are
   scored only after the final choice.
 - **Later:** a prior on ω (or w_S), so the data choose the balance.
