@@ -2,7 +2,7 @@
 
 Author: Andrew Walther
 
-These 21 questions prepare for the December 7, 2026 oral prelim. Questions
+These 24 questions prepare for the December 7, 2026 oral prelim. Questions
 Q-01 through Q-20 draw on the November 15 Chapter 4 committee review.
 Q-21 covers the separate November 4 interval-coverage study. The answers
 use the [current Chapter 4](../../paper/prelim/project3-ssbmf.qmd) and
@@ -11,34 +11,37 @@ rerun shown in the [current Part III deck](ssbmf_talk.html).
 
 ## Rehearsal index
 
-Slide numbers follow `OUTLINE.md`: main slides 1 to 17 and backup slides B1 to
-B32 (updated 2026-12-06 for the final deck). **Main** points to material already in
-the talk, **backup** points to an exhibit or technical note, and **spoken**
-marks details to give aloud. The earlier III.n and III-Bn labels are retired.
+Slides are named by their title in the deck menu, with a leading "B:" for backup slides (updated
+2026-12-06 for the final deck). **Main** points to material already in the talk, **backup** points
+to an exhibit or technical note, and **spoken** marks details to give aloud. The earlier III.n and
+III-Bn labels are retired.
 
 | Question | Where to answer |
 |---|---|
-| Q-01 What joint fitting adds | Main 10, 11, 13 and 15. Backup B2, B3, B8 and B22. |
-| Q-02 Why a larger fixed survival weight failed | Main 14 and backup B5. |
-| Q-03 Cox partial likelihood in the objective | Main 6 and backup B1. Explain the generalized Bayesian interpretation aloud. |
-| Q-04 Expression in both model terms | Main 5 to 7 and a spoken answer. |
-| Q-05 Loading uncertainty and coefficient attenuation | Backup B3 and B4, and the reserve notes on main slide 1 (aim 1 and interval calibration). |
-| Q-06 Training concordance difference | Backup B21. |
-| Q-07 Meaning of survival-active | Main 11 and backup B28. Explain the screening rule for the fitted programs aloud. |
-| Q-08 Rank choice and convergence | Main 12. |
-| Q-09 Signed versus nonnegative priors | Main 5 and backup B7 and B20. |
-| Q-10 Cohort scaling and missing genes | Backup B6 and spoken details on the missing-gene counts. |
-| Q-11 Shared baseline hazard | Main 17 and backup B6. |
-| Q-12 Other comparators | Backup B23 and a spoken answer about comparisons still open. |
-| Q-13 Cox Hessian approximation | Backup B1 and B4. |
-| Q-14 Program 4 and exocrine expression | Backup B18 and B30. |
-| Q-15 Methylation scale and expression priors | Main 16 and backup B32. Explain the scale and prior comparisons aloud. |
-| Q-16 What the joint expression and methylation model should show | Main 16 and 17. Backup B31 and B32. |
-| Q-17 SafeBayes and Holmes–Walker | Main 14 and 17 and backup B5. Explain the distinction between calibration and stronger supervision aloud. |
-| Q-18 Risk-group cutpoint | Backup B24 and B25. |
+| Q-01 What joint fitting adds | Main “Concordance gains”, “Program recovery”, “Loading precision” and “Take-home”. Backup “B: Two-step versus joint fitting”, “B: Paired gains”, “B: External performance” and “B: External concordance”. |
+| Q-02 Why a larger fixed survival weight failed | Main “Proposed fix” and backup “B: Sweep limit”. |
+| Q-03 Cox partial likelihood in the objective | Main “Cox model” and backup “B: Weighted ELBO derivation”. Explain the generalized Bayesian interpretation aloud. |
+| Q-04 Expression in both model terms | Main “Expression model and priors”, “Cox model” and “Survival weight”, and a spoken answer. |
+| Q-05 Loading uncertainty and coefficient attenuation | Backup “B: Coordinate ascent” and “B: Coefficient update”, and the reserve notes on main “PDAC and study aims” (aim 1 and interval calibration). |
+| Q-06 Training concordance difference | Backup “B: Training concordance”. |
+| Q-07 Meaning of survival-active | Main “Program recovery” and backup “B: Enrichment detail”. Explain the screening rule for the fitted programs aloud. |
+| Q-08 Rank choice and convergence | Main “Rank selection”. |
+| Q-09 Signed versus nonnegative priors | Main “Expression model and priors” and backup “B: Prior comparison” and “B: Signed loadings”. |
+| Q-10 Cohort scaling and missing genes | Backup “B: Expression preprocessing” and spoken details on the missing-gene counts. |
+| Q-11 Shared baseline hazard | Main “Limitations and future work” and backup “B: Expression preprocessing”. |
+| Q-12 Other comparators | Backup “B: Comparators” and a spoken answer about comparisons still open. |
+| Q-13 Cox Hessian approximation | Backup “B: Weighted ELBO derivation” and “B: Coefficient update”. |
+| Q-14 Program 4 and exocrine expression | Backup “B: External hazard ratios” and “B: Program 2 and 4 poles”. |
+| Q-15 Methylation scale and expression priors | Main “Multimodal model” and backup “B: Shared-weight precision”. Explain the scale and prior comparisons aloud. |
+| Q-16 What the joint expression and methylation model should show | Main “Multimodal model” and “Limitations and future work”. Backup “B: Matched TCGA” and “B: Shared-weight precision”. |
+| Q-17 SafeBayes and Holmes–Walker | Main “Proposed fix” and “Limitations and future work” and backup “B: Sweep limit”. Explain the distinction between calibration and stronger supervision aloud. |
+| Q-18 Risk-group cutpoint | Backup “B: Pooled risk-score survival” and “B: Fixed-cutpoint survival”. |
 | Q-19 Other Bayesian survival-guided factor models | Spoken. |
-| Q-20 External concordance and comparators | Backup B16, B22 and B23. |
-| Q-21 Coverage of coefficient intervals | Reserve notes on main slide 1 (aim 1 and interval calibration), and backup B15. |
+| Q-20 External concordance and comparators | Backup “B: External performance”, “B: External concordance” and “B: Comparators”. |
+| Q-21 Coverage of coefficient intervals | Reserve notes on main “PDAC and study aims”, and backup “B: Simulation calibration”. |
+| Q-22 Why ω rather than a larger fixed weight | Main “Proposed fix” and its reserve notes. Backup “B: Weighted ELBO derivation” and “B: Sweep limit”. |
+| Q-23 Does a larger survival weight overfit the training data | Main “Proposed fix” and its reserve notes. Backup “B: CV weight”. |
+| Q-24 Why survival had so little influence in the PDAC fits | Main “Loading precision” and “Proposed fix”. Backup “B: Precision in simulation”. |
 
 ### Q-01. What does the Bayesian joint model add when the two fits find nearly the same programs on PDAC?
 
@@ -54,7 +57,7 @@ shown in the talk, the joint fit recovered the planted program in 4 of 10 datase
 none at the 0.05% planted share in the **very strong** survival setting. Mean validation
 concordance rose by 0.112. At that share in the setting closest to PDAC, neither fit recovered
 the program and the gain was 0.017. The submitted Chapter 4 used rank 7 and reports 5 of 10
-versus none and a gain of 0.156 in its strong-survival cell. The rank-7 result is in backup B13.
+versus none and a gain of 0.156 in its strong-survival cell. The rank-7 result is in backup “B: Rank 7 simulation”.
 The discussion asks how to give survival more influence when the observed data support it
 and how to calibrate coefficient uncertainty.
 
@@ -97,7 +100,7 @@ in the working precision adds shrinkage toward zero. In the 2,000-gene fixed-wei
 simulation, the $w_S=1$ joint calibration slopes ranged from 1.45 to 3.23 across the
 three variance cells. The matched two-step slopes from the cross-validated-weight
 study, which used the same generator, ranged from 0.96 to 1.16. Slopes above one mean
-the fitted risks are too close together. The separate coverage check (reserve notes on main slide 1)
+the fitted risks are too close together. The separate coverage check (reserve notes on “PDAC and study aims”)
 shows the resulting uncertainty still needs calibration (see Q-21).
 
 ### Q-06. Why is the training concordance difference positive (0.004) if the programs are identical?
@@ -269,4 +272,38 @@ the variational approximation are relevant to calibration, but the coverage chec
 not isolate their contributions. The study measured coverage for this generator and
 weight outside the submitted chapter
 ([November 4 study](../../docs/findings/2026-11-04-survival-weight-p2000-findings.md),
-main slide 1).
+“PDAC and study aims”).
+
+### Q-22. Why introduce ω instead of simply using a larger survival weight?
+
+**Suggested answer.** The proposal is a larger survival weight placed on a bounded scale that is
+normalized for the data size. Expression is weighted by $(1-\omega)/(NP)$, survival by $\omega/d$,
+and the prior term is scaled like expression, so $\omega=0$ is exactly EBMF. For these data
+$\omega=0.3$ corresponds to a survival weight of about 1,900 and $\omega=0.025$ to about 110,
+the break-even above which fitting training survival through low-variance directions outweighs
+describing expression. A PDAC fit at about 390 converged, and fits at 2,500 and above did not.
+DeSurv increases the influence of supervision by weighting its two losses in a similar way, and
+this adapts that idea to the Bayesian objective. The two safeguards (gene noise variances held at
+their unsupervised values, and updates kept only if the objective improves) are what should make
+larger $\omega$ usable. The slide's reserve notes give the derivation and the DeSurv comparison.
+
+### Q-23. A larger survival weight could fit the training survival times. How would you know it was not overfitting?
+
+**Suggested answer.** The number of programs $K$ and $\omega$ are chosen jointly by cross-validation
+on the training cohorts, using held-out concordance, and the external cohorts only score the
+frozen fits. We also track survival's share of loading precision, how far the loadings move from
+EBMF, expression reconstruction, false-active programs and calibration. A large weight on a weak
+signal can overfit, which is why the grid is dense near zero and why a fit that moves the loadings
+without improving held-out concordance would not be selected. Earlier fixed weights showed the
+failure: a few genes' noise variances shrank toward zero and the fit used them to separate training
+survival, which the first safeguard is meant to prevent.
+
+### Q-24. Why did survival have so little influence on the PDAC loadings at unit weight?
+
+**Suggested answer.** We attribute it mostly to a technical issue. The expression term sums over
+605,514 entries ($N\times P$ with 273 patients and 2,218 genes), while the survival term sums over
+139 events. The fitted Cox coefficients are also small because programs close to EBMF are only
+weakly prognostic, and survival's pull on a loading grows with the squared coefficient. The programs
+carry about 4 to 11 percent of the expression variance as well. Together these keep the loadings
+close to EBMF, with survival supplying only a small fraction of the loading precision. The
+small coefficients also reflect the data, since the current programs are weakly prognostic.
