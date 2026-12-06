@@ -386,6 +386,11 @@ yf_subset_posterior_state <- function(state,keep) {
 #'                 unweighted, with the survival term multiplied by w_S:
 #'                 A_F = A_gen + w_S A_surv, B_F = B_gen + w_S B_surv.
 #'                 w_S = 1 is the plain (equal-weight) Bayesian posterior.
+#' @param expr_weight Positive scalar power on the Gaussian expression likelihood
+#'                 (default 1). Non-unit weights require a canonical fit without
+#'                 cohort offsets or pruning. The L and F expression inputs and
+#'                 the monitored expression log likelihood use this weight.
+#'                 The point estimate of tau and all KL weights are unchanged.
 #' @param canonicalize logical (default FALSE). When TRUE (Workstream C, step
 #'                 C2), the survival predictor is the raw projection
 #'                 ZF = Y EF with every program rescaled to sd(Y EF_k) = 1 on
@@ -585,7 +590,15 @@ fit_ssbmf_yfb <- function(Y, time, status,
                            F_prior_by_group = TRUE,
                            trace_s16 = FALSE,
                            survival_weight_ramp = 0L,
-                           stable_convergence_window = 0L) {
+                           stable_convergence_window = 0L,
+                           expr_weight = 1) {
+
+  if (!is.numeric(expr_weight) || length(expr_weight) != 1L ||
+      !is.finite(expr_weight) || expr_weight <= 0)
+    stop("expr_weight must be a finite positive scalar.")
+  if (expr_weight != 1 &&
+      (!canonicalize || !is.null(cohort_id) || prune || prune_preserve_posterior))
+    stop("Non-unit expr_weight requires canonicalize = TRUE, no cohort offsets, and no pruning.")
 
   if (!is.logical(trace_s16) || length(trace_s16) != 1L || is.na(trace_s16))
     stop("trace_s16 must be TRUE or FALSE.")
@@ -1106,6 +1119,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
     # Reconstruction powers multiply both Gaussian precision and signal. Keep
     # Tau itself unweighted: its featurewise MLE is unchanged by positive powers.
     reconstruction_tau <- if (is.null(feature_weight)) Tau else Tau * feature_weight
+    if (expr_weight != 1) reconstruction_tau <- expr_weight * reconstruction_tau
     if (trace_supervision && !use_beta_cohort && beta_prior_mode == "shared") {
       trace_prior_before <- g_beta
       trace_x <- trace_s <- trace_A <- numeric(K)
@@ -1401,6 +1415,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
     Tau                  <- res_tau$Tau
     # Weight the full log-likelihood, including n log(τ)/2.
     res_tau$elbo_proxy <- yf_weighted_genomics(res_tau, feature_weight)
+    if (expr_weight != 1) res_tau$elbo_proxy <- expr_weight * res_tau$elbo_proxy
     history$elbo_proxy[iter] <- res_tau$elbo_proxy
     factor_pve_iter <- vapply(seq_len(K), function(k) {
       sum(EL[, k]^2) * sum(EF[, k]^2) / y_frob2
@@ -1435,7 +1450,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
       cohort_idx = if (use_beta_cohort) beta_cohort_idx else NULL
     )
     history$elbo_full[iter] <- if (canonicalize) {
-      # Same weighting as the updates: genomics + w_S * survival + KL terms; under the
+      # elbo_proxy already carries the expression weight. Under the
       # survival-block weight the beta KL is also multiplied by w_S
       res_tau$elbo_proxy + w_S * surv_elbo + sum(kl_L) + sum(kl_F) +
         (if (survival_block_weight) w_S else 1) * sum(kl_beta)
@@ -1509,7 +1524,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
       shares_s16 <- vapply(seq_len(K), function(k) {
         if (norms_s16[k] == 0) return(NA_real_)
         direction <- EF[, k] / norms_s16[k]
-        expression <- sum(EL2[, k]) * sum(Tau * direction^2)
+        expression <- expr_weight * sum(EL2[, k]) * sum(Tau * direction^2)
         survival <- w_S * EBeta2[k] * sum(cox_s16 * as.vector(projection_Y %*% direction)^2)
         if (expression + survival == 0) NA_real_ else survival / (expression + survival)
       }, numeric(1))
@@ -1617,6 +1632,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
     neg_kl           = kl_L + kl_F +           # per-program -KL terms (last iteration)
                        (if (survival_block_weight) w_S else 1) * kl_beta
   )
+  if (expr_weight != 1) result$expr_weight <- expr_weight
   if (trace_s16) {
     result$history$s16 <- do.call(rbind, history$s16[seq_len(history$n_iter)])
     result$CoxW <- cox_s16
