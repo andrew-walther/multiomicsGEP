@@ -13,13 +13,18 @@ preview before it goes into the deck.
 
 ### Done
 
+Completed work from the original phases (4 Dec to 6 Dec). The earlier phase-by-phase
+text is in git history (`2350b5e4` and before).
+
 | Item | Issue | Result | Where |
 |---|---|---|---|
-| EBMF rank under the same training CV | #10 | EBMF selects K = 5 (4/5 partitions repository fit, 3/5 flashier, averaged curve K = 5), the same as SSBMF. Flashier's own greedy rank is at least 50. | `docs/findings/2026-12-04-ebmf-rank-cv-findings.md` |
-| 12/4 progress-book chapter | – | Live, including the five-partition EBMF result | `docs/progress_book/chapters/2026-12-04.qmd` |
-| Deck and notebook commits on `main` | – | The lab-deck and Part III commits are on `origin/main` | git |
+| Original Phase 0: branch policy and moving work to `main` | – | Deck and notebook work goes on `main`, and the supervision branch holds experiments only (Andrew, 12/4). Local `main` was rebased onto `origin/main`. The lab-deck and Part III commits are on `origin/main`. Supervision code (11/28 screen) stays on `ssbmf/survival-supervision-yfb`. | git, memory note |
+| Original Phase 1: EBMF rank under the same training CV | #10 | EBMF selects K = 5 (4/5 partitions repository fit, 3/5 flashier, averaged curve K = 5), the same as SSBMF. Flashier's own greedy rank is at least 50. | `docs/findings/2026-12-04-ebmf-rank-cv-findings.md` |
+| Original Phase 2: 12/4 progress-book chapter | – | Live on the progress-book site, with the issue table, the EBMF rank result (five partitions) and the supervision diagnosis and candidate fixes. Reviewed before publishing. | `docs/progress_book/chapters/2026-12-04.qmd` |
 | Would a training-only refresh change the preprocessing choices? | #12 | No. In the 11/12 training-only redo every alternative had *lower* CV C than the incumbent: D2 screen −0.012, per-sample scaling −0.020, rank-z scaling −0.017. K was re-chosen on training data (7 → 5). No refit is needed, only a wording fix. | `training_cv_redo_2026-11-12/paired.csv` |
-| Draft reply to #10 and slide 51 text | #10 | Drafted, not posted | `docs/notes/2026-12-04-ebmf-rank-issue-reply-and-slide-draft.md` |
+| Draft reply to #10 and slide 51 text | #10 | Drafted, not posted |
+| Plan reorganized; Codex briefs written | – | This document and the briefs (12/6) | `docs/prompts/2026-12-05-prelim-codex-briefs.md` |
+| Candidate proposal slide, first preview | #11, #9 | Rendered for review, not in the deck | `bios-dissertation/slides/prelim/draft/preview/proposal_preview.{qmd,png}` (git-ignored) | `docs/notes/2026-12-04-ebmf-rank-issue-reply-and-slide-draft.md` |
 
 ### Before Monday 1pm (top priority, in order)
 
@@ -121,10 +126,10 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
   expression and d for the Cox partial likelihood, which sums over deaths. This makes ω
   mean the same thing for any N and P. DeSurv divides the same way: by ‖X‖², which is
   about NP for standardized data, and by the number of events.
-- **N or d (decision for Andrew).** The advisors said N. d matches the Cox sum and
-  DeSurv, which keeps ω comparable to Amber's α. The two differ by a constant
-  (N/d = 1.96 here), and ω is tuned by CV, so both give the same family of fits with
-  ω relabeled. Recommendation: d in the formula, with a note that N works too.
+- **d, not N (decided 12/6).** The Cox partial likelihood sums over the d deaths, so
+  dividing by d averages it, as DeSurv does. Dividing by N is noted as an alternative.
+  It differs by a constant (N/d = 1.96 here) that CV absorbs. DeSurv uses N only through
+  ‖X‖² on the expression side.
 - **KL terms (Andrew's question).** They involve only q and the priors, not the
   likelihood, so their form does not change. This matches the advisors' reading of
   equation 6. But the *scale* of the likelihood terms relative to the KL terms decides
@@ -141,8 +146,14 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
     weighted, as in the advisors' form. This needs a new expression-weight argument in
     the L, F and τ updates. It differs from the first choice only by priors that are
     1/(1 − ω) times stronger (1.4× at ω = 0.3).
-  The overnight experiment uses the first choice. The second is the full implementation
-  after the prelim.
+  **Decided 12/6: c = NP**, so expression is weighted by (1 − ω) and survival by
+  ω · NP/d, as on the slide. ω is bounded in [0, 1] either way, and both choices make
+  the same ratio, so both apply to any dataset. The difference is that c = NP weights
+  both terms explicitly. It needs one opt-in expression-weight argument that multiplies
+  the expression precision and mean contributions in the L and F updates. If τ is a
+  point estimate without a prior, its update does not change. Brief B adds it with
+  tests, and keeps the w_S-only form as a cross-check. ω = 1 is excluded, because with
+  no expression term the factors are not identified.
 
 ω on the w_S scale (d normalization; N normalization gives half of these values):
 
@@ -162,6 +173,20 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
   change at small ω, and separation and non-convergence at large ω. Amber's α is not
   directly comparable to ω, because DeSurv's steps also rescale the survival gradient
   and its loadings are nonnegative with a common noise level.
+- **What DeSurv does differently, and what each difference prevents** (11/20 findings,
+  DeSurv source):
+
+| DeSurv | SSBMF now | Consequence for SSBMF | Proposed counterpart |
+|---|---|---|---|
+| Both losses normalized (‖X‖², events) and weighted (1 − α), α | w_S on survival only, unnormalized | Survival is about 10⁻⁶ of precision at w_S = 1 | ω objective (Section 3.2) |
+| Point estimates, no priors | Variational posterior with empirical-Bayes priors and KL terms | Down-scaling the likelihood lets priors empty the loadings | overall constant c = NP |
+| Survival gradient rescaled to α × the reconstruction gradient, independent of β's size | Survival's pull on F is proportional to E[β] and E[β²] | F and β hold each other near EBMF | later candidate: β-decoupled step |
+| One common, fixed noise level | Per-gene τ_j | τ_j collapses on a few genes at large weights | common or fixed τ |
+| Nonnegative, unit-norm loadings on rank-transformed data | Signed loadings on z-scored data, p > n | Survival fit through low-variance gene contrasts | survival limited to the top-r expression PCs (or a nonnegative prior) |
+| Bounded multiplicative steps with backtracking, accepted only if the loss falls | Closed-form updates that stop ascending at large w_S | Non-convergence | guarded (monotone) updates |
+| α, k, λ by Bayesian optimization of CV C, with warm starts | w_S grid by CV partial likelihood | – | joint (K, ω) CV |
+
+  DeSurv's results may owe as much to these constraints as to α itself (11/20 findings).
 - **So the proposal is the weighted objective plus fitting safeguards that target the
   observed failure:**
   1. **One common noise precision τ, or τ fixed at the EBMF values.** This removes the
@@ -177,7 +202,8 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
 
 ### 3.4 Choosing the weight and the rank
 
-- **Joint training CV over (K, ω)**, with ω ∈ {0, 0.03, 0.1, 0.2, 0.3, 0.4, 0.5} and
+- **Joint training CV over (K, ω)**, over the full range ω ∈ {0, 0.01, 0.03, 0.1, 0.2,
+  0.3, 0.5, 0.7, 0.9} (fine near 0, where earlier fits changed most) and
   K ∈ {3, …, 7}. ω's bounded range makes the grid easy to specify. External cohorts are
   scored only after the final choice.
 - **Later:** a prior on ω (or w_S), so the data choose the balance.
@@ -187,13 +213,20 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
 1. **Engagement:** survival's share of the loading precision rises well above parts per
    million.
 2. **Movement:** the loadings differ from EBMF (matched |r| well below 0.99).
-3. **Generalization:** held-out C in training CV is not worse, and the simulation
-   recovery / false-active / convergence gate passes.
+3. **Concordance:** track training C and held-out (validation-fold) C. Then the
+   simulation recovery / false-active / convergence gate decides adoption.
 
 Movement without generalization means overfitting, which is what the large-w_S fits
 did. So layers 1–2 are the first signs of success, and layer 3 decides adoption.
 
 ### 3.6 Proposed slide (draft text for A4)
+
+First preview, rendered 12/6:
+`bios-dissertation/slides/prelim/draft/preview/proposal_preview.png` (source `.qmd`
+beside it). It has the equation across the top, the notation line, three cards (why
+survival is weak, safeguards as in DeSurv, choosing and checking ω), and a note that the
+objective is multiplied by NP in fitting. The text below is the earlier draft, kept for
+reference.
 
 **Title:** Proposed fix: weight and scale the expression and survival terms, then choose
 the weight by cross-validation
@@ -244,7 +277,7 @@ in the main checkout once Brief A is done. No worktree is used.
    `survival_block_weight` choice (whether KL(q(β)) is also weighted). Claude (Opus)
    reviews the note before any fit.
 2. **B1, register** the screen in `docs/plans/` and the attempts log.
-3. **B2, full-data fits at K = 5.** ω ∈ {0, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5},
+3. **B2, full-data fits at K = 5**, with the c = NP form (new opt-in expression weight) and the w_S-only form as a check. ω ∈ {0, 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9},
    crossed with τ estimated per gene versus τ fixed at the ω = 0 values. For each fit,
    report:
    - convergence and the objective trace
@@ -280,7 +313,8 @@ It is labeled preliminary (training data only, simulation gate not yet run).
 | 12/6 | Every slide change is previewed and approved before insertion. Edits go into the bios-dissertation deck directly. Brief A runs before Brief B, one at a time. |
 | 12/6 | #12 wording: "All settings of the final model were selected by cross-validation in the training cohorts." |
 | 12/6 | #15 overlap waits for the M-modality work. |
-| open | N or d in the Cox normalization (recommendation: d). The proposal slide's final text. |
+| 12/6 | Cox term divided by d (deaths), with N as a noted alternative. Overall constant c = NP, so expression has weight (1 − ω) and survival ω · NP/d. ω grid covers the full range. Success signs: rising survival share, loadings less similar to EBMF, training and held-out C tracked. |
+| open | Final text of the proposal slide (preview under review). |
 
 ## 6. Issue index
 

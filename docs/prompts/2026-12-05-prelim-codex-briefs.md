@@ -83,9 +83,11 @@ is clean.
 
 **A4. New proposal slide after slide 52.**
 - **Only start after Andrew confirms the content in plan Section 3.6.**
-- Build it from Section 3.6: two columns, the ELBO_ω equation centered (MathJax), short
-  cues, notes and Questions as listed there.
+- Start from the reviewed preview
+  `bios-dissertation/slides/prelim/draft/preview/proposal_preview.qmd`, plus any edits
+  Andrew gives. Insert that slide, with its notes, after slide 52.
 - Keep the text short. Let the equation and its notation carry the slide (issue #7).
+  Set its footer part to match the neighboring slide.
 
 **A5. Move slides 53–57 to backup, and revise slides 58 and 60.**
 - Move the five real-data result slides, with their notes and unchanged, to the start
@@ -162,6 +164,16 @@ convergence gate governs adoption. This screen does not adopt anything.
 
 **Stop after B0 and report.** Claude reviews the note before any fit.
 
+**B0b. Opt-in expression weight (after the B0 review).** Add an argument to
+`fit_ssbmf_yfb()` (for example `expr_weight`, default 1, which leaves the fit unchanged)
+that multiplies the expression precision and mean contributions in the L and F updates,
+as derived in B0. Write tests first:
+- the default reproduces the current fit exactly
+- expr_weight = 1 with w_S = 0 reproduces EBMF
+- the c = NP form at ω reproduces the hand-computed update on a tiny problem
+
+Run `Rscript tests/run_tests.R`. All tests must pass.
+
 **B1. Register** `docs/plans/2026-12-06-omega-weight-screen-plan.md`, with a README row
 and an attempts-log line. It records:
 - the mapping and the grids
@@ -172,11 +184,13 @@ and an attempts-log line. It records:
 
 **B2. Full-data fits at K = 5** on the 273 training patients
 (`data/training_cv_redo_inputs_2026-11-12.rds`, D4 per-cohort z-scored input).
-- **Grid:** ω ∈ {0, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5}, crossed with τ per gene
-  (default) versus τ fixed at the ω = 0 fit's values.
+- **Grid:** ω ∈ {0, 0.01, 0.03, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9}. The primary form is
+  c = NP: expr_weight = 1 − ω and w_S = ω · NP/d, with d = 139 deaths. Cross it with τ
+  per gene (default) versus τ fixed at the ω = 0 fit's values. Also run the w_S-only form
+  (expr_weight = 1, w_S = ω/(1 − ω) · NP/d) at ω = 0.1 and 0.3 as a check.
 - **Settings:** `canonicalize = TRUE`, point-Laplace priors, no pruning, max_iter 300,
   and the existing guarded updates if they apply. Read the code for the argument names.
-  Add no new model code in this screen.
+  Add no new model code beyond B0b.
 - **Report for each fit:**
   - convergence
   - the objective trace
