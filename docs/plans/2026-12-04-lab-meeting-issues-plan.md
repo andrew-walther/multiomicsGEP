@@ -380,7 +380,7 @@ It is labeled preliminary (training data only, simulation gate not yet run).
 - 2026-12-06 night, results (both branches unmerged, code not yet independently reviewed):
   - `ssbmf/omega-weight` (Brief B): the weight works through ω = 0.09. Survival's directional share rises from 0.44% to 28%, matched |r| with EBMF falls to 0.87, and reconstruction RMSE rises 0.753 → 0.759. All fits separate (training C = 1) at ω ≥ 0.10. Best held-out C is 0.658 at K = 5, ω = 0.05, against 0.644 for the two-step reference (+0.014, SE 0.008). No weight met the results-slide criteria.
   - `ssbmf/omega-separation`: survival-block weighting and a tighter β slab did not move the cliff. At ω = 0.08, survival-block weighting reached |r| 0.68 but lost held-out C, with only 1/5 folds converged.
-- 2026-12-07 morning: Andrew runs the top-r survival screen (`ssbmf/omega-topr`, the Codex prompt given in the session) to test whether limiting the Cox term to the leading expression directions removes the cliff. Then a preliminary-results slide goes after the proposal slide, previewed first and labeled preliminary and training-only. Advisors encouraged showing preliminary results that move in the right direction.
+- 2026-12-07 morning: Andrew runs the top-r survival screen (`ssbmf/omega-topr`, Brief D in `docs/prompts/2026-12-05-prelim-codex-briefs.md`) to test whether limiting the Cox term to the leading expression directions removes the cliff. Then a preliminary-results slide goes after the proposal slide, previewed first and labeled preliminary and training-only. Advisors encouraged showing preliminary results that move in the right direction.
 
 ## 6. Issue index
 

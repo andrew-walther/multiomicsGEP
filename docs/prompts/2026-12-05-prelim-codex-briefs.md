@@ -267,3 +267,19 @@ Do not merge it.
 - Preview a slide after the proposal slide, titled "Preliminary: …", with the note
   "training data only, simulation gate not yet run". Use the Brief A preview protocol.
 - No external-cohort results.
+
+---
+
+## Brief D: top-r survival screen (12/7 morning, paste as written)
+
+```text
+New registered screen in the same worktree (../multiomicsGEP-omega-weight). Cut branch ssbmf/omega-topr from ssbmf/omega-weight. Same rules: training cohorts only, patient-level fits under ignored data/, no external cohorts, do not merge.
+
+Motivation: docs/findings/2026-12-07-omega-separation-screen-findings.md shows that restraining β does not move the separation cliff at ω ≈ 0.10, which suggests separation runs through low-variance gene directions in the scores (p > n), not through β's size.
+
+1. Add an opt-in argument survival_rank = NULL to fit_ssbmf_yfb(). When set to r, compute the rank-r SVD of the training Y (Y = U D Vᵀ) and use Y_r = Y V_r V_rᵀ in place of Y in every survival term: the Cox score η = Y_r F β, the survival contributions to the F and β updates, and the Cox term of the objective trace. The expression term keeps the full Y. Store V_r in the fit. For held-out scoring, use η_test = Y_test V_r V_rᵀ F β with the training V_r. Derive the changed F and β survival terms in a short addendum to the omega-weight derivation note, and extend the numeric check to cover survival_rank.
+2. Tests first: survival_rank = NULL reproduces the current fit exactly; survival_rank = min(N, P) reproduces the same fit as NULL to numerical tolerance; with survival_rank = r, η lies in the span of Y V_r; held-out scoring uses the training V_r. Run tests/run_tests.R, which must pass.
+3. Register docs/plans/2026-12-07-omega-topr-screen-plan.md (README row, attempts-log line) before fitting. Grid at K = 5, estimated τ, the B2 settings: r ∈ {10, 25, 50} × ω ∈ {0.05, 0.08, 0.10, 0.15, 0.20, 0.30}. Report the B2 metrics: convergence, objective drops, training C, directional share, min matched |r|, E[β], SD(β), reconstruction RMSE.
+4. Joint CV over K ∈ {3,…,7}, seed-2026 folds, two-step reference, for fits that converge with training C < 1 and min |r| < 0.95. Recompute V_r on each fold's training rows. Non-converged folds stay in the denominators.
+5. Findings note docs/findings/2026-12-07-omega-topr-screen-findings.md with a literal layered verdict. Commit and push the branch.
+```
