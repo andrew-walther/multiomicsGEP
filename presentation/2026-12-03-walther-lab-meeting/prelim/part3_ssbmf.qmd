@@ -574,6 +574,8 @@ $$
 
 - **Question: other safeguards.** If these are not enough, the next candidates are letting survival act only through the leading expression directions, rescaling the survival step as DeSurv does, and nonnegative loadings. The leading-directions idea comes from supervised principal components and partial factor models. DeSurv blocks low-variance gene contrasts through nonnegativity instead.
 
+- **Question: which objective the safeguard checks.** The objective the fit already computes, which uses the quadratic approximation for the Cox term, so it can differ slightly from the exact partial likelihood. The check applies to each update. The full ELBO can still move slightly between sweeps, because the expansion point and the priors are refit each sweep.
+
 - **Question: technical or biological.** Mostly technical, meaning the relative size of the two likelihoods and the weight on survival. The small coefficients also reflect the data, since the current programs are only weakly prognostic.
 :::
 
