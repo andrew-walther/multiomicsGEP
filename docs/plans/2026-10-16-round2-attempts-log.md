@@ -3148,3 +3148,7 @@ CSV sources and exact document text are in the final section of
 `docs/findings/2026-11-12-methylation-single-modality-findings.md`. K = 5 aggregate
 outputs are under `results/multimodal_real/outputs/methylation_single_modality_2026-11-12/K05/`,
 including `factor_characterization/`. Patient-level K = 5 data remain ignored.
+
+## 2026-12-06 normalized survival-weight screen
+
+Registered in [the training-data screen plan](2026-12-06-omega-weight-screen-plan.md). The rank-5 sweep compares estimated and fixed gene precisions, followed by fold-specific training CV over eligible weights. A relative objective decrease above tolerance invalidates convergence. The simulation adoption gate remains in force.
