@@ -207,6 +207,15 @@ as derived in B0. Write tests first:
 
 Run `Rscript tests/run_tests.R`. All tests must pass.
 
+**B0c. Opt-in fixed τ (decided 2026-12-06).** The canonical fitter had no fixed-τ
+option. Add `tau_fixed = FALSE` and `tau_init = NULL` to `fit_ssbmf_yfb()`. When
+`tau_fixed = TRUE`, skip the τ update, keep `Tau = tau_init`, and compute the expression
+term of the objective trace at that τ (times `expr_weight`). Stop with an error unless
+`tau_init` is a positive vector of length P. Tests first: the default reproduces the
+current fit exactly, and Tau equals `tau_init` at every iteration. Guarded updates are
+not implemented. Instead, every B2 and B3 fit records the iterations in which the
+objective fell by more than the tolerance, and a falling trace counts as non-converged.
+
 **B1. Register** `docs/plans/2026-12-06-omega-weight-screen-plan.md`, with a README row
 and an attempts-log line. It records:
 - the mapping and the grids

@@ -360,6 +360,7 @@ It is labeled preliminary (training data only, simulation gate not yet run).
 | 12/6 | #15 overlap waits for the M-modality work. |
 | 12/6 | Cox term divided by d (deaths), with N as a noted alternative. Overall constant c = NP, so expression has weight (1 − ω) and survival ω · NP/d. ω grid covers the full range. Success signs: rising survival share, loadings less similar to EBMF, training and held-out C tracked. |
 | open | Final text of the proposal slide (preview under review). |
+- 2026-12-06: Brief B runs in its own worktree, with the ignored result caches copied in. The canonical fitter gets an opt-in fixed τ (B0c). Guarded updates are not implemented for this screen. A falling objective trace counts as non-convergence instead.
 
 ## 6. Issue index
 
