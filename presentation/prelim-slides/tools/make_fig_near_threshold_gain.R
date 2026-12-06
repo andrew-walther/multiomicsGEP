@@ -247,6 +247,54 @@ faint_plot <- ggplot(faint_loading, aes(x, abs_r, colour = method)) +
         axis.title.y = element_text(size = 16),
         panel.grid.major.x = element_blank())
 
+# Faintest program: distribution variants (violin and box) ----
+## Same data, checks, 0.7 line, median marks and recovery counts as faint_plot.
+## Each method's distribution of the 10 datasets sits at the same x offsets as
+## its jittered points, so only the summary layer differs between the three figures.
+faint_group <- interaction(faint_loading$x, faint_loading$method)
+faint_variant_base <- function() {
+  ggplot(faint_loading, aes(x, abs_r, colour = method, fill = method)) +
+    annotate("rect", xmin = 2.5, xmax = 4.5, ymin = 0, ymax = 1.1,
+             fill = "#E4F1FA", colour = NA) +
+    geom_hline(yintercept = 0.7, linetype = "dashed", colour = "#777777") +
+    annotate("text", x = 0.55, y = 0.735, label = "Recovery requires |r| \u2265 0.7",
+             hjust = 0, vjust = 0, size = 5, colour = "#555555")
+}
+faint_variant_top <- function(p) {
+  p +
+    geom_point(position = position_jitter(width = 0.05, height = 0, seed = 1),
+               alpha = 0.7, size = 2.2, show.legend = FALSE) +
+    # median mark: a short horizontal bar across each distribution
+    geom_errorbar(data = faint_med,
+                  aes(x = x, ymin = abs_r, ymax = abs_r, colour = method),
+                  width = 0.26, linewidth = 1.4, inherit.aes = FALSE,
+                  show.legend = FALSE) +
+    geom_text(data = faint_cells, aes(x, 1.04, label = counts), inherit.aes = FALSE,
+              size = 5.2, lineheight = 0.95, colour = "#13294B", fontface = "bold") +
+    scale_x_continuous(breaks = 1:4, labels = sprintf("%s\ntrue-risk C %.2f", panel_labels, oracle),
+                       limits = c(0.5, 4.5), expand = c(0, 0)) +
+    scale_y_continuous(limits = c(0, 1.1), breaks = seq(0, 1, 0.2)) +
+    scale_colour_manual(values = c("SSBMF" = "#34688D", "EBMF" = "#B45C32")) +
+    scale_fill_manual(values = c("SSBMF" = "#34688D", "EBMF" = "#B45C32")) +
+    labs(x = NULL, y = "Absolute correlation with\nplanted loadings", colour = NULL, fill = NULL) +
+    plot_theme +
+    guides(colour = guide_legend(override.aes = list(alpha = 1)), fill = "none") +
+    theme(legend.position = "bottom", legend.text = element_text(size = 16),
+          axis.text.x = element_text(size = 15),
+          axis.title.y = element_text(size = 16),
+          panel.grid.major.x = element_blank())
+}
+faint_violin <- faint_variant_top(
+  faint_variant_base() +
+    geom_violin(aes(group = faint_group), width = 0.32, alpha = 0.25,
+                linewidth = 0.7, scale = "width", trim = TRUE)
+)
+faint_box <- faint_variant_top(
+  faint_variant_base() +
+    geom_boxplot(aes(group = faint_group), width = 0.28, alpha = 0.25,
+                 outlier.shape = NA, linewidth = 0.7)
+)
+
 # Recovery in the same paired datasets ----
 # The printed counts are joint and two-step recoveries among the same ten runs.
 cell$setting_name <- factor(panel_labels[cell$setting], levels = panel_labels)
@@ -299,6 +347,15 @@ for (extension in c("pdf", "png")) {
   ggsave(file.path(out_dir, paste0("rashid_near_threshold_loading_r.", extension)), loading_plot, device = device, width = 14, height = 6, dpi = 190)
   faint_file <- file.path(out_dir, paste0("rashid_faint_recovery_loading.", extension))
   ggsave(faint_file, faint_plot, device = device, width = 12.5, height = 5.4, dpi = 190)
+  if (extension == "png") {
+    # Variants for choosing a presentation; the main slide still uses faint_file.
+    violin_file <- file.path(out_dir, "rashid_faint_recovery_loading_violin.png")
+    box_file <- file.path(out_dir, "rashid_faint_recovery_loading_box.png")
+    ggsave(violin_file, faint_violin, device = device, width = 12.5, height = 5.4, dpi = 190)
+    ggsave(box_file, faint_box, device = device, width = 12.5, height = 5.4, dpi = 190)
+    stopifnot("Variant export failed" = all(file.size(c(violin_file, box_file)) > 0))
+    cat("Wrote", basename(violin_file), basename(box_file), "\n")
+  }
   files <- c(gain_file, scatter_file, recovery_file, faint_file)
   stopifnot("Figure export failed" = all(file.size(files) > 0))
   cat("Wrote", basename(files), "\n")
