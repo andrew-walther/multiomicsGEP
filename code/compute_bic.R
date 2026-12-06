@@ -172,7 +172,9 @@ compute_joint_ll_bic <- function(fit, Y, time, status, strata = NULL,
   }
 
   # ---- Survival term: recomputed post-hoc at the returned EF/EBeta -------
-  ZF <- Y %*% sweep(fit$EF, 2, fit$EF_norms, "/")
+  EF_norm <- sweep(fit$EF, 2, fit$EF_norms, "/")
+  V <- fit$survival_basis
+  ZF <- if (is.null(V)) Y %*% EF_norm else (Y %*% V) %*% crossprod(V, EF_norm)
   if (use_beta_cohort) {
     if (length(fit$beta_cohort_id) != n)
       stop("fit$beta_cohort_id length does not match nrow(Y) -- compute_joint_ll_bic() ",

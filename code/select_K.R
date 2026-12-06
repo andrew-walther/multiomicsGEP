@@ -396,7 +396,8 @@ select_K_cv <- function(Y, time, status,
                                   fit$EF, fit$EBeta,
                                   EF_norms = fit$EF_norms,
                                   projection_center = fit$projection_center,
-                                  projection_strata = if (is.matrix(fit$projection_center)) strata_test)
+                                  projection_strata = if (is.matrix(fit$projection_center)) strata_test,
+                                  survival_basis = fit$survival_basis)
       }
 
       cindex <- tryCatch({

@@ -392,6 +392,11 @@ yf_subset_posterior_state <- function(state,keep) {
 #'                 unweighted, with the survival term multiplied by w_S:
 #'                 A_F = A_gen + w_S A_surv, B_F = B_gen + w_S B_surv.
 #'                 w_S = 1 is the plain (equal-weight) Bayesian posterior.
+#' @param survival_rank NULL to use the full Cox design, or a positive integer
+#'                 at most min(nrow(Y), ncol(Y)). The Cox design is projected
+#'                 onto the leading right singular vectors of training Y.
+#'                 The expression likelihood still uses all of Y. Pass the
+#'                 returned survival_basis to predict_ssbmf_yfb() for scoring.
 #' @param tau_fixed Logical. Hold the gene noise precisions fixed at tau_init
 #'                 throughout the fit (default FALSE).
 #' @param tau_init Optional positive length-p vector of starting noise precisions.
@@ -604,7 +609,8 @@ fit_ssbmf_yfb <- function(Y, time, status,
                            stable_convergence_window = 0L,
                            expr_weight = 1,
                            tau_fixed = FALSE,
-                           tau_init = NULL) {
+                           tau_init = NULL,
+                           survival_rank = NULL) {
 
   if (!is.numeric(expr_weight) || length(expr_weight) != 1L ||
       !is.finite(expr_weight) || expr_weight <= 0)
@@ -709,6 +715,19 @@ fit_ssbmf_yfb <- function(Y, time, status,
     projection_center <- rowsum(Y, stratum) / as.vector(table(stratum))
     rownames(projection_center) <- levels(stratum)
     projection_Y <- Y - projection_center[as.integer(stratum), , drop = FALSE]
+  }
+  survival_basis <- NULL
+  if (!is.null(survival_rank)) {
+    max_rank <- min(n, p)
+    if (!is.numeric(survival_rank) || length(survival_rank) != 1L ||
+        !is.null(dim(survival_rank)) || !is.finite(survival_rank) ||
+        survival_rank != floor(survival_rank) || survival_rank < 1L ||
+        survival_rank > max_rank)
+      stop("survival_rank must be an integer from 1 to min(nrow(Y), ncol(Y)).")
+    survival_basis <- svd(Y, nu = 0L, nv = survival_rank)$v
+    # Training rows and their centers already lie in the full thin row space.
+    if (survival_rank < max_rank)
+      projection_Y <- tcrossprod(projection_Y %*% survival_basis, survival_basis)
   }
   if(!is.logical(prune_preserve_posterior) || length(prune_preserve_posterior)!=1L ||
      is.na(prune_preserve_posterior))stop("prune_preserve_posterior must be TRUE or FALSE.")
@@ -950,10 +969,19 @@ fit_ssbmf_yfb <- function(Y, time, status,
   if (init_supervised && init_method != "custom") {
     # C3: program K starts along the null-model Cox score direction Y'u0
     u0 <- calc_cox_taylor_yf(rep(0, n), time, status, strata = strata_id)$u
-    d  <- as.vector(crossprod(Y_for_svd, u0))
-    EF[, K] <- d
-    R_K <- Y_for_svd - EL[, -K, drop = FALSE] %*% t(EF[, -K, drop = FALSE])
-    EL[, K] <- as.vector(R_K %*% d) / sum(d^2)
+    d <- as.vector(crossprod(Y_for_svd, u0))
+    min_norm2 <- -Inf
+    if (!is.null(survival_basis) && survival_rank < min(n, p)) {
+      min_norm2 <- .Machine$double.eps * sum(d^2)
+      d <- drop(survival_basis %*% crossprod(survival_basis, d))
+    }
+    norm2 <- sum(d^2)
+    # Keep the expression start if the selected subspace has no Cox gradient.
+    if (norm2 > min_norm2) {
+      EF[, K] <- d
+      R_K <- Y_for_svd - EL[, -K, drop = FALSE] %*% t(EF[, -K, drop = FALSE])
+      EL[, K] <- as.vector(R_K %*% d) / norm2
+    }
   }
 
   EL2 <- if(is.null(posterior_init)) EL^2 else posterior_init$EL2
@@ -961,8 +989,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
 
   if (canonicalize && is.null(posterior_init)) {
     # Start every program at sd(Y EF_k) = 1 so beta starts on its final scale.
-    # Standardize the scores the Cox model uses (projection_Y is Y unless
-    # center_projection; centering changes the SD only through strata)
+    # Standardize the scores in the training Cox design.
     cz <- canonicalize_yf_factors(projection_Y, EL, EL2, EF, EF2, rep(0, K), rep(0, K), K)
     EL <- cz$EL; EL2 <- cz$EL2; EF <- cz$EF; EF2 <- cz$EF2
   }
@@ -988,7 +1015,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
     # epsilon on the CAVI scale — so the warm-start has no effect.
     EF_norms_ws  <- sqrt(colSums(EF^2) + 1e-10)
     EF_norm_ws   <- sweep(EF, 2, EF_norms_ws, "/")
-    ZF_init <- Y %*% EF_norm_ws                      # n × K, normalized scale
+    ZF_init <- (if (is.null(survival_basis)) Y else projection_Y) %*% EF_norm_ws                      # n × K, normalized scale
     df_cox <- as.data.frame(ZF_init)
     colnames(df_cox) <- paste0("L", 1:K)
     df_cox$time   <- time
@@ -1042,7 +1069,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
       # EBeta to zero via spike-and-slab shrinkage.
       EF_norms_b <- sqrt(colSums(EF^2) + 1e-10)
       EF_norm_b  <- sweep(EF, 2, EF_norms_b, "/")
-      ZF_b     <- Y %*% EF_norm_b
+      ZF_b     <- (if (is.null(survival_basis)) Y else projection_Y) %*% EF_norm_b
       if (use_beta_cohort) {
         eta_b    <- rowSums(ZF_b * t(EBeta)[beta_cohort_idx, , drop = FALSE])
         taylor_b <- calc_cox_taylor_yf(eta_b, time, status, strata = strata_id)
@@ -1191,10 +1218,10 @@ fit_ssbmf_yfb <- function(Y, time, status,
     taylor <- calc_cox_taylor_yf(eta, time, status, strata = strata_id)
     z      <- eta + taylor$u / taylor$w    # working response z_i
     w      <- taylor$w                     # W_{ii} diagonal Hessian weights
-    survival_Y <- if(profile_cox_intercept)profile_cox_center(Y,w) else projection_Y
+    survival_Y <- if(profile_cox_intercept)profile_cox_center(projection_Y,w) else projection_Y
     if(profile_cox_intercept)
       z <- profile_cox_center(eta,w) + taylor$u/w
-    YtWY_diag <- as.vector(t(Y^2) %*% w)  # p-vector: diag(Y'diag(w)Y)
+    if (!canonicalize) YtWY_diag <- as.vector(t(survival_Y^2) %*% w)
 
     history$rmse[iter] <- sqrt(mean((Y - EL_aug %*% t(EF_aug))^2))
 
@@ -1342,7 +1369,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
                       B_surv = if (w_S > 0) (upd$details$B - B_gen) / w_S else 0 * B_gen)
       } else if (!freeze_F) {
         R_k        <- compute_R_k(Y, EL_aug, EF_aug, k)
-        YtWz_no_k  <- as.vector(t(Y) %*% (w * z_no_k))  # p-vector
+        YtWz_no_k  <- as.vector(t(survival_Y) %*% (w * z_no_k))  # p-vector
         # EBeta[k]/EBeta2[k] on a K x C_beta cohort-beta matrix would index the
         # wrong (flattened) element, not error -- harmless ONLY because
         # alpha_F > 0 with beta_cohort_id is rejected at the top of this
@@ -1660,6 +1687,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
   )
   if (expr_weight != 1) result$expr_weight <- expr_weight
   if (tau_fixed) result$tau_fixed <- TRUE
+  if (!is.null(survival_basis)) result$survival_basis <- survival_basis
   if (trace_s16) {
     result$history$s16 <- do.call(rbind, history$s16[seq_len(history$n_iter)])
     result$CoxW <- cox_s16

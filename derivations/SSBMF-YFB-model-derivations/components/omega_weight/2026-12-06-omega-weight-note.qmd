@@ -187,3 +187,44 @@ near 1 indicate possible separation.
 - [DeSurv source](https://github.com/rashidlab/DeSurv/blob/main/src/functions.cpp).
 - Base revision 340c6d9e of the canonical fitter and sequential loading and
   coefficient updates.
+
+## Addendum: Rank-restricted Cox design
+
+For the training SVD $Y=UDV^\top$, let $X=YV_rV_r^\top=U_rD_rV_r^\top$.
+The survival predictor is $\eta=XF\beta$. The expression likelihood
+continues to use $Y$, and the KL weights are the same as above.
+
+**Gene loadings $F$.** Write the program score as
+$Z_{ik}=x_{ij}f_{jk}+\sum_{h\ne j}x_{ih}f_{hk}$. Expanding the expected
+diagonal Cox quadratic in $f_{jk}$ gives
+$$
+\begin{aligned}
+ A_{\mathrm{surv}} &= E[\beta_k^2]\sum_i u_i x_{ij}^2,\\
+ B_{\mathrm{surv}} &= \sum_i u_i x_{ij}
+ \left\{\bar\beta_k z_i^{-k} -
+ E[\beta_k^2]\sum_{h\ne j}x_{ih}\bar f_{hk}\right\}.
+\end{aligned}
+$$
+The working response and the offset from other programs use $X$.
+The two expression terms $A_{\mathrm{gen}}$ and $B_{\mathrm{gen}}$
+still use the full reconstruction and its residuals.
+
+**Coefficients $\beta$.** For mean-field $q(F)$,
+$\bar Z_{ik}=\sum_j x_{ij}\bar f_{jk}$ and
+$E[Z_{ik}^2]=\bar Z_{ik}^2+\sum_j x_{ij}^2\mathrm{Var}(f_{jk})$.
+Taking the expectation of the working quadratic gives
+$A_{\beta,k}=w_S\sum_i u_i E[Z_{ik}^2]$ and
+$B_{\beta,k}=w_S\sum_i u_i z_i^{-k}\bar Z_{ik}$.
+The Cox objective trace uses these same projected score moments and
+re-expands at $X\bar F\bar\beta$. The companion numeric check directly
+optimizes all four coordinates with a rank-one Cox design and the full
+expression matrix.
+
+With a common $\beta$ and uncentered design, training risk scores lie in
+the span of $YV_r$. Held-out scores are
+$Y_{\mathrm{test}}V_rV_r^\top\bar F\bar\beta$ using the basis from the
+training rows of that fold. If the fit centers the Cox design, subtract
+its training center from the corresponding rows before either projection.
+At full thin rank the uncentered training design equals
+$Y$. For $P>N$, the held-out design can still change because held-out rows
+can have components outside the training row space.

@@ -294,7 +294,8 @@ cv_survival_loglik <- function(Y, time, status, K,
     eta_train <- predict_ssbmf_yfb(
       Y[train_idx, , drop = FALSE], fit$EF, EBeta_score, EF_norms = fit$EF_norms,
       cohort_id_test = if (within_cohort) beta_cohort_id[train_idx],
-      projection_center = center, projection_strata = if (is.matrix(center)) strata_train
+      projection_center = center, projection_strata = if (is.matrix(center)) strata_train,
+      survival_basis = fit$survival_basis
     )$risk_scores
     c_train <- tryCatch({
       outcome <- survival::Surv(time[train_idx], status[train_idx])
@@ -309,7 +310,8 @@ cv_survival_loglik <- function(Y, time, status, K,
     pred <- predict_ssbmf_yfb(
       Y[test_idx, , drop = FALSE], fit$EF, EBeta_score, EF_norms = fit$EF_norms,
       cohort_id_test = if (within_cohort) beta_cohort_id[test_idx],
-      projection_center = center, projection_strata = if (is.matrix(center)) strata_test
+      projection_center = center, projection_strata = if (is.matrix(center)) strata_test,
+      survival_basis = fit$survival_basis
     )
     surv <- calc_cox_taylor_yf(pred$risk_scores, time[test_idx], status[test_idx],
                               strata = strata_test)

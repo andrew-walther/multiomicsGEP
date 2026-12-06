@@ -63,6 +63,10 @@
 #'                 seen in training can be scored with any fixed center vector,
 #'                 e.g. its own column means, without changing its ranking.
 #'
+#' @param survival_basis NULL for a full-design fit, or the training fit's
+#'                 p x r right singular vector matrix. Supply all training
+#'                 genes in their original order when using this basis.
+#'
 #' @return Named list:
 #'   $ZF_test      n_test × K matrix of normalized projection scores
 #'   $risk_scores  n_test-vector of Cox linear predictor values
@@ -83,7 +87,8 @@
 #' # pred <- predict_ssbmf_yfb(Y_ext, res$EF, res$EBeta, res$EF_norms,
 #' #                            projection_center = rep(0, ncol(Y_ext)))
 predict_ssbmf_yfb <- function(Y_test, EF, EBeta, EF_norms = NULL, cohort_id_test = NULL,
-                              projection_center = NULL, projection_strata = NULL) {
+                              projection_center = NULL, projection_strata = NULL,
+                              survival_basis = NULL) {
 
   if (!is.matrix(Y_test) || !is.numeric(Y_test))
     stop("Y_test must be a numeric matrix.")
@@ -156,7 +161,15 @@ predict_ssbmf_yfb <- function(Y_test, EF, EBeta, EF_norms = NULL, cohort_id_test
     Y_test <- sweep(Y_test, 2, projection_center)
   }
 
-  ZF_test <- Y_test %*% EF
+  if (!is.null(survival_basis)) {
+    if (!is.matrix(survival_basis) || !is.numeric(survival_basis) ||
+        nrow(survival_basis) != ncol(Y_test) || ncol(survival_basis) < 1L ||
+        ncol(survival_basis) > nrow(survival_basis) || any(!is.finite(survival_basis)))
+      stop("survival_basis must be a finite p x r matrix in training gene order.")
+    ZF_test <- (Y_test %*% survival_basis) %*% crossprod(survival_basis, EF)
+  } else {
+    ZF_test <- Y_test %*% EF
+  }
 
   if (use_cohort) {
     cohort_idx_test <- match(as.character(cohort_id_test), colnames(EBeta))

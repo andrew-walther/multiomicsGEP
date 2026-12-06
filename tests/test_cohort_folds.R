@@ -108,7 +108,7 @@ for (.cf_helper in c("select_K_cv_LB", "select_K_cv_YFB", "select_alpha_cv",
     }
     predict_ssbmf_lb <- predict_ssbmf_yfb <- function(Y_test, EF, EBeta,
         EF_norms = NULL, cohort_id_test = NULL, projection_center = NULL,
-        projection_strata = NULL) list(risk_scores = Y_test[, 1])
+        projection_strata = NULL, survival_basis = NULL) list(risk_scores = Y_test[, 1])
     calc_cox_taylor_yf <- function(eta, time, status, strata = NULL)
       list(logPL = -sum(eta))
     .fit_genomics_only <- function(Y, K, max_iter, tol, prior_LF) {
