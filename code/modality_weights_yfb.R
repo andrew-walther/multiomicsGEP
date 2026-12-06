@@ -64,14 +64,17 @@ yf_modality_weight_rules <- function(Y, feature_group, reference = "expression")
 }
 
 #' Evaluate the weighted Gaussian reconstruction contribution at supplied tau
-#' @param res_tau Result of update_tau(), including R2_bar and Tau.
+#' @param res_tau Result of update_tau(), or a list with supplied Tau and R2_bar.
 #' @param feature_weight NULL or positive weight per feature.
 #' @return Scalar log-likelihood without the parameter-independent normal constant.
 #' @examples
 #' # yf_weighted_genomics(res_tau, feature_weight)
 #' @family F_surv_YFB_update
 yf_weighted_genomics <- function(res_tau, feature_weight = NULL) {
-  if (is.null(feature_weight)) return(res_tau$elbo_proxy)
+  if (is.null(feature_weight)) {
+    if (!is.null(res_tau$elbo_proxy)) return(res_tau$elbo_proxy)
+    feature_weight <- 1
+  }
   n <- nrow(res_tau$R2_bar)
   sum(feature_weight * (n / 2 * log(res_tau$Tau) -
                           res_tau$Tau / 2 * colSums(res_tau$R2_bar)))

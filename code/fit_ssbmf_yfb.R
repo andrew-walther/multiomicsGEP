@@ -219,7 +219,7 @@ canonicalize_yf_factors <- function(Y, EL, EL2, EF, EF2, EBeta, EBeta2, K,
 #' ELBO of a canonical Cox-on-YF fit at given posterior moments
 #'
 #' The objective monitored by fit_ssbmf_yfb(canonicalize = TRUE):
-#' E_q[log p(Y | L, F, tau)] at the optimal tau, plus w_S times the Cox term
+#' E_q[log p(Y | L, F, tau)] at the optimal or fixed tau, plus w_S times the Cox term
 #' (partial log-likelihood re-expanded at E[eta], with Var(eta) from q(beta)
 #' and q(F)), plus the stored -KL terms. Used by the pruning nullcheck.
 #'
@@ -227,6 +227,7 @@ canonicalize_yf_factors <- function(Y, EL, EL2, EF, EF2, EBeta, EBeta2, K,
 #' @param EL,EL2,EF,EF2 Posterior moments (n x K, p x K).
 #' @param EBeta,EBeta2 K-vectors.
 #' @param neg_kl Sum of the stored -KL terms of the programs included.
+#' @param fixed_tau Optional length-p vector for evaluating fixed noise precision.
 #' @param w_S Survival weight.
 #' @param survival_Y Design of the Cox projection (default Y). A fit with
 #'   center_projection = TRUE passes the column-centered training matrix here,
@@ -238,9 +239,12 @@ canonicalize_yf_factors <- function(Y, EL, EL2, EF, EF2, EBeta, EBeta2, K,
 #' # Used internally by prune_yf_nullcheck().
 yf_canonical_elbo <- function(Y, time, status, EL, EL2, EF, EF2, EBeta, EBeta2,
                               neg_kl, w_S = 1, strata = NULL, survival_Y = Y,
-                              modality_weight = NULL, feature_group = NULL) {
+                              modality_weight = NULL, feature_group = NULL,
+                              fixed_tau = NULL) {
   feature_weight <- yf_modality_weights(modality_weight, feature_group, ncol(Y))
-  genomics <- yf_weighted_genomics(update_tau(Y, EL, EL2, EF, EF2), feature_weight)
+  res_tau <- if (is.null(fixed_tau)) update_tau(Y, EL, EL2, EF, EF2) else
+    list(Tau = fixed_tau, R2_bar = compute_expected_residual_sq(Y, EL, EL2, EF, EF2))
+  genomics <- yf_weighted_genomics(res_tau, feature_weight)
   if (ncol(EF) == 0) return(genomics + neg_kl)
   ZF <- survival_Y %*% EF
   VZ <- (survival_Y^2) %*% pmax(EF2 - EF^2, 0)
@@ -263,8 +267,10 @@ prune_yf_nullcheck <- function(fit, Y, time, status, strata = NULL,
                                 protect_survival = FALSE, survival_Y = Y) {
   K <- ncol(fit$EF)
   nk <- fit$neg_kl
+  fixed_tau <- if (isTRUE(fit$tau_fixed)) fit$Tau else NULL
   full <- yf_canonical_elbo(Y, time, status, fit$EL, fit$EL2, fit$EF, fit$EF2,
-                            fit$EBeta, fit$EBeta2, sum(nk), fit$w_S, strata, survival_Y)
+                            fit$EBeta, fit$EBeta2, sum(nk), fit$w_S, strata, survival_Y,
+                            fixed_tau = fixed_tau)
   vapply(seq_len(K), function(k) {
     # A dead zero-variance coefficient must remain removable.
     beta_sd <- sqrt(pmax(fit$EBeta2[k] - fit$EBeta[k]^2, 0))
@@ -274,7 +280,7 @@ prune_yf_nullcheck <- function(fit, Y, time, status, strata = NULL,
     yf_canonical_elbo(Y, time, status, fit$EL[, keep, drop = FALSE],
                       fit$EL2[, keep, drop = FALSE], fit$EF[, keep, drop = FALSE],
                       fit$EF2[, keep, drop = FALSE], fit$EBeta[keep], fit$EBeta2[keep],
-                      sum(nk[keep]), fit$w_S, strata, survival_Y) - full
+                      sum(nk[keep]), fit$w_S, strata, survival_Y, fixed_tau = fixed_tau) - full
   }, numeric(1))
 }
 
@@ -386,6 +392,11 @@ yf_subset_posterior_state <- function(state,keep) {
 #'                 unweighted, with the survival term multiplied by w_S:
 #'                 A_F = A_gen + w_S A_surv, B_F = B_gen + w_S B_surv.
 #'                 w_S = 1 is the plain (equal-weight) Bayesian posterior.
+#' @param tau_fixed Logical. Hold the gene noise precisions fixed at tau_init
+#'                 throughout the fit (default FALSE).
+#' @param tau_init Optional positive length-p vector of starting noise precisions.
+#'                 Required when tau_fixed is TRUE. It takes precedence over the
+#'                 starting precisions in posterior_init if both are supplied.
 #' @param expr_weight Positive scalar power on the Gaussian expression likelihood
 #'                 (default 1). Non-unit weights require a canonical fit without
 #'                 cohort offsets or pruning. The L and F expression inputs and
@@ -591,7 +602,9 @@ fit_ssbmf_yfb <- function(Y, time, status,
                            trace_s16 = FALSE,
                            survival_weight_ramp = 0L,
                            stable_convergence_window = 0L,
-                           expr_weight = 1) {
+                           expr_weight = 1,
+                           tau_fixed = FALSE,
+                           tau_init = NULL) {
 
   if (!is.numeric(expr_weight) || length(expr_weight) != 1L ||
       !is.finite(expr_weight) || expr_weight <= 0)
@@ -654,6 +667,12 @@ fit_ssbmf_yfb <- function(Y, time, status,
   record_output_convergence <- !missing(converge_on)
   call_args <- mget(names(formals(sys.function())), envir = environment())
   n <- nrow(Y); p <- ncol(Y)
+  if (!is.logical(tau_fixed) || length(tau_fixed) != 1L || is.na(tau_fixed))
+    stop("tau_fixed must be TRUE or FALSE.")
+  if ((tau_fixed || !is.null(tau_init)) &&
+      (!is.numeric(tau_init) || !is.null(dim(tau_init)) || length(tau_init) != p ||
+       any(!is.finite(tau_init)) || any(tau_init <= 0)))
+    stop("tau_init must be a finite positive vector of length ncol(Y).")
   if (!is.logical(F_prior_by_group) || length(F_prior_by_group) != 1L || is.na(F_prior_by_group))
     stop("F_prior_by_group must be TRUE or FALSE.")
   groups <- yf_feature_groups(feature_group, p)
@@ -1056,7 +1075,8 @@ fit_ssbmf_yfb <- function(Y, time, status,
     }
   }
 
-  Tau <- if(is.null(posterior_init)) 1.0 / pmax(apply(Y, 2, var), 1e-8) else posterior_init$Tau
+  Tau <- if (!is.null(tau_init)) tau_init else if (!is.null(posterior_init))
+    posterior_init$Tau else 1.0 / pmax(apply(Y, 2, var), 1e-8)
   # Record the actual pre-sweep state for exact matched-start comparisons.
   # Keep default fit objects unchanged when no full posterior start was supplied.
   if (!is.null(posterior_init)) {
@@ -1411,8 +1431,14 @@ fit_ssbmf_yfb <- function(Y, time, status,
     # ========================================================================
     # STEP 3: Noise Precision Update
     # ========================================================================
-    res_tau              <- update_tau(Y, EL_aug, EL2_aug, EF_aug, EF2_aug)
-    Tau                  <- res_tau$Tau
+    if (tau_fixed) {
+      # The Gaussian term uses the same expected squared residuals at fixed τ.
+      res_tau <- list(Tau = Tau, R2_bar = compute_expected_residual_sq(Y, EL_aug, EL2_aug,
+                                                                     EF_aug, EF2_aug))
+    } else {
+      res_tau <- update_tau(Y, EL_aug, EL2_aug, EF_aug, EF2_aug)
+      Tau <- res_tau$Tau
+    }
     # Weight the full log-likelihood, including n log(τ)/2.
     res_tau$elbo_proxy <- yf_weighted_genomics(res_tau, feature_weight)
     if (expr_weight != 1) res_tau$elbo_proxy <- expr_weight * res_tau$elbo_proxy
@@ -1633,6 +1659,7 @@ fit_ssbmf_yfb <- function(Y, time, status,
                        (if (survival_block_weight) w_S else 1) * kl_beta
   )
   if (expr_weight != 1) result$expr_weight <- expr_weight
+  if (tau_fixed) result$tau_fixed <- TRUE
   if (trace_s16) {
     result$history$s16 <- do.call(rbind, history$s16[seq_len(history$n_iter)])
     result$CoxW <- cox_s16
