@@ -65,6 +65,21 @@ rule that does not depend on scale, and the false-activity interpretation in the
 near-threshold cell. The program rule has been reapplied at K = 5 and identifies only
 Program 2 as a main program.
 
+## Normalized survival-weight screen (2026-12-06)
+
+On the fixed D4 training matrix at K = 5, both noise-precision arms converged
+through ω = 0.05. Estimated τ reached 7.11% directional survival precision at
+that weight, with minimum matched gene-loading correlation 0.983. Larger
+weights separated training survival and reached the 300-sweep limit. In the
+registered five-fold rank and weight grid, 143 of 150 fits converged.
+The estimated-τ refinement converged through ω = 0.09 at K = 5 and reached
+28.05% directional survival precision with matched gene-loading correlation
+0.869. In the refinement CV, 64 of 100 fits converged. No weight met the preliminary results-slide criteria.
+The opt-in expression weight and fixed-τ
+controls support this screen. The working specification stays at w_S = 1,
+and the simulation recovery, false-active, and convergence gate still governs
+adoption. See the [training-data findings](docs/findings/2026-12-06-omega-weight-screen-findings.md).
+
 ## Survival-weight studies (2026-11-13 to 14)
 
 Two registered studies tried to raise the influence of survival on the loadings. Neither

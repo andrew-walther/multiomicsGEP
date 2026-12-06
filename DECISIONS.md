@@ -3,6 +3,18 @@
 Architectural and analytical decisions made during development, in reverse chronological order.
 Each entry records what was decided, why, what was traded away, and which files implement it.
 
+## 2026-12-06 Normalized survival weighting remains a training diagnostic
+
+The diagnostic uses expression power 1 − ω, Cox power ωNP/d, and unit KL
+weights. It compares estimated noise precision against precision fixed at
+the expression-only fit, with a relative objective decrease above tolerance
+counted as nonconvergence. Fixing precision reduced reconstruction errors
+at several large weights. All full fits at ω ≥ 0.10 still separated training
+survival and reached the iteration limit. The estimated-precision refinement
+tested four weights between 0.05 and 0.10. No weight met the preliminary results-slide criteria.
+The working YFB fit uses w_S = 1.
+See the [training-data findings](docs/findings/2026-12-06-omega-weight-screen-findings.md).
+
 ## 2026-11-28 — The eight supervision candidates do not qualify for PDAC training CV
 
 The screening study used the near-threshold simulation at K = 5 and realistic

@@ -3152,3 +3152,5 @@ including `factor_characterization/`. Patient-level K = 5 data remain ignored.
 ## 2026-12-06 normalized survival-weight screen
 
 Registered in [the training-data screen plan](2026-12-06-omega-weight-screen-plan.md). The rank-5 sweep compares estimated and fixed gene precisions, followed by fold-specific training CV over eligible weights. A relative objective decrease above tolerance invalidates convergence. The simulation adoption gate remains in force.
+
+Outcome. Twelve of 26 full fits converged, including both expression-only references. Estimated τ advanced to the rank grid, where 143 of 150 CV fits converged. In the post-registration estimated-precision refinement, all four full fits advanced to CV and 64 of 100 fold fits converged. No weight met the preliminary results-slide criteria. The full suite passed 893 tests. See the [findings](../findings/2026-12-06-omega-weight-screen-findings.md).

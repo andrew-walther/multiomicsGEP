@@ -287,6 +287,12 @@ criteria. LB with fold-in was compared on 2026-11-12 and YFB stays.
 Multimodal development is deferred until supervision has a direction. The single-modality
 R package can start once the model meets its acceptance criteria.
 
+The normalized survival-weight training screen is complete. The converged
+fits reached 28.05% directional survival precision in the post-registration
+refinement, with a matched gene-loading correlation of 0.869.
+No weight met the preliminary results-slide criteria.
+The simulation adoption gate remains open. See the [training-data findings](docs/findings/2026-12-06-omega-weight-screen-findings.md).
+
 The single-modality fitters were renamed on 2026-11-04: `fit_ssbmf_yfb()` (η = (YF)β, formerly
 `fit_cox_on_yf()`) and `fit_ssbmf_lb()` (η = Lβ, formerly `fit_supervised_mf_modular()`). Dated
 entries below use the old names. See the 2026-11-04 entry in [DECISIONS.md](DECISIONS.md).

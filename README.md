@@ -70,6 +70,31 @@ Run the regression suite with:
 Rscript tests/run_tests.R
 ```
 
+The [normalized survival-weight screen](docs/plans/2026-12-06-omega-weight-screen-plan.md)
+uses `expr_weight` and `w_S` to vary the two likelihood contributions in
+canonical YFB. Supply `tau_fixed = TRUE` and a positive gene precision vector
+as `tau_init` to hold those precisions across sweeps. The expression part of
+the objective is evaluated at the supplied vector.
+
+With the prepared training input under `data/`, run the full-data screen and
+then the five-fold rank grid from the repository root.
+
+```sh
+Rscript results/benchmark_sim/run_omega_weight_screen.R full 5
+Rscript results/benchmark_sim/run_omega_weight_screen.R cv 5
+```
+
+The post-registration refinement used the same input and fit settings.
+Run it after the original CV completes.
+
+```sh
+Rscript results/benchmark_sim/run_omega_weight_screen.R refine 4
+Rscript results/benchmark_sim/run_omega_weight_screen.R refine_cv 5
+```
+
+The second argument sets the worker count. The runner keeps fit objects in
+`data/` and writes aggregate tables to `results/benchmark_sim/outputs/`.
+
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)
 compares eight ways of changing the YFB loadings using synthetic survival
 outcomes. From the repository root, run calibration, paired evaluation, and the
