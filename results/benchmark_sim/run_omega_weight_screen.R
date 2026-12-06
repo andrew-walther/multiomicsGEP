@@ -12,6 +12,7 @@
 Sys.setenv(OPENBLAS_NUM_THREADS = 1, OMP_NUM_THREADS = 1, VECLIB_MAXIMUM_THREADS = 1)
 suppressPackageStartupMessages(source("code/fit_ssbmf_yfb.R"))
 source("code/concordance_ci.R")
+source("code/predict_ssbmf_yfb.R")
 source("code/simulate_multimodal_yfb.R")
 source("results/benchmark_sim/run_training_cv_redo.R")
 
@@ -25,11 +26,12 @@ OMEGA_CFG <- yaml::read_yaml("config/globals.yml")$cavi
 #' @param task One-row design specifying stage, form, arm, rank, fold, and omega.
 #' @param z Cached training expression, survival outcomes, cohorts, and folds.
 #' @param tau Optional vector from the matching expression-only reference.
+#' @param checkpoint_dir Ignored directory for patient-level fits.
 #' @return List with the fit, settings, private diagnostics, and trace assessment.
 #' @examples
 #' # omega_fit(task, z)
-omega_fit <- function(task, z, tau = NULL) {
-  path <- file.path(OMEGA_PRIV, sprintf("%s_%s_%s_K%d_f%d_omega%03d.rds",
+omega_fit <- function(task, z, tau = NULL, checkpoint_dir = OMEGA_PRIV) {
+  path <- file.path(checkpoint_dir, sprintf("%s_%s_%s_K%d_f%d_omega%03d.rds",
     task$stage, task$form, task$arm, task$K, task$fold, round(1000 * task$omega)))
   if (file.exists(path)) return(readRDS(path))
 
@@ -48,7 +50,7 @@ omega_fit <- function(task, z, tau = NULL) {
     fit_ssbmf_yfb(Y, z$time[train], event, K = task$K, canonicalize = TRUE,
       expr_weight = expression, w_S = weight, prior_LF = "point_laplace",
       prior_beta = "normal", survival_block_weight = FALSE, prune = FALSE,
-      tau_fixed = task$arm == "fixed", tau_init = tau,
+      tau_fixed = task$arm == "fixed", tau_init = tau, survival_rank = task$survival_rank,
       max_iter = OMEGA_CFG$max_iter, tol = OMEGA_CFG$tol, verbose = FALSE),
     warning = function(w) {
       warnings <<- c(warnings, conditionMessage(w))
@@ -68,7 +70,7 @@ omega_fit <- function(task, z, tau = NULL) {
       converged = native && complete_trace && length(drops) == 0L,
       iterations = length(objective), decreases = if (complete_trace) length(drops) else NA_integer_,
       warnings = length(warnings), error = !is.null(error)))
-  temp <- tempfile(tmpdir = OMEGA_PRIV)
+  temp <- tempfile(tmpdir = checkpoint_dir)
   saveRDS(record, temp)
   if (!file.rename(temp, path)) stop("Could not finalize checkpoint ", path)
   message(basename(path), " | ", if (is.null(error)) "fit saved" else "fit error; see checkpoint")
@@ -92,11 +94,12 @@ omega_jobs <- function(tasks, run, cores) {
 #' Write an aggregate table without row labels.
 #' @param x Aggregate data frame.
 #' @param name Output name without the CSV extension.
+#' @param output_dir Directory for the aggregate tables.
 #' @return NULL, invisibly.
 #' @examples
 #' # omega_write(data.frame(value = 1), "example")
-omega_write <- function(x, name) {
-  write.csv(x, file.path(OMEGA_OUT, paste0(name, ".csv")), row.names = FALSE, na = "")
+omega_write <- function(x, name, output_dir = OMEGA_OUT) {
+  write.csv(x, file.path(output_dir, paste0(name, ".csv")), row.names = FALSE, na = "")
 }
 
 #' Summarize an end-of-fit posterior using only aggregates.
@@ -120,18 +123,20 @@ omega_full_metrics <- function(record, z, reference) {
   if (is.null(fit)) return(list(fits = row, programs = program, trace = trace))
 
   Y <- z$Y$D4_Z
-  score <- Y %*% fit$EF
+  V <- fit$survival_basis
+  X <- if (is.null(V)) Y else tcrossprod(Y %*% V, V)
+  score <- X %*% fit$EF
   risk <- drop(score %*% fit$EBeta)
   c_train <- lfp_concordance(risk, z$time, z$status, z$cohort)
   norm <- sqrt(colSums(fit$EF^2))
   beta_sd <- sqrt(pmax(fit$EBeta2 - fit$EBeta^2, 0))
   cox_w <- calc_cox_taylor_yf(risk, z$time, z$status)$w
   a_gen <- row$expr_weight * outer(fit$Tau, colSums(fit$EL2))
-  a_cox <- row$w_S * outer(colSums(cox_w * Y^2), fit$EBeta2)
+  a_cox <- row$w_S * outer(colSums(cox_w * X^2), fit$EBeta2)
   share <- a_cox / (a_gen + a_cox)
   direction <- sweep(fit$EF, 2, ifelse(norm > 0, norm, 1), "/")
   d_gen <- colSums(a_gen * direction^2)
-  d_cox <- row$w_S * fit$EBeta2 * colSums(cox_w * (Y %*% direction)^2)
+  d_cox <- row$w_S * fit$EBeta2 * colSums(cox_w * (X %*% direction)^2)
   expect_r2 <- compute_expected_residual_sq(Y, fit$EL, fit$EL2, fit$EF, fit$EF2)
   objective <- fit$history$elbo_full
 
@@ -216,7 +221,12 @@ omega_score <- function(fit, z, tr, te, two_step = FALSE) {
     beta <- coef(base)
     beta[is.na(beta)] <- 0
   }
-  risk <- drop(Y[te, , drop = FALSE] %*% fit$EF %*% beta)
+  risk <- if (is.null(fit$survival_basis)) {
+    drop(Y[te, , drop = FALSE] %*% fit$EF %*% beta)
+  } else {
+    predict_ssbmf_yfb(Y[te, , drop = FALSE], fit$EF, beta, fit$EF_norms,
+      survival_basis = fit$survival_basis)$risk_scores
+  }
   lfp_concordance(risk, z$time[te], z$status[te], z$cohort[te])$C_within
 }
 
@@ -302,14 +312,23 @@ omega_cv <- function(z, cores, refinement = FALSE) {
   }, cores)
   folds <- do.call(rbind, folds)
   omega_write(folds, paste0(prefix, "folds"))
-  summary <- lapply(split(folds, list(folds$omega, folds$K), drop = TRUE), function(f) {
+  omega_write(omega_cv_summary(folds), paste0(prefix, "summary"))
+}
+
+#' Summarize paired held-out concordance with a five-fold denominator.
+#' @param folds One row per arm, weight, factor rank and submitted fold.
+#' @return Paired summaries and denominators by arm, weight and factor rank.
+#' @examples
+#' # omega_cv_summary(folds)
+omega_cv_summary <- function(folds) {
+  summary <- lapply(split(folds, list(folds$arm, folds$omega, folds$K), drop = TRUE), function(f) {
     stopifnot(identical(sort(f$fold), 1:5))
     score <- f$C
     delta <- score - f$ref_C
     n_C <- sum(is.finite(score))
     n_ref <- sum(is.finite(f$ref_C))
     n_pairs <- sum(is.finite(delta))
-    data.frame(arm = arm, K = f$K[1L], omega = f$omega[1L],
+    data.frame(arm = f$arm[1L], K = f$K[1L], omega = f$omega[1L],
       folds_converged = sum(f$converged), folds_submitted = nrow(f),
       n_C = n_C, mean_C = if (n_C) mean(score, na.rm = TRUE) else NA_real_,
       se_C = if (n_C > 1L) sd(score, na.rm = TRUE) / sqrt(n_C) else NA_real_,
@@ -318,7 +337,7 @@ omega_cv <- function(z, cores, refinement = FALSE) {
       se_delta = if (n_pairs > 1L) sd(delta, na.rm = TRUE) / sqrt(n_pairs) else NA_real_)
   })
   summary <- do.call(rbind, summary)
-  omega_write(summary[order(summary$K, summary$omega), ], paste0(prefix, "summary"))
+  summary[order(summary$arm, summary$K, summary$omega), ]
 }
 
 if (sys.nframe() == 0L) {

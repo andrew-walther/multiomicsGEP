@@ -8,6 +8,7 @@ Current priorities are maintained in the [roadmap](../../ROADMAP.md).
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
+| 2026-12-07 | [omega-topr-screen-plan](2026-12-07-omega-topr-screen-plan.md) | Restrict the Cox design to leading expression directions and test loading movement and held-out concordance | registered before fitting |
 | 2026-12-06 | [omega-weight-screen-plan](2026-12-06-omega-weight-screen-plan.md) | Compare normalized YFB expression and survival weights under estimated and fixed gene noise precisions using training data | complete, no weight qualified for a results slide |
 | 2026-11-29 | [supervision-fresh-simulation-plan](2026-11-29-supervision-fresh-simulation-plan.md) | Fresh paired survival-permutation study with prespecified loading and gene-precision effects | draft, awaiting Andrew’s approval |
 | 2026-11-28 | [survival-supervision-screen-plan](2026-11-28-survival-supervision-screen-plan.md) | Paired evaluation of eight candidate changes for weak prognostic program recovery at realistic survival signal | evaluated on the supervision branch; no candidate qualified for PDAC training CV |
