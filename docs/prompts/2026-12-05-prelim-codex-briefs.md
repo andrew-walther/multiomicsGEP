@@ -132,8 +132,24 @@ is clean.
 
 ## Brief B: derivation check, then the ω experiment (multiomicsGEP)
 
-**Runs in Codex alongside Brief A** (Brief A edits only `bios-dissertation`, which a separate session handles). Work in the main multiomicsGEP checkout (no worktree). Cut a
-new branch `ssbmf/omega-weight` from `ssbmf/survival-supervision-yfb`. Patient-level
+**Runs in Codex alongside Brief A, in its own git worktree** (Andrew approved the
+worktree on 2026-12-06). Brief A's session edits `bios-dissertation` and commits one
+figure script to multiomicsGEP `main` in the main checkout, so leave that checkout on
+`main` and never switch its branch. Set up:
+
+```bash
+cd /Users/ajwalther/GithubProjects/multiomicsGEP
+git worktree add -b ssbmf/omega-weight ../multiomicsGEP-omega-weight ssbmf/survival-supervision-yfb
+cd ../multiomicsGEP-omega-weight
+ln -s /Users/ajwalther/GithubProjects/multiomicsGEP/data data
+echo "/data" >> "$(git rev-parse --git-common-dir)/info/exclude"
+git status --short   # must not list data
+```
+
+The ignored `data/` folder (patient-level inputs) is not copied into a worktree, so it
+is linked from the main checkout. `.gitignore` ignores `/data/` only as a directory, and
+git sees the link as a file, hence the exclude line. Do all Brief B work, commits and the
+branch push from `../multiomicsGEP-omega-weight`. Patient-level
 inputs and fits stay under the ignored `data/` and are never committed. Do not touch the
 external cohorts. Remind Andrew that the registered recovery, false-active and
 convergence gate governs adoption. This screen does not adopt anything.
