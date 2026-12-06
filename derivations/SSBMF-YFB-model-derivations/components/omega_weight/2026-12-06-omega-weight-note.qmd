@@ -1,0 +1,189 @@
+---
+title: Survival weight in the YFB objective
+author: Andrew Walther
+date: 2026-12-06
+format: pdf
+---
+
+## Likelihood and normalization
+
+Let $Y$ have $N$ patients and $P$ genes, and let $d=\sum_i\delta_i$ count
+deaths. The rows of $L$ hold patient weights. The rows of $F$ hold gene
+loadings. The exact product criterion before variational expectation or
+Taylor approximation is
+$$
+\begin{aligned}
+\mathcal L(Y,t,\delta\mid L,F,\tau,\beta)
+ &= \prod_{i=1}^N\prod_{j=1}^P
+   \mathcal N(y_{ij}\mid l_i^\top f_j,\tau_j^{-1})\,\mathrm{PL}(\beta;YF),\\
+\mathrm{PL}(\beta;YF)
+ &= \prod_{i:\delta_i=1}
+ \frac{\exp(\eta_i)}{\sum_{h\in R(t_i)}\exp(\eta_h)},\qquad \eta=YF\beta.
+\end{aligned}
+$$
+The Cox partial likelihood conditions on the observed design $YF$. This
+product uses the Breslow convention for ties and is a joint
+pseudo-likelihood because it uses a partial likelihood for survival.
+
+For $0\leq\omega<1$, the normalized objective is
+$$
+ \mathcal F_\omega =
+ \frac{1-\omega}{NP}E_q[\ell_Y] + \frac{\omega}{d}E_q[\ell_{\mathrm{Cox}}]
+ - \frac{1}{NP}\sum_k(\mathrm{KL}_{L,k}+\mathrm{KL}_{F,k}+\mathrm{KL}_{\beta,k}),
+$$
+where $\ell_Y$ and $\ell_{\mathrm{Cox}}$ are the log factors of $\mathcal L$.
+Cox partial likelihood has one term per death. Dividing by $N$ would
+multiply the Cox weight at each $\omega$ by $d/N$.
+
+The KL divergences retain their posterior-to-prior form. Their scale
+determines how strongly the likelihood can move the posterior away from
+the prior. With unit KL weight in the normalized objective, the entire
+expression block would have the weight of less than one observation at
+positive $\omega$. Dividing the KL sum by $NP$ preserves the empirical Bayes
+matrix factorization (EBMF) scale at $\omega=0$. Multiplying the whole
+normalized objective by $NP$ leaves the maximizer unchanged and gives
+expression weight $a=1-\omega$, survival weight $w_S=\omega NP/d$, and
+unit KL weight. Equivalently, relative to the per-term averages with unit
+KL weight, multiply only the likelihoods by $NP$.
+
+Using expression weight 1 instead gives $w_S=\omega NP/[(1-\omega)d]$
+with the same ratio between likelihood terms and unit KL weight.
+The priors have $1/(1-\omega)$ times as much relative weight in the
+$a=1-\omega$ form. At $\omega=0$ the expression updates reduce to EBMF.
+At $\omega=1$ the expression term vanishes and the factors are unidentified.
+
+## Coordinate updates
+
+For a scalar coordinate $x$, write the likelihood contribution as
+$Bx-\tfrac12 Ax^2$. The empirical Bayes normal means likelihood then has
+pseudo-observation $B/A$ and standard error $1/\sqrt{A}$. Bars denote
+posterior means. Expected squares include posterior variance.
+Let $R_{ij}^{-k}$ be the expression residual with program $k$ removed,
+$u_i$ the diagonal Cox working precision and $z_i^{-k}$ the working
+response with the other programs removed. Let
+$Z_{ik}^{-j}=\sum_{h\ne j}y_{ih}\bar f_{hk}$.
+
+**Patient weights $L$.** Expression supplies both quantities.
+$$
+ A_{L,k}=a\sum_j\tau_j E[f_{jk}^2],\qquad
+ B_{L,ik}=a\sum_j\tau_j R_{ij}^{-k}\bar f_{jk}.
+$$
+
+**Gene loadings $F$.** The canonical sweep visits one gene at a time.
+$$
+\begin{aligned}
+ A_{\mathrm{gen}}&=\tau_j\sum_i E[l_{ik}^2],&
+ B_{\mathrm{gen}}&=\tau_j\sum_i R_{ij}^{-k}\bar l_{ik},\\
+ A_{\mathrm{surv}}&=E[\beta_k^2]\sum_i u_i y_{ij}^2,&
+ B_{\mathrm{surv}}&=\sum_i u_i y_{ij}
+ \{\bar\beta_k z_i^{-k}-E[\beta_k^2]Z_{ik}^{-j}\},\\
+ A_F&=a A_{\mathrm{gen}}+w_S A_{\mathrm{surv}},&
+ B_F&=a B_{\mathrm{gen}}+w_S B_{\mathrm{surv}}.
+\end{aligned}
+$$
+At $a=1$, $A_F=A_{\mathrm{gen}}+w_S A_{\mathrm{surv}}$ and
+$B_F=B_{\mathrm{gen}}+w_S B_{\mathrm{surv}}$. The within-program residual uses the
+latest gene-loading means during the sweep.
+
+**Coefficients $\beta$.** Let $Z=YF$ be the program scores.
+The mean-field update uses $A_{\beta,k}=w_S\sum_i u_i E[Z_{ik}^2]$ and
+$B_{\beta,k}=w_S\sum_i u_i z_i^{-k}\bar Z_{ik}$. Away from the precision
+floor, $w_S$ changes the pseudo-observation's precision while its
+location stays fixed.
+
+**Noise precision $\tau$.** With no precision prior, differentiate the
+weighted expression term with respect to $\tau_j$.
+$$
+ \frac{a}{2}\left\{\frac{N}{\tau_j}-
+   \sum_i E[(y_{ij}-l_i^\top f_j)^2]\right\}=0.
+$$
+The factor $a>0$ cancels. The point estimate remains
+$\hat\tau_j=N/\sum_i E[(y_{ij}-l_i^\top f_j)^2]$ under $c=NP$.
+With fixed $\tau$, evaluate the same expression term at the supplied precision.
+
+## Source and code checks
+
+- The full YFB derivation separates the expression and Cox terms from the
+  KL divergences in Section 3. Section 7 gives the same $A_F$ and $B_F$
+  combination at $a=1$, including the within-program Cox residual.
+  Section 8 gives the same point estimate of $\tau$.
+- Equation 6 on page 4 of the revised LB derivation separates the two
+  likelihood terms. LB uses $L\beta$ in the Cox model. YFB uses $YF\beta$,
+  which moves the Cox terms from patient weights to gene loadings.
+- DeSurv computes $\|X-WH\|_F^2/(2\|X\|_F^2)$ and $2\ell_{\mathrm{Cox}}/d$ in
+  \texttt{calc\_loss\_cpp}. In \texttt{update\_W\_damped\_backtrack}, it rescales
+  the Cox gradient by $\alpha\min(\|G_{\mathrm{gen}}\|_F/\|G_{\mathrm{Cox}}\|_F,10^6)$
+  with small offsets in the norm ratio and accepts steps by the full loss.
+  This extra rescaling and the different penalties give $\alpha$ a different
+  interpretation from $\omega$.
+
+The survival-weight code check passed at base revision 340c6d9e.
+The canonical mean-field path passes $w_Su$ and $w_Suz^{-k}$ to the
+sequential gene-loading sweep. Both the quadratic term and both pieces of
+the linear survival term receive one factor of $w_S$. The coefficient
+update receives $w_S$ as \texttt{alpha} and 1 as \texttt{survival\_divisor}.
+It scales both raw inputs and retains the numerical precision floor.
+
+Use \texttt{survival\_block\_weight = FALSE}. The canonical objective trace
+weights the Cox surrogate by $w_S$ and includes each negative KL term at
+weight 1. With the flag set to \texttt{TRUE}, the coefficient likelihood
+weight would be 1 in the update, and its KL would also get weight $w_S$
+in the trace. The base fitter has expression weight 1 in this path.
+
+## Numeric check
+
+The companion R script uses a three-patient, two-gene, one-program problem
+at $\omega=0.3$. It holds the Cox working response, posterior variances,
+and Normal priors fixed and maximizes the expected objective separately
+for each coordinate. The largest absolute discrepancy was
+$2.68\times10^{-8}$ against a tolerance of $2\times10^{-7}$.
+
+| Coordinate | Closed form | Direct maximization |
+|:--|--:|--:|
+| Patient weight | -0.57415244 | -0.57415246 |
+| Gene loading | 0.86250439 | 0.86250439 |
+| Coefficient | 0.37452587 | 0.37452586 |
+| Noise precision | 0.72098487 | 0.72098489 |
+
+## Training-data mapping and limits
+
+For $N=273$, $P=2{,}218$ and $d=139$, $NP/d=4{,}356.22$.
+
+| $\omega$ | $1-\omega$ | $w_S$ with $c=NP$ | $w_S$ with expression weight 1 |
+|--:|--:|--:|--:|
+| 0.000 | 1.000 | 0.00 | 0.00 |
+| 0.005 | 0.995 | 21.78 | 21.89 |
+| 0.010 | 0.990 | 43.56 | 44.00 |
+| 0.020 | 0.980 | 87.12 | 88.90 |
+| 0.025 | 0.975 | 108.91 | 111.70 |
+| 0.030 | 0.970 | 130.69 | 134.73 |
+| 0.050 | 0.950 | 217.81 | 229.27 |
+| 0.100 | 0.900 | 435.62 | 484.02 |
+| 0.200 | 0.800 | 871.24 | 1089.05 |
+| 0.300 | 0.700 | 1306.86 | 1866.95 |
+| 0.500 | 0.500 | 2178.11 | 4356.22 |
+| 0.700 | 0.300 | 3049.35 | 10164.50 |
+| 0.900 | 0.100 | 3920.59 | 39205.94 |
+
+On the survival-only scale, $\omega=0.025$ gives $w_S\approx112$ and
+$\omega=0.3$ gives $w_S\approx1{,}867$. The corresponding $c=NP$ weights
+are 109 and 1,307. The grid is dense near zero to cover the weights that
+caused failures in earlier fits.
+
+With comparable standardized-score loading scales, the per-gene survival
+precision share still falls roughly as $1/P$ after normalization, so
+the selected $\omega$ can vary by dataset.
+
+The fitter uses its existing diagonal quadratic surrogate for
+$E_q[\ell_{\mathrm{Cox}}]$ and re-expands it at the current predictor for the
+trace. The survival power $\omega NP/d$ can be large while the coefficient
+KL remains at weight 1. Large coefficient means and training concordance
+near 1 indicate possible separation.
+
+## Sources
+
+- *SSBMF-YFB-model-derivation-full*, Sections 3 and 7–8.
+- *MF_Derivations_UpdateAlgo_REVISED*, page 4, equation 6.
+- [DeSurv source](https://github.com/rashidlab/DeSurv/blob/main/src/functions.cpp).
+- Base revision 340c6d9e of the canonical fitter and sequential loading and
+  coefficient updates.
