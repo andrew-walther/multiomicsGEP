@@ -137,8 +137,18 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
   the expression data count as less than one observation, so the priors would shrink the
   loadings to zero. The empirical-Bayes priors did exactly this when the multimodal fit
   tempered a likelihood.
-- **The fix for that.** Multiply the whole objective by one constant c. This keeps ω's
-  balance and restores the data's strength against the priors. Two natural choices:
+- **The fix for that (corrected 12/6).** Divide the KL terms by NP as well, which is
+  the same as multiplying only the two likelihood terms by c = NP. Multiplying the
+  whole objective, KL included, by a constant would change nothing, because the
+  maximizer stays the same. The fitted objective is therefore
+
+  F_ω = (1 − ω)/(NP) · E[log p(Y | L, F, τ)] + ω/d · E[ℓ_Cox(YFβ)] − (1/NP) Σ_k KL_k,
+
+  which, multiplied by NP, is expression weighted by (1 − ω), survival weighted by
+  ω · NP/d and the KL terms unchanged. At ω = 0 it is exactly EBMF. Down-weighting
+  expression by (1 − ω) gives the priors relatively more pull, by 1/(1 − ω), which can
+  shrink the loadings at large ω. That is a reason to watch reconstruction and the
+  loading norms. The two choices for the likelihood constant:
   - c = NP/(1 − ω): expression weight 1, survival weight **w_S = ω/(1 − ω) · NP/d**.
     This is the existing fitter with a reparametrized w_S, so no new model code is
     needed.
@@ -187,6 +197,18 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
 | α, k, λ by Bayesian optimization of CV C, with warm starts | w_S grid by CV partial likelihood | – | joint (K, ω) CV |
 
   DeSurv's results may owe as much to these constraints as to α itself (11/20 findings).
+- **Candidate ladder.** Tonight's screen tests the ω objective, with τ fixed at the
+  EBMF values versus estimated, and the existing guarded updates. If that is not
+  enough, the later candidates are, in order:
+  1. survival limited to the top-r expression PCs
+  2. a β-decoupled survival step (DeSurv's gradient rescaling)
+  3. one common noise level
+  4. nonnegative loadings with point-exponential priors (they lowered training C by
+     0.023–0.085 at w_S = 1)
+
+  Per-gene τ is the EBMF default (flashier `var_type = 2`) because genes differ in
+  noise. Fixed τ was tested on 10/30. It prevented the explosions but did not recover
+  the program on its own.
 - **So the proposal is the weighted objective plus fitting safeguards that target the
   observed failure:**
   1. **One common noise precision τ, or τ fixed at the EBMF values.** This removes the
@@ -202,6 +224,8 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
 
 ### 3.4 Choosing the weight and the rank
 
+- **Coarse, then fine.** After the coarse grid, add points inside the ω region where
+  survival's share rises but reconstruction and held-out C have not yet degraded.
 - **Joint training CV over (K, ω)**, over the full range ω ∈ {0, 0.01, 0.03, 0.1, 0.2,
   0.3, 0.5, 0.7, 0.9} (fine near 0, where earlier fits changed most) and
   K ∈ {3, …, 7}. ω's bounded range makes the grid easy to specify. External cohorts are
@@ -213,7 +237,10 @@ ELBO_ω = (1 − ω)/(NP) · E_q[log p(Y | L, F, τ)] + ω/d · E_q[log PL(β; Y
 1. **Engagement:** survival's share of the loading precision rises well above parts per
    million.
 2. **Movement:** the loadings differ from EBMF (matched |r| well below 0.99).
-3. **Concordance:** track training C and held-out (validation-fold) C. Then the
+3. **Balance:** expression reconstruction (expression log likelihood or held-out
+   reconstruction error) must not degrade badly. ω is a balance between the two terms,
+   not a push to improve one of them.
+4. **Concordance:** track training C and held-out (validation-fold) C. Then the
    simulation recovery / false-active / convergence gate decides adoption.
 
 Movement without generalization means overfitting, which is what the large-w_S fits
@@ -221,11 +248,13 @@ did. So layers 1–2 are the first signs of success, and layer 3 decides adoptio
 
 ### 3.6 Proposed slide (draft text for A4)
 
-First preview, rendered 12/6:
+Second preview (Andrew's edits applied), rendered 12/6:
 `bios-dissertation/slides/prelim/draft/preview/proposal_preview.png` (source `.qmd`
-beside it). It has the equation across the top, the notation line, three cards (why
-survival is weak, safeguards as in DeSurv, choosing and checking ω), and a note that the
-objective is multiplied by NP in fitting. The text below is the earlier draft, kept for
+beside it). Title "Proposal for solving the survival-supervision balance issue".
+A callout box, then the current objective in small type and the proposed F_ω in the
+slide-46 notation, with the new factors in orange. Below it, three cards: supervision
+influence is currently weak, keeping larger weights stable, and selection and
+evaluation of ω. The text below is the earlier draft, kept for
 reference.
 
 **Title:** Proposed fix: weight and scale the expression and survival terms, then choose

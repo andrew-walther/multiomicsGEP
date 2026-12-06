@@ -142,8 +142,11 @@ convergence gate governs adoption. This screen does not adopt anything.
 1. The exact joint likelihood. The weighted, normalized ELBO_ω, with (1 − ω)/(NP) on
    the expression term and ω/d on the Cox term (and the N alternative).
 2. Why the KL terms keep their form, and why their scale relative to the likelihood
-   still matters. The overall constant c, and the two choices for it. Show that
-   c = NP/(1 − ω) gives the existing fitter with w_S = ω/(1 − ω) · NP/d.
+   still matters. The KL terms are divided by NP, which is the same as multiplying only
+   the likelihoods by NP. Multiplying the whole objective by a constant would not change
+   the maximizer. Show that this gives expr_weight = 1 − ω and w_S = ω · NP/d with KL
+   unchanged, and that the w_S-only form (expression weight 1) is
+   w_S = ω/(1 − ω) · NP/d.
 3. Which precision and mean terms take the weights in the L, F, β and τ updates (the
    F-combination equation A_F = A_gen + w_S A_surv, B_F = B_gen + w_S B_surv), and
    whether the τ update changes under the c = NP choice.
@@ -162,7 +165,9 @@ convergence gate governs adoption. This screen does not adopt anything.
    coordinate update under the weighted ELBO matches a brute-force maximization.
 7. The ω → w_S table for the training data (N = 273, P = 2,218, d = 139).
 
-**Stop after B0 and report.** Claude reviews the note before any fit.
+**This brief runs overnight while Andrew sleeps.** Do not stop for review after B0.
+Stop only if the numeric check (item 6) or the code check (item 5) fails. Claude
+reviews the note and the results in the morning, before anything reaches the deck.
 
 **B0b. Opt-in expression weight (after the B0 review).** Add an argument to
 `fit_ssbmf_yfb()` (for example `expr_weight`, default 1, which leaves the fit unchanged)
@@ -199,6 +204,8 @@ and an attempts-log line. It records:
   - E[β] and SD(β)
   - min τ
   - training C
+  - expression log likelihood and reconstruction RMSE
+  - loading norms
 
 **B3. Overnight joint CV** over K ∈ {3, 4, 5, 6, 7} × the ω values whose full fit
 converged in B2. Use the better τ arm, the seed-2026 folds from
