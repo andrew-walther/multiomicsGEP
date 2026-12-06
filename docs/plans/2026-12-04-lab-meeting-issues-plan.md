@@ -1,6 +1,105 @@
 # Plan: respond to the 12/3 lab-meeting issues, before and after the 12/7 prelim
 
-Written 2026-12-04. Status: draft, awaiting Andrew's approval. No phase has started.
+Written 2026-12-04, updated 2026-12-05. Status: Phases 1 and 2 done (EBMF rank,
+12/4 chapter live). The pre-Monday sub-plan below supersedes Phase 3 for the order of
+work. Phases 0, 4 and 5 stand.
+
+## Update 2026-12-05: new issues and the pre-Monday sub-plan
+
+### Done since 12/4
+
+- **Phase 1 (#10):** EBMF selects K = 5 under the same training CV: 4 of 5 partitions
+  (repository fit), 3 of 5 (flashier), K = 5 on the averaged curve for both, the same as
+  SSBMF. Flashier's own greedy rank is at least 50. See
+  `docs/findings/2026-12-04-ebmf-rank-cv-findings.md`. The issue reply and slide 14 edit
+  are drafted in `docs/notes/2026-12-04-ebmf-rank-issue-reply-and-slide-draft.md`,
+  not posted.
+- **Phase 2:** the 12/4 chapter is live on the progress-book site.
+- **Phase 0, in part:** `origin/main` now carries the lab-deck and Part III commits. What
+  remains is to check what is left only on the supervision branch.
+
+### New issues (from Naim's review of the chapter and deck, lab-meetings#5 comment)
+
+| Issue | Ask | When |
+|---|---|---|
+| #11 comment | The plan slide covers all three dissertation parts through a June or July 2027 defense, with a **dated go/no-go on the supervision weight** and **what Chapter 4 becomes if no weight passes**. The aims slide (Part III deck lines 30–35, lab deck line 82) marks each aim **done, preliminary or proposed**. | before 12/7 |
+| #12 | "Scored once" overstates the external validation. The D4 screen and per-cohort z-scoring were first picked with external C in view, the training-only redo kept incumbents unless beaten by more than one SE, and the external series were scored on 10-14, 10-30, 11-05 and 11-12. | wording before 12/7, chapter and held-out cohort after |
+| #13 | Coefficient intervals cover the truth in 0 of 30 fits at p = 2,000 (1–3 of 10 at p = 50), and the chapter does not say so. | backup slide and "assess" wording before 12/7, cause after |
+| #14 | The near-threshold scorer undercounts false-active programs. It drops the best-correlated program even when \|r\| < 0.7 (`run_yfb_near_threshold.R:80`, `run_yfb_supervision_strength.R:198`). | after |
+| #15 | Are the 144 methylation patients the TCGA training patients? If so, K and the gene screen were tuned on their outcomes, and the joint TCGA held-out C is mildly optimistic. | ID check can be done before 12/7, wording after |
+
+Two clarifications on Andrew's notes:
+
+- **#15.** Naim isn't asking whether the patients have matched expression and
+  methylation; that is the design. He is asking whether those 144 are the **same
+  patients whose survival was used to choose K = 5 and the gene screen**. If they are,
+  the joint-model held-out C reuses outcomes that already shaped the model.
+- **#14.** The 0.7 match rule stays. The fix is mechanical: exclude the best-matched
+  program from the false-active count only when \|r\| ≥ 0.7, as the fixed-weight scorer
+  already does (`run_yfb_survival_weight_p2000.R:169`). The supervised arms must be refit
+  to save E[β²] before they can be rescored.
+
+On #12, the selections were redone on the TCGA and CPTAC training patients. But the redo
+kept the external-informed choice unless an alternative beat it by more than one SE, so
+some optimism of unknown size remains. The honest wording is "evaluated in five external
+series after the model was fixed on training data. Some preprocessing choices were first
+made with external C in view."
+
+### Pre-Monday sub-plan (Sat 12/5 – Mon 12/7 1pm), in priority order
+
+Every deck change is made in `rashid_lab_talk.qmd` and then ported (the Phase 3 rebuild
+step). Andrew is still finishing the Part II script, so the spoken script changes only
+where an issue requires it.
+
+| # | Item | Issue | Size | Who |
+|---|---|---|---|---|
+| M1 | Replace "scored once" (lab deck lines 358 and 559, and any slide text), with the wording above | #12 | 15 min | Codex |
+| M2 | Aims slide (lab line 82): tag each aim **done / preliminary / proposed**, and change "quantify" to "assess" for aim 1 | #11, #13 | 20 min | Codex, Andrew sets tags |
+| M3 | **Plan slide** after "Limitations and future work". Diagnosis: the imbalance is technical. Three candidate fixes (β-decoupled share, top-r restriction, both with fixed τ), the evaluation gate, and the real-data results marked pending. | #11, #9 | 1–2 h | Codex drafts, Claude reviews |
+| M4 | **Timeline slide** to a June/July 2027 defense covering Parts I–III. It has a dated supervision go/no-go and the fallback chapter. It probably belongs in the generic part of the prelim deck (bios-dissertation), not Part III. | #11 comment | 1 h | Andrew sets dates, Codex builds |
+| M5 | Real-data results shown as pending (slides 15, 16, 21) | #11 | 15 min | Codex |
+| M6 | Coefficient-coverage backup slide from the 11-04 p = 2,000 metrics (coverage 0/30, median ratio 0.29–0.51, p = 50 for contrast) | #13 | 45 min | Codex |
+| M7 | Slide 14: EBMF callout card and one notes bullet (text already drafted) | #10 | 15 min | Codex |
+| M8 | Slide 13: build violin and boxplot variants, Andrew picks one | #8 | 45 min | Codex |
+| M9 | #15 ID check: compare barcodes in `data/methylation_single_modality_2026-11-12/design.rds` with the TCGA rows of the training folds. Add one notes line to the multimodal slide. | #15 | 15 min | Codex (local data) |
+| M10 | Rebuild and port: render, update markers, notes view and PDF, fix `build_companion.py` GUIDE keys, `make_prelim_part3.py`, `assemble_prelim.py` in bios-dissertation, then commit both repos | all | 30 min | Codex, Claude checks slides |
+
+If time runs short, cut from the bottom: M8, then M6. M1–M5 answer what Naim asked for
+by Monday. Issue #7 stays deferred.
+
+**Decisions Andrew needs to make for M2–M4:**
+
+1. Aim tags. Proposal: aim 1 (joint model) **done**, with uncertainty "assessed,
+   undercovers". Aim 2 (supervision weight and rank) **preliminary**. Aim 3 (expression
+   plus methylation) **preliminary**. Aim 4 (comparison) **done** for the current model.
+2. Go/no-go date for the supervision weight. Proposal: **2027-02-28**, judged by the
+   registered recovery, false-active and convergence gate in simulation and then PDAC
+   training CV.
+3. Fallback if no weight passes. Proposal: Chapter 4 reports the two-step EBMF + Bayesian
+   Cox model as the delivered method. It also reports the diagnosis of why joint
+   supervision cannot move the loadings when p > n (a reportable negative result), plus
+   the multimodal extension.
+4. Defense month (June or July 2027) and the Part I and II milestones for the timeline.
+
+### Execution: plan and review here, execute in Codex
+
+The weekly usage is at 77%, so for the pre-Monday items Claude writes a short Codex brief
+per item: the files, the exact change and the check. Codex does the edit and rebuild,
+and Claude reviews the diff and the rendered slides. Briefs go in
+`docs/prompts/2026-12-05-prelim-fixes-codex-briefs.md`, one section per M item, written
+after Andrew settles the decisions above.
+
+### After the prelim (added to Phase 4 order)
+
+1. Supervision weight and scaling, #9 and #11 (the handoff prompt), up to the go/no-go date.
+2. #14: fix both scorers, refit the supervised near-threshold arms with E[β²] saved, and
+   rescore. This folds into the supervision evaluation, which uses the same runner.
+3. #13: find why the intervals undercover (variational shrinkage, plug-in prior variances
+   or the fixed weight). This is coupled to the supervision fix.
+4. #12: list in the chapter which choices external C informed. For the paper, hold out one
+   never-scored cohort.
+5. #15: chapter wording, depending on M9.
+6. The M-modality extension.
 
 ## Context
 
@@ -17,6 +116,7 @@ lab slides 3–23 become prelim slides 44–64. So every deck fix is made once i
 | #11 | A plan slide near the end for the supervision weight and scaling problem, saying whether it is technical or biological. Show the real-data results as pending. | before 12/7 |
 | #7 | Fewer words per slide, equation slides, click reveals | deferred (see Phase 3) |
 | #9 | Put the expression and Cox terms on a common scale, as DeSurv does with n and p | top priority after the prelim |
+| #12–#15 | See the 2026-12-05 update above | mixed |
 
 Deadlines are today 2pm ET (the 12/4 progress chapter and the EBMF rank) and Monday
 12/7 1pm ET (the prelim). The Part II script is not finished yet, so any deck change
