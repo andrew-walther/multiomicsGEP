@@ -22,6 +22,43 @@
     return label;
   }
 
+
+  /* Slide counter and progress bar. The main talk is numbered 1..N and stops at
+     the last slide before the backup divider (the slide whose menu title starts
+     with "Backup"). Backup slides restart at 1 / m, and
+     the divider shows no number. The progress bar fills over the main talk only. */
+  function backupStart() {
+    var slides = Reveal.getSlides();
+    for (var i = 0; i < slides.length; i++) {
+      var t = slides[i].getAttribute("data-menu-title") || "";
+      if (/^Backup/.test(t)) return i;
+    }
+    return -1;
+  }
+
+  var watching = false;
+  function updateCounter() {
+    var slides = Reveal.getSlides();
+    var b = backupStart();
+    if (b < 0) return;
+    var i = slides.indexOf(Reveal.getCurrentSlide());
+    var num = document.querySelector(".reveal .slide-number");
+    if (num) {
+      if (!watching) {
+        watching = true;
+        new MutationObserver(function () {
+          if (!num.querySelector("a[data-own]")) updateCounter();
+        }).observe(num, { childList: true });
+      }
+      if (i < b) num.innerHTML = '<a data-own="1" href="#/' + (i + 1) + '">' + (i + 1) + " / " + b + "</a>";
+      else if (i === b) num.innerHTML = "";
+      else num.innerHTML = '<a data-own="1" href="#/' + (i + 1) + '">' + (i - b) + " / " + (slides.length - 1 - b) + "</a>";
+      num.style.visibility = i === b ? "hidden" : "visible";
+    }
+    var bar = document.querySelector(".reveal .progress span");
+    if (bar) bar.style.transform = "scaleX(" + (i < b ? (b > 1 ? i / (b - 1) : 1) : 1) + ")";
+  }
+
   function update() {
     var footer = document.querySelector(".reveal .footer");
     if (!footer) return;
@@ -36,5 +73,9 @@
 
   if (Reveal.isReady()) update(); else Reveal.on("ready", update);
   Reveal.on("slidechanged", update);
+  Reveal.on("slidechanged", function () { setTimeout(updateCounter, 0); });
+  Reveal.on("fragmentshown", function () { setTimeout(updateCounter, 0); });
+  Reveal.on("fragmenthidden", function () { setTimeout(updateCounter, 0); });
+  if (Reveal.isReady()) updateCounter(); else Reveal.on("ready", updateCounter);
 })();
 </script>

@@ -1,5 +1,7 @@
 # Part III · Survival-supervised Bayesian matrix factorization
 
+> **Status (2026-12-06):** the slide-by-slide entries below describe the earlier 37-slide deck. `ssbmf_talk.qmd` now holds the final prelim Part III deck (the Brief A edits, proposal slide, and backup subsection dividers). The prior outline is in `archive/OUTLINE_2026-12-06_pre-brief-a.md`. `tools/outline_from_deck.py` expects the older slide labels and needs updating before it is rerun.
+
 Author: Andrew Walther
 
 Preliminary oral exam, December 7, 2026. Part III presents the single-modality
