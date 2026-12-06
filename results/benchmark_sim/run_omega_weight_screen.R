@@ -25,11 +25,13 @@ OMEGA_CFG <- yaml::read_yaml("config/globals.yml")$cavi
 #' @param task One-row design specifying stage, form, arm, rank, fold, and omega.
 #' @param z Cached training expression, survival outcomes, cohorts, and folds.
 #' @param tau Optional vector from the matching expression-only reference.
+#' @param beta_controls Named overrides for the fitter's coefficient-prior arguments.
+#' @param checkpoint_dir Private directory for fit checkpoints.
 #' @return List with the fit, settings, private diagnostics, and trace assessment.
 #' @examples
 #' # omega_fit(task, z)
-omega_fit <- function(task, z, tau = NULL) {
-  path <- file.path(OMEGA_PRIV, sprintf("%s_%s_%s_K%d_f%d_omega%03d.rds",
+omega_fit <- function(task, z, tau = NULL, beta_controls = list(), checkpoint_dir = OMEGA_PRIV) {
+  path <- file.path(checkpoint_dir, sprintf("%s_%s_%s_K%d_f%d_omega%03d.rds",
     task$stage, task$form, task$arm, task$K, task$fold, round(1000 * task$omega)))
   if (file.exists(path)) return(readRDS(path))
 
@@ -44,12 +46,13 @@ omega_fit <- function(task, z, tau = NULL) {
   }
   warnings <- character()
   set.seed(42L)
+  args <- list(Y = Y, time = z$time[train], status = event, K = task$K,
+    canonicalize = TRUE, expr_weight = expression, w_S = weight, prior_LF = "point_laplace",
+    prior_beta = "normal", survival_block_weight = FALSE, prune = FALSE,
+    tau_fixed = task$arm == "fixed", tau_init = tau,
+    max_iter = OMEGA_CFG$max_iter, tol = OMEGA_CFG$tol, verbose = FALSE)
   fit <- tryCatch(withCallingHandlers(
-    fit_ssbmf_yfb(Y, z$time[train], event, K = task$K, canonicalize = TRUE,
-      expr_weight = expression, w_S = weight, prior_LF = "point_laplace",
-      prior_beta = "normal", survival_block_weight = FALSE, prune = FALSE,
-      tau_fixed = task$arm == "fixed", tau_init = tau,
-      max_iter = OMEGA_CFG$max_iter, tol = OMEGA_CFG$tol, verbose = FALSE),
+    do.call(fit_ssbmf_yfb, modifyList(args, beta_controls, keep.null = TRUE)),
     warning = function(w) {
       warnings <<- c(warnings, conditionMessage(w))
       invokeRestart("muffleWarning")
@@ -68,7 +71,7 @@ omega_fit <- function(task, z, tau = NULL) {
       converged = native && complete_trace && length(drops) == 0L,
       iterations = length(objective), decreases = if (complete_trace) length(drops) else NA_integer_,
       warnings = length(warnings), error = !is.null(error)))
-  temp <- tempfile(tmpdir = OMEGA_PRIV)
+  temp <- tempfile(tmpdir = checkpoint_dir)
   saveRDS(record, temp)
   if (!file.rename(temp, path)) stop("Could not finalize checkpoint ", path)
   message(basename(path), " | ", if (is.null(error)) "fit saved" else "fit error; see checkpoint")
@@ -92,11 +95,12 @@ omega_jobs <- function(tasks, run, cores) {
 #' Write an aggregate table without row labels.
 #' @param x Aggregate data frame.
 #' @param name Output name without the CSV extension.
+#' @param output_dir Directory for aggregate CSVs.
 #' @return NULL, invisibly.
 #' @examples
 #' # omega_write(data.frame(value = 1), "example")
-omega_write <- function(x, name) {
-  write.csv(x, file.path(OMEGA_OUT, paste0(name, ".csv")), row.names = FALSE, na = "")
+omega_write <- function(x, name, output_dir = OMEGA_OUT) {
+  write.csv(x, file.path(output_dir, paste0(name, ".csv")), row.names = FALSE, na = "")
 }
 
 #' Summarize an end-of-fit posterior using only aggregates.
@@ -302,14 +306,27 @@ omega_cv <- function(z, cores, refinement = FALSE) {
   }, cores)
   folds <- do.call(rbind, folds)
   omega_write(folds, paste0(prefix, "folds"))
-  summary <- lapply(split(folds, list(folds$omega, folds$K), drop = TRUE), function(f) {
+  omega_write(omega_cv_summary(folds), paste0(prefix, "summary"))
+}
+
+#' Summarize paired held-out concordance and convergence over the five folds.
+#' @param folds Fold-level data with arm, rank, weight, convergence and both C values.
+#' @return One row per arm, rank and weight, with fold counts and paired summaries.
+#' @examples
+#' # omega_cv_summary(folds)
+omega_cv_summary <- function(folds) {
+  if (!nrow(folds)) return(data.frame(arm = character(), K = integer(), omega = numeric(),
+    folds_converged = integer(), folds_submitted = integer(), n_C = integer(),
+    mean_C = numeric(), se_C = numeric(), mean_reference_C = numeric(),
+    n_pairs = integer(), delta_C = numeric(), se_delta = numeric()))
+  summary <- lapply(split(folds, list(folds$arm, folds$omega, folds$K), drop = TRUE), function(f) {
     stopifnot(identical(sort(f$fold), 1:5))
     score <- f$C
     delta <- score - f$ref_C
     n_C <- sum(is.finite(score))
     n_ref <- sum(is.finite(f$ref_C))
     n_pairs <- sum(is.finite(delta))
-    data.frame(arm = arm, K = f$K[1L], omega = f$omega[1L],
+    data.frame(arm = f$arm[1L], K = f$K[1L], omega = f$omega[1L],
       folds_converged = sum(f$converged), folds_submitted = nrow(f),
       n_C = n_C, mean_C = if (n_C) mean(score, na.rm = TRUE) else NA_real_,
       se_C = if (n_C > 1L) sd(score, na.rm = TRUE) / sqrt(n_C) else NA_real_,
@@ -318,7 +335,7 @@ omega_cv <- function(z, cores, refinement = FALSE) {
       se_delta = if (n_pairs > 1L) sd(delta, na.rm = TRUE) / sqrt(n_pairs) else NA_real_)
   })
   summary <- do.call(rbind, summary)
-  omega_write(summary[order(summary$K, summary$omega), ], paste0(prefix, "summary"))
+  summary[order(summary$arm, summary$K, summary$omega), ]
 }
 
 if (sys.nframe() == 0L) {
