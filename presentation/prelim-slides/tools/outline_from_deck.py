@@ -46,19 +46,16 @@ def main():
     for sl in slides:
         head = sl.split('\n', 1)[0]
         menu = re.search(r'data-menu-title="([^"]+)"', head).group(1)
-        section_name = re.search(r'data-outline-section="([^"]+)"', head)
-        backup = menu == 'III Backup' or menu.startswith('III-B')
-        if menu == 'III Backup':
+        footer = re.search(r'data-footer-part="([^"]*)"', head)
+        backup = menu.startswith('Backup') or menu.startswith('B:') or bool(footer and footer.group(1).startswith('Backup'))
+        divider = 'section-divider' in head
+        if menu == 'Backup - Part III':
             entries.append('\n## Backup\n')
-        title = re.sub(r'\s*\{.*\}\s*$', '', head[3:]).strip()
-        if menu == 'III.0':
-            title = 'Part III · SSBMF'
-        elif menu == 'III Backup':
-            title = 'Backup · Part III · SSBMF'
+        title = re.sub(r'\s*\{.*\}\s*$', '', head[3:]).strip() or menu
+        if divider and backup and menu != 'Backup - Part III':
+            title = 'Backup group: ' + menu
         if not backup:
-            if not re.fullmatch(r'III\.\d+', menu):
-                raise ValueError(f'Unexpected slide menu label {menu!r}')
-            part = section_name.group(1) if section_name else 'Biology and motivation'
+            part = footer.group(1).replace('Part III - ', '') if footer else ''
             if part != section:
                 section = part
                 n_sec = sum(e.startswith('\n## ') for e in entries) + 1
@@ -74,8 +71,10 @@ def main():
         text = visible_text(sl.split('\n', 1)[1] if '\n' in sl else '')
         if len(text) > 420:
             text = text[:417].rsplit(' ', 1)[0] + ' …'
-        if menu == 'III Backup':
+        if menu == 'Backup - Part III':
             label = 'Backup divider'
+        elif divider and backup:
+            label = 'Group'
         elif backup:
             n_back += 1
             label = f'B{n_back}'

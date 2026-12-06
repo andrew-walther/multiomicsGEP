@@ -302,7 +302,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <img src="figures/rashid_cohorts.png" alt="Simulation design, PDAC training cohorts and external validation cohorts" style="display:block;width:100%!important;height:auto!important">
 
 ::: {.card style="margin: 0.4em 0 0 44.5%; width: 54.5%; font-size: 0.8em;"}
-**Shared donors:** the two PACA-AU cohorts share 47 donors, and PACA-AU RNA-seq contains one repeated donor (616 records from 568 donors). Bootstrap intervals resample donors together.
+**Shared donors:** the five external cohorts have 616 records from 568 donors. The two PACA-AU cohorts share 47 donors, and PACA-AU RNA-seq contains one repeated donor. Bootstrap intervals resample donors together.
 :::
 :::
 
@@ -329,6 +329,8 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - **Question: the repeated donor.** The PACA-AU RNA-seq cohort contains one repeated donor, and the donor bootstrap keeps records from the same donor together.
 
+- **Question: simulated loadings versus the fitted prior.** The simulated loadings are drawn as nonnegative exponential values, while the fitted prior is a signed point-Laplace, so the fit does not use the generating form. A nonnegative point-exponential prior lowered training concordance in the real data (backup slide on the prior comparison).
+
 <!-- Submitted Chapter 4, lines 170, 174, 184 and 646; near-threshold run cell_summary.csv (12 cells, 10 datasets each). -->
 :::
 
@@ -342,7 +344,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 :::
 
 ::: {.card style="flex: 1; margin: 0;"}
-**True-risk C:** concordance of the true risk score with survival times in the validation data, the benchmark a fitted score can reach. Realistic survival has a true-risk C of 0.69, close to the concordance of the PDAC fits (0.63–0.66).
+**True-risk C:** concordance of the true risk score with survival times in the validation data, the benchmark a fitted score can reach. Realistic survival has a true-risk C of 0.69. Fitted concordance in this setting was 0.63 to 0.64, similar to the PDAC fits (0.63–0.66).
 :::
 :::
 
@@ -361,7 +363,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - **Question: the true-risk C.** It is the concordance of the true risk score with survival times in the validation data, the benchmark a fitted score can reach.
 
-- **Question: the very strong row.** The hazard ratio per SD ranges from about 210 to 27,000 across the variance shares.
+- **Question: the very strong row.** The hazard ratio per SD ranges from about 210 to 27,000 across the 30 datasets in that row.
 
 - **Question: the Realistic label.** The Realistic row, with a true-risk C of 0.69, is the weakest survival setting in the deck. A reader of the chapter will see a "realistic" row with a true-risk C of about 0.74, which corresponds to the second row here.
 
@@ -449,7 +451,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - We repeated the cross-validation over five random partitions of the patients. Four of the five selected rank 5 on their own, and the fifth selected rank 10.
 
-- We repeated this cross-validation with EBMF, using both our fit with the survival weight at zero and the flashier package. Both also select rank 5 on the averaged curve. At unit weight SSBMF is effectively EBMF, so the supervised model does not choose a smaller rank here, unlike DeSurv against NMF.
+- We repeated this cross-validation with EBMF, using both our fit with the survival weight at zero and a second EBMF implementation. Both also select rank 5 on the averaged curve.
 
 -----
 
@@ -511,7 +513,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 <!-- Submitted Chapter 4, lines 292 and 882; k5_working_2026-11-12/s15/programs_full_fit.csv. -->
 :::
 
-## Proposal: Increasing the influence of survival-supervision with weights & scaling {data-menu-title="Proposed fix" data-footer-part="Part III - Results"}
+## Proposal: Increasing the influence of survival supervision with weights and scaling {data-menu-title="Proposed fix" data-footer-part="Part III - Results"}
 
 <div class="take-home" style="margin: 0.1em 0 0.3em; text-align: center; color: #fff;"><span style="color: #fff;">Weight and scale the expression and survival terms, choose mixing weight by <span style="white-space: nowrap;">cross-validation</span></span></div>
 
@@ -536,11 +538,11 @@ $$
 ::: {.notes}
 [2 min | running 54.75]
 
-- So far the simulations showed that supervision can recover a weak prognostic program when the survival signal is strong. On the real PDAC data the picture is different. Without any weighting of the survival term or scaling for samples and features, survival supplied less than three parts per million of the loading precision, and the loadings matched the unsupervised EBMF fit. This fit is therefore not yet a supervised result. We presume the reason is purely technical, as the expression part of the objective sums over more than 600,000 entries while the survival term sums over only 139 events.
+- So far the simulations showed that supervision can recover a weak prognostic program when the survival signal is strong. On the real PDAC data, the findings are different. Without any weighting of the survival term or scaling for samples and features, survival supplied only a small fraction of the loading precision, and the loadings matched the unsupervised EBMF fit.
 
-- Survival's pull on the loadings also grows with the squared Cox coefficient, which stays small for programs close to EBMF because they are only weakly prognostic. The loadings therefore stay close to EBMF.
+- We attribute this mostly to a technical issue. The expression part of the objective sums over more than 600,000 entries, while the survival term sums over only 139 events. The fitted Cox coefficients are also small, because programs close to EBMF are only weakly prognostic, and survival's pull on the loadings grows with the squared coefficient. The programs carry only about 4 to 11 percent of the expression variance as well. Together these keep the loadings close to EBMF.
 
-- The proposal changes the objective from slide 46 in the three places shown in orange. The expression term is weighted by one minus omega and averaged over its N times P entries, and the survival term is weighted by omega and averaged over the deaths. The prior term is scaled like the expression term. At omega equal to zero the objective is exactly EBMF.
+- Our proposal revises the objective from slide 46 in the three places shown in orange. The expression term is weighted by one minus omega and averaged over its N times P entries. The survival term is weighted by omega and averaged over the deaths. The prior term is scaled like the expression term. At omega equal to zero the objective is exactly EBMF.
 
 - Omega balances the two terms. Survival should move the loadings without the programs ceasing to describe expression. We will track survival's share of the loading precision and how far the loadings move from EBMF, along with expression reconstruction and held-out concordance.
 
@@ -554,7 +556,7 @@ $$
 
 - **Question: weights and the priors.** Down-weighting expression by one minus omega gives the priors relatively more pull, so loadings can shrink at large omega. Up-weighting survival gives survival more pull against the priors, including the prior on the Cox coefficients, which raises the risk of separation. We track reconstruction, loading sizes and coefficient sizes for this reason.
 
-- **Question: is this just a larger survival weight.** Yes, placed on a bounded scale that is normalized for the data size. Omega of 0.3 corresponds to a survival weight of about 1,900 here, and omega of 0.025 to about 110, where earlier fixed weights began to fail. The grid is dense near zero, and the safeguards are what should make larger omega usable.
+- **Question: is this just a larger survival weight.** Yes, placed on a bounded scale that is normalized for the data size. Omega of 0.3 corresponds to a survival weight of about 1,900 here, and omega of 0.025 to about 110, the break-even above which fitting training survival through low-variance directions outweighs describing expression. A PDAC fit at about 390 converged, and fits at 2,500 and above did not. The grid is dense near zero, and the safeguards are what should make larger omega usable.
 
 - **Question: does omega mean the same for any data set.** It fixes the ratio of the per-term averages, not each gene's share (see the item on more genes), so the selected omega can differ across data sets, which is one reason it is chosen by cross-validation.
 
@@ -566,11 +568,13 @@ $$
 
 - **Question: relation to DeSurv.** DeSurv weights its two losses by one minus alpha and alpha after a similar normalization and selected alpha near 0.3 to 0.4 in PDAC. Its reconstruction loss is scaled by the total sum of squares and has no noise variances or priors. It also rescales its survival gradient and uses nonnegative loadings, so alpha and omega are not directly comparable.
 
+- **Question: why expect this to help.** DeSurv increases the influence of supervision by weighting its two losses in the same way, and this is an adaptation of that idea to the Bayesian objective. Whether it is enough here is what the cross-validation will show.
+
 - **Question: why this differs from dividing expression by P before.** Dividing only the expression term by P, with the priors at full weight, collapsed the loadings in an earlier version of the model. Here the prior term is scaled with it, so at omega equal to zero nothing changes.
 
 - **Question: other safeguards.** If these are not enough, the next candidates are letting survival act only through the leading expression directions, rescaling the survival step as DeSurv does, and nonnegative loadings. The leading-directions idea comes from supervised principal components and partial factor models. DeSurv blocks low-variance gene contrasts through nonnegativity instead.
 
-- **Question: technical or biological.** Technical. It comes from the relative size of the two likelihoods.
+- **Question: technical or biological.** Mostly technical, meaning the relative size of the two likelihoods and the weight on survival. The small coefficients also reflect the data, since the current programs are only weakly prognostic.
 :::
 
 ## Survival supervision boosted concordance in simulation when survival was strongly tied to a program {data-menu-title="Take-home" data-footer-part="Part III - Discussion"}
@@ -578,7 +582,7 @@ $$
 <div class="take-home" style="margin-bottom: 0.3em;"><ul style="margin: 0; padding-left: 1.4em; text-align: left; color: #fff;"><li style="color: #fff;">SSBMF recovered a faint program when simulated survival was much stronger than in PDAC.</li><li style="color: #fff;">In PDAC at unit weight (survival unweighted), survival barely influenced the loadings.</li></ul></div>
 
 <div class="cards two" style="margin-top: 0.4em; margin-bottom: 0.3em;">
-<div class="card"><h3>Simulation</h3><ul style="margin: 0; padding-left: 1.6em;"><li>Program carried 0.05% of expression variance</li><li>True-risk C of 0.95: SSBMF recovered it in 4 of 10 data sets, EBMF in 0 of 10</li><li>True-risk C of 0.69, the setting closest to PDAC: neither fit recovered it</li></ul></div>
+<div class="card"><h3>Simulation</h3><ul style="margin: 0; padding-left: 1.6em;"><li>Program carried 0.05% of expression variance</li><li>True-risk C of 0.94: SSBMF recovered it in 4 of 10 data sets, EBMF in 0 of 10</li><li>True-risk C of 0.69, the setting closest to PDAC: neither fit recovered it</li></ul></div>
 <div class="card navy"><h3>PDAC</h3><ul style="margin: 0; padding-left: 1.6em;"><li>Survival supplied under three parts per million of loading precision</li><li>SSBMF loadings matched EBMF (correlation above 0.99)</li><li>The fit is not yet a supervised result</li></ul></div>
 </div>
 
@@ -661,9 +665,9 @@ $$
 ::: {.column width="50%"}
 ### Limitations
 
-- Survival changed the programs only when much stronger than in PDAC (true-risk C 0.86&ndash;0.95 in simulation, fit C 0.63&ndash;0.66 in PDAC).
+- Survival recovered the faintest program only when much stronger than in PDAC.
 - At $w_S = 1$, survival supplied a small fraction of loading precision, and the loadings matched EBMF.
-- Signed loadings are more difficult to interpret than additive nonnegative loadings; a nonnegative prior lowered training c-index by 0.023&ndash;0.085.
+- Signed loadings are more difficult to interpret than additive nonnegative loadings; a nonnegative prior lowered training concordance by 0.023&ndash;0.085.
 - One training baseline hazard, no clinical covariates, and preliminary methylation results (144 TCGA patients).
 :::
 ::: {.column width="50%"}
@@ -678,9 +682,9 @@ $$
 :::
 
 ::: {.notes}
-[1.25 min | running 58]
+[1.5 min | running 58.25]
 
-- Some of the primary limitations are these. Survival changed the programs only when it was much stronger than in PDAC, and at a supervision weight of 1 it supplied under three parts per million of the loading precision in PDAC, so the loadings matched the unsupervised fit.
+- Some of the primary limitations are these. Survival recovered the faintest program only when it was much stronger than in PDAC. In simulation that meant a true-risk concordance of 0.86 to 0.95, and the weakest setting, whose fitted concordance matched PDAC's at 0.63 to 0.64, gave no recovery. At a supervision weight of 1, survival supplied under three parts per million of the loading precision in PDAC, which means the loadings matched the unsupervised fit.
 
 - Signed loadings are also harder to interpret than nonnegative ones, although a nonnegative prior lowered training concordance by 0.023 to 0.085. The model uses one baseline hazard and no clinical covariates, and the methylation results are preliminary.
 
