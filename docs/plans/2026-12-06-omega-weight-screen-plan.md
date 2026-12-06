@@ -96,3 +96,22 @@ and then `Rscript results/benchmark_sim/run_omega_weight_screen.R cv 5`.
 Run CV as a background job. Checkpoints with patient-level fit objects
 stay under `data/omega_weight_screen_2026-12-06/`. The runner writes
 only aggregate CSVs to its results directory.
+
+## Post-registration refinement (2026-12-06)
+
+Andrew approved this add-on after the registered full-data sweep. Finish the
+registered CV before running the refinement. At K = 5, fit ω = 0.06, 0.07,
+0.08, and 0.09 with estimated τ, which won the registered tie-break. Use the
+same starting conditions, priors, objective, metrics, convergence tolerance,
+and 300-sweep cap as the primary grid. Label training C = 1.000 as separation
+and retain the fitted coefficient means, SDs, and objective-decrease counts.
+
+Only refinement weights with a converged full fit and within-cohort training
+C below 1.000 advance to the add-on CV. Use the same ranks, seed-2026 folds,
+training-only normalization, and two-step expression-only references. Keep
+the original and refinement aggregate results in separate files.
+
+Run `Rscript results/benchmark_sim/run_omega_weight_screen.R refine 4`
+and then `Rscript results/benchmark_sim/run_omega_weight_screen.R refine_cv 5`.
+The second command records the eligibility outcome and runs CV only for
+qualifying weights.
