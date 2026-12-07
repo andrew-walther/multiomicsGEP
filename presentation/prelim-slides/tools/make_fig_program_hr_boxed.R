@@ -68,10 +68,6 @@ hr_plot <- ggplot(plot_data, aes(hr, y, colour = fit, shape = fit)) +
   theme_minimal(base_size = 19) +
   theme(panel.grid.minor = element_blank(), legend.position = "bottom",
         strip.text = element_text(face = "bold"), panel.spacing.x = grid::unit(14, "pt"))
-if (omega) {
-  hr_plot <- hr_plot + labs(caption = paste("Preliminary. Model selection used training cohorts only.",
-                                         "Results shown are external. Simulation gate pending.", sep = "\n"))
-}
 filename <- if (omega) "rashid_external_program_hr_boxed_omega.png" else "rashid_external_program_hr_boxed.png"
 ggsave(file.path(out, filename), hr_plot, width = 13, height = 5.8, dpi = 150)
 cat("Wrote", normalizePath(file.path(out, filename)), "\n")

@@ -73,7 +73,7 @@ event count. [Frozen configuration](config.yml)
 
 ## Brief F external backup exhibits
 
-The [frozen configuration](config.yml) was committed before the five external cohorts were opened. The scorer reuses the B2 checkpoint and applies the training basis. The external exhibits draw on the saved score cache. In the external comparison legends, SSBMF denotes the frozen fit at ω = 0.15 with 50 directions. The captions distinguish training-only model selection from evaluation on external cohorts. The [findings](../../../../docs/findings/2026-12-07-omega-exhibits-findings.md) give the matched labels, estimates, and draft slide text.
+The [frozen configuration](config.yml) was committed before the five external cohorts were opened. The scorer reuses the B2 checkpoint and applies the training basis. The external exhibits draw on the saved score cache. In the external comparison legends, SSBMF denotes the frozen fit at ω = 0.15 with 50 directions. The slide handoff gives editable caption wording that distinguishes training-only model selection from external evaluation. The [findings](../../../../docs/findings/2026-12-07-omega-exhibits-findings.md) give the matched labels, estimates, and draft slide text.
 
 | Figure | Aggregate source and displayed quantities |
 |---|---|

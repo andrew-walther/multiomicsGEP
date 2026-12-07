@@ -60,8 +60,7 @@ loading_plot <- ggplot(plot_data, aes(ebmf_program, program, fill = r)) +
   scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#D6604D",
                        limits = c(-1, 1), name = "Loading correlation") +
   labs(x = "EBMF program", y = "SSBMF program",
-       caption = paste(fit_label, "Preliminary: training cohorts only, simulation gate pending",
-                       sep = "\n")) +
+       caption = fit_label) +
   theme_minimal(base_size = 20) +
   theme(panel.grid = element_blank(), plot.caption = element_text(size = 12, hjust = 0))
 ggsave(file.path(out, "rashid_loading_correlations_omega.png"), loading_plot,

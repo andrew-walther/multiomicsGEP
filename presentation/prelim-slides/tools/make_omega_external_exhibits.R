@@ -21,9 +21,6 @@ cohorts <- c(Dijk = "Dijk", Moffitt_GEO_array = "Moffitt",
              PACA_AU_array = "PACA-AU array", PACA_AU_seq = "PACA-AU RNA-seq",
              Puleo_array = "Puleo")
 programs <- c(2L, 4L, 5L)
-scope <- "Preliminary: training cohorts only, simulation gate pending"
-external_scope <- paste("Preliminary. Model selection used training cohorts only.",
-                        "Results shown are external. Simulation gate pending.", sep = "\n")
 model_labels <- c(SSBMF = "SSBMF (ω = 0.15, 50 directions)", EBMF = "Two-step EBMF")
 model_colors <- c(SSBMF = "#17365B", EBMF = "#9D5500")
 model_shapes <- c(SSBMF = 16, EBMF = 17)
@@ -87,7 +84,7 @@ external_plot <- ggplot(external_display, aes(estimate, series, colour = fit, sh
   facet_wrap(vars(panel), scales = "free_x") +
   scale_colour_manual(values = model_colors, breaks = names(model_labels), labels = model_labels) +
   scale_shape_manual(values = model_shapes, breaks = names(model_labels), labels = model_labels) +
-  labs(x = NULL, y = NULL, colour = NULL, shape = NULL, caption = external_scope) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +
   theme_minimal(base_size = 26) +
   theme(text = element_text(colour = model_colors[["SSBMF"]]), panel.grid.minor = element_blank(),
         legend.position = "bottom", strip.text = element_text(face = "bold"))
@@ -120,7 +117,6 @@ write.csv(km_monthly, file.path(out, "pooled_km_monthly_omega.csv"), row.names =
 km_plot <- wrap_plots(km, nrow = 1, guides = "collect") &
   theme(legend.position = "bottom", axis.title = element_text(size = 21),
         plot.subtitle = element_text(size = 20), plot.margin = margin(8, 10, 8, 21))
-km_plot <- km_plot + plot_annotation(caption = external_scope, theme = theme(plot.caption = element_text(size = 18)))
 save_omega("rashid_pooled_program_km", km_plot, 18.4, 8.4)
 
 # External program associations ----
@@ -171,7 +167,7 @@ hr_plot <- ggplot(hr_display, aes(hr, series, colour = model, shape = model)) +
   scale_shape_manual(values = model_shapes, breaks = names(model_labels), labels = model_labels) +
   scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2.5)) +
   labs(x = "Unadjusted hazard ratio per cohort SD (95% CI)", y = NULL, colour = NULL,
-       shape = NULL, caption = external_scope) +
+       shape = NULL) +
   theme_minimal(base_size = 22) +
   theme(panel.grid.minor = element_blank(), legend.position = "bottom",
         strip.text = element_text(face = "bold"))
@@ -249,7 +245,7 @@ enrichment_plot <- ggplot(enrichment_display, aes(program, signature, fill = NES
   scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b",
                        limits = c(-fill_limit, fill_limit), name = "NES") +
   scale_x_discrete(position = "top") +
-  labs(x = NULL, y = NULL, caption = paste("* Adjusted p < 0.05 within program", scope, sep = "\n")) +
+  labs(x = NULL, y = NULL, caption = "* Adjusted p < 0.05 within program") +
   theme_minimal(base_size = 23) +
   theme(panel.grid = element_blank(), axis.text = element_text(colour = "black"),
         axis.text.x = element_text(face = "bold"), strip.text = element_blank(),
@@ -294,7 +290,7 @@ pole_plot <- ggplot(pole_display, aes(scaled, gene_key, fill = effect)) +
   scale_y_discrete(labels = function(keys) sub("^[^|]+[|][^|]+[|]", "", keys)) +
   scale_x_continuous(limits = c(-1, 1), breaks = c(-1, -0.5, 0, 0.5, 1)) +
   scale_fill_manual(values = direction_colors) +
-  labs(x = "Loading divided by the largest absolute loading", y = NULL, fill = NULL, caption = scope) +
+  labs(x = "Loading divided by the largest absolute loading", y = NULL, fill = NULL) +
   theme_minimal(base_size = 20) +
   theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"),
         legend.position = "bottom")
@@ -330,7 +326,7 @@ heat_plot <- ggplot(heat_display, aes(factor(decile), gene, fill = mean_z)) +
   scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b",
                        limits = c(-heat_limit, heat_limit), name = "Mean expression z-score",
                        guide = guide_colourbar(barwidth = grid::unit(2.2, "in"))) +
-  labs(x = "Training Program 5 score decile (low to high)", y = NULL, caption = scope) +
+  labs(x = "Training Program 5 score decile (low to high)", y = NULL) +
   theme_minimal(base_size = 22) +
   theme(panel.grid = element_blank(), strip.text.y = element_text(face = "bold"),
         legend.position = "bottom")

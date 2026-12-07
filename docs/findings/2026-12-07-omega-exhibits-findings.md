@@ -105,7 +105,7 @@ concordance results show the cost of this setting.
 
 ## Draft backup slide titles and fig-notes
 
-Use **SSBMF (ω = 0.15, 50 directions)** as the model label in the fig-notes for the pooled survival, enrichment, signed loading, and Program 5 expression slides. The external figures identify the cohort scope separately from model selection.
+Use **SSBMF (ω = 0.15, 50 directions)** as the model label in the fig-notes for the pooled survival, enrichment, signed loading, and Program 5 expression slides. In the external slide captions, distinguish training-only model selection from external evaluation. Keep the preliminary wording as editable slide text.
 
 | PNG | Draft title | Draft fig-note |
 |---|---|---|

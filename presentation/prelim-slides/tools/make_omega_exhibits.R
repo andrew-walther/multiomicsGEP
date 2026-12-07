@@ -16,7 +16,6 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 weight <- file.path(base, "omega_weight_screen_2026-12-06")
 restricted <- file.path(base, "omega_topr_screen_2026-12-07")
 working <- file.path(base, "k5_working_2026-11-12")
-notice <- "Preliminary: training cohorts only, simulation gate pending"
 design_note <- "Survival restricted to the leading expression directions"
 navy <- "#13294B"
 blue <- "#0072B2"
@@ -24,7 +23,7 @@ gold <- "#9D5500"
 purple <- "#74498E"
 theme_set(theme_minimal(base_size = 19) +
   theme(text = element_text(colour = navy), panel.grid.minor = element_blank(),
-        legend.position = "bottom", plot.caption = element_text(hjust = 0, size = 12)))
+        legend.position = "bottom"))
 
 #' Save a wide exhibit at slide resolution.
 #' @param stem PNG name before the omega suffix.
@@ -71,8 +70,7 @@ rank_plot <- ggplot(rank_data, aes(K, mean_C, colour = fit, shape = fit)) +
   scale_x_continuous(breaks = 3:7) +
   scale_colour_manual(values = fit_colours) +
   labs(x = "Rank K", y = "Mean held-out within-cohort C", colour = NULL, shape = NULL,
-       subtitle = paste0(design_note, ". Bars show ±1 fold SE."),
-       caption = notice)
+       subtitle = paste0(design_note, ". Bars show ±1 fold SE."))
 save_slide("rashid_omega_rank", rank_plot)
 
 # Loading precision and correspondence ----
@@ -93,7 +91,7 @@ precision_plot <- ggplot(shares, aes(100 * directional_share, factor(program), c
   scale_x_log10(breaks = 10^c(-10, -7, -4, -1, 2), labels = scales::label_log()) +
   scale_colour_manual(values = fit_colours) +
   labs(x = "Survival share of loading precision along each program (%)",
-       y = "SSBMF program", colour = NULL, shape = NULL, subtitle = design_note, caption = notice)
+       y = "SSBMF program", colour = NULL, shape = NULL, subtitle = design_note)
 save_slide("rashid_pdac_precision", precision_plot)
 
 unit_corr <- read.csv(file.path(working, "prelim_ch4", "programs_correspondence.csv"))
@@ -115,7 +113,7 @@ corr_plot <- ggplot(corr, aes(fit, factor(program, levels = 5:1), fill = abs_r))
   scale_colour_manual(values = c("FALSE" = navy, "TRUE" = "white"), guide = "none") +
   scale_fill_gradient(low = "#F3F6FA", high = "#2166AC", limits = c(0, 1),
                       name = "Matched |r|") +
-  labs(x = NULL, y = "SSBMF program matched to EBMF", subtitle = design_note, caption = notice) +
+  labs(x = NULL, y = "SSBMF program matched to EBMF", subtitle = design_note) +
   theme(panel.grid = element_blank(), legend.position = "right")
 save_slide("rashid_program_correspondence", corr_plot)
 
@@ -172,7 +170,7 @@ c_plot <- ggplot(cv_path, aes(omega, mean_C, colour = fit, shape = fit)) +
   theme(plot.subtitle = element_text(size = 12), legend.position = "none")
 path_plot <- (movement_plot | c_plot) +
   plot_layout(guides = "collect") +
-  plot_annotation(title = design_note, caption = notice,
+  plot_annotation(title = design_note,
                   theme = theme(plot.margin = margin(10, 12, 14, 12)))
 save_slide("rashid_omega_path", path_plot, 975)
 
@@ -196,7 +194,7 @@ rmse_0 <- subset(weight_full, omega == 0)$rmse
 writeLines(c(
   "# What we tried",
   "",
-  notice,
+  "Preliminary: training cohorts only, simulation gate pending",
   "",
   "| Change | Reason | What we observed |",
   "|---|---|---|",
