@@ -2,9 +2,11 @@
 
 Author: Andrew Walther
 
-These 24 questions prepare for the December 7, 2026 oral prelim. Questions
+These 29 questions prepare for the December 7, 2026 oral prelim. Questions
 Q-01 through Q-20 draw on the November 15 Chapter 4 committee review.
-Q-21 covers the separate November 4 interval-coverage study. The answers
+Q-21 covers the separate November 4 interval-coverage study. Q-22 through Q-29
+cover the proposed omega objective and the preliminary restricted-survival fit
+shown in the final deck (updated 2026-12-07). The answers
 use the [current Chapter 4](../../paper/prelim/project3-ssbmf.qmd) and
 distinguish the rank-7 chapter simulation from the rank-5 November 19
 rerun shown in the [current Part III deck](ssbmf_talk.html).
@@ -19,13 +21,13 @@ III-Bn labels are retired.
 | Question | Where to answer |
 |---|---|
 | Q-01 What joint fitting adds | Main “Concordance gains”, “Program recovery”, “Loading precision” and “Take-home”. Backup “B: Two-step versus joint fitting”, “B: Paired gains”, “B: External performance” and “B: External concordance”. |
-| Q-02 Why a larger fixed survival weight failed | Main “Proposed fix” and backup “B: Sweep limit”. |
+| Q-02 Why a larger fixed survival weight failed | Main “Proposed fix” and backup “B: Sweep limit”, “B: What we tried” and “B: Survival weight paths”. |
 | Q-03 Cox partial likelihood in the objective | Main “Cox model” and backup “B: Weighted ELBO derivation”. Explain the generalized Bayesian interpretation aloud. |
 | Q-04 Expression in both model terms | Main “Expression model and priors”, “Cox model” and “Survival weight”, and a spoken answer. |
 | Q-05 Loading uncertainty and coefficient attenuation | Backup “B: Coordinate ascent” and “B: Coefficient update”, and the reserve notes on main “PDAC and study aims” (aim 1 and interval calibration). |
 | Q-06 Training concordance difference | Backup “B: Training concordance”. |
 | Q-07 Meaning of survival-active | Main “Program recovery” and backup “B: Enrichment detail”. Explain the screening rule for the fitted programs aloud. |
-| Q-08 Rank choice and convergence | Main “Rank selection”. |
+| Q-08 Rank choice and convergence | Main “Restricted survival rank” and backup “B: Rank selection at unit weight”. |
 | Q-09 Signed versus nonnegative priors | Main “Expression model and priors” and backup “B: Prior comparison” and “B: Signed loadings”. |
 | Q-10 Cohort scaling and missing genes | Backup “B: Expression preprocessing” and spoken details on the missing-gene counts. |
 | Q-11 Shared baseline hazard | Main “Limitations and future work” and backup “B: Expression preprocessing”. |
@@ -37,11 +39,16 @@ III-Bn labels are retired.
 | Q-17 SafeBayes and Holmes–Walker | Main “Proposed fix” and “Limitations and future work” and backup “B: Sweep limit”. Explain the distinction between calibration and stronger supervision aloud. |
 | Q-18 Risk-group cutpoint | Backup “B: Pooled risk-score survival” and “B: Fixed-cutpoint survival”. |
 | Q-19 Other Bayesian survival-guided factor models | Spoken. |
-| Q-20 External concordance and comparators | Backup “B: External performance”, “B: External concordance” and “B: Comparators”. |
+| Q-20 External concordance and comparators | Backup “B: External performance”, “B: External concordance” and “B: Comparators” (unit weight), and “B: Restricted fit external performance”. |
 | Q-21 Coverage of coefficient intervals | Reserve notes on main “PDAC and study aims”, and backup “B: Simulation calibration”. |
-| Q-22 Why ω rather than a larger fixed weight | Main “Proposed fix” and its reserve notes. Backup “B: Weighted ELBO derivation” and “B: Sweep limit”. |
-| Q-23 Does a larger survival weight overfit the training data | Main “Proposed fix” and its reserve notes. Backup “B: CV weight”. |
+| Q-22 Why ω rather than a larger fixed weight | Main “Proposed fix” and its reserve notes. Backup “B: Weighted ELBO derivation”, “B: Sweep limit”, “B: What we tried” and “B: Survival weight paths”. |
+| Q-23 Does a larger survival weight overfit the training data | Main “Restricted survival rank”, “Restricted survival loadings” and “Take-home”, and their reserve notes. Backup “B: CV weight” and “B: Restricted fit external performance”. |
 | Q-24 Why survival had so little influence in the PDAC fits | Main “Loading precision” and “Proposed fix”. Backup “B: Precision in simulation”. |
+| Q-25 Why external concordance fell with the restricted fit | Main “Take-home” and its reserve notes. Backup “B: Restricted fit external performance”, “B: Restricted fit pooled program survival” and “B: Restricted fit external hazard ratios”. |
+| Q-26 How 50 directions and ω = 0.15 were chosen | Main “Restricted survival loadings” and its reserve notes. Backup “B: Survival weight paths”. |
+| Q-27 What the leading expression directions are and what they might miss | Main “Restricted survival rank” and its reserve notes. Backup “B: Survival weight paths”. |
+| Q-28 Why two different survival shares of loading precision | Main “Loading precision” and “Restricted survival loadings”, and their reserve notes. |
+| Q-29 Calibration slopes below one in the restricted fit | Main “Take-home” and “Limitations and future work”. Backup “B: Restricted fit external performance” and “B: External performance”. |
 
 ### Q-01. What does the Bayesian joint model add when the two fits find nearly the same programs on PDAC?
 
@@ -71,7 +78,11 @@ $w_S\propto p^2$. It does not specify a stable weight for these data. In the fix
 simulation with 2,000 genes, every fit at $w_S\ge 40$ reached the 300-sweep limit, and
 recovery fell in most cells. The cause remains open. The block-weighted cross-validation
 procedure selected $w_S=1$ on the PDAC training data. Chapter 4 proposes comparing that
-approach with calibrated and normalized weights.
+approach with calibrated and normalized weights. A later screen on the full expression
+scores found the same failure on the PDAC data: every fit at $\omega\ge0.10$
+($w_S\approx480$) separated the training survival times. Restricting survival to the leading
+expression directions removed the separation, which is the preliminary fit in the final deck
+(backup “B: Survival weight paths”).
 
 ### Q-03. Is it legitimate to put a Cox partial likelihood in a Bayesian or variational objective?
 
@@ -133,8 +144,11 @@ partition. The rank curve includes the capped fits. The one-SE rule selected ran
 the plateau from 5 to 12, and four of the five partitions selected 5 separately. Rank 5
 was 0.003 below rank 7 in within-cohort training concordance, with paired SE 0.007.
 The activity labels for Programs 3 and 4 change between ranks 5 and 7. Rank selection
-under a stronger weight remains open (Chapter 4, Choice of Gene Set, Input Scaling,
-Number of Programs and Supervision Weight).
+under a stronger weight remains open. The restricted fit in the final deck used $K=5$ without
+cross-validating rank jointly with $\omega$ and the number of directions. At $K=5$ its held-out
+concordance was 0.6405 against 0.6444 for two-step EBMF, and held-out concordance changed
+little across ranks 3 to 7 relative to the fold standard errors (Chapter 4, Choice of Gene Set,
+Input Scaling, Number of Programs and Supervision Weight).
 
 ### Q-09. Why point-Laplace priors that give signed contrasts instead of a nonnegative factorization like DeSurv?
 
@@ -261,6 +275,9 @@ included zero. That supports describing the observed performance as similar, wit
 uncertainty about the differences. The two unpenalized Cox fits at EBMF ranks 15 and 40
 had lower concordance by 0.055 and 0.049, respectively, with intervals excluding zero.
 That result concerns those higher-rank comparators (Chapter 4, Concordance in Five External PDAC Cohorts).
+These statements describe the unit-weight fit. For the restricted fit with $\omega=0.15$, mean external
+concordance was 0.583 against 0.631 for two-step EBMF, and the donor-paired difference was $-0.047$
+(95% CI $-0.082$ to $-0.013$). See Q-25.
 
 ### Q-21. Do the posterior intervals for the coefficients cover the true effects?
 
@@ -278,25 +295,31 @@ weight outside the submitted chapter
 
 **Suggested answer.** The proposal is a larger survival weight placed on a bounded scale that is
 normalized for the data size. Expression is weighted by $(1-\omega)/(NP)$, survival by $\omega/d$,
-and the prior term is scaled like expression, so $\omega=0$ is exactly EBMF. For these data
-$\omega=0.3$ corresponds to a survival weight of about 1,900 and $\omega=0.025$ to about 110,
-the break-even above which fitting training survival through low-variance directions outweighs
-describing expression. A PDAC fit at about 390 converged, and fits at 2,500 and above did not.
-DeSurv increases the influence of supervision by weighting its two losses in a similar way, and
-this adapts that idea to the Bayesian objective. The two safeguards (gene noise variances held at
-their unsupervised values, and updates kept only if the objective improves) are what should make
-larger $\omega$ usable. The slide's reserve notes give the derivation and the DeSurv comparison.
+and the prior term is scaled like expression, so $\omega=0$ is exactly EBMF. The weights relate by
+$w_S=\omega/(1-\omega)\times NP/d$, with $NP/d=4{,}356$ here. For these data $\omega=0.025$ corresponds
+to $w_S\approx110$, the break-even above which fitting training survival through low-variance
+directions outweighs describing expression, $\omega=0.15$ to about 770 and $\omega=0.3$ to about
+1,870. In the weight screen with the full expression scores, $\omega=0.09$ ($w_S\approx430$) converged
+on the full training data but in none of five cross-validation folds at $K=5$, and every fit at
+$\omega\ge0.10$ separated the training survival times and reached the 300-sweep limit. DeSurv
+increases the influence of supervision by weighting its two losses in a similar way, and this adapts
+that idea to the Bayesian objective. Two safeguards were added: survival is restricted to the leading
+expression directions, and an update is kept only if the objective improves. Holding each gene's noise
+variance at its unsupervised value admitted the same weights, so the preliminary fits estimate the
+noise variances. The slide's reserve notes give the derivation and the DeSurv comparison.
 
 ### Q-23. A larger survival weight could fit the training survival times. How would you know it was not overfitting?
 
-**Suggested answer.** The number of programs $K$ and $\omega$ are chosen jointly by cross-validation
-on the training cohorts, using held-out concordance, and the external cohorts only score the
-frozen fits. We also track survival's share of loading precision, how far the loadings move from
-EBMF, expression reconstruction, false-active programs and calibration. A large weight on a weak
-signal can overfit, which is why the grid is dense near zero and why a fit that moves the loadings
-without improving held-out concordance would not be selected. Earlier fixed weights showed the
-failure: a few genes' noise variances shrank toward zero and the fit used them to separate training
-survival, which the first safeguard is meant to prevent.
+**Suggested answer.** The preliminary restricted fit does not yet answer this fully. The weight and the
+number of directions were screened on the training cohorts, with held-out concordance and the survival
+share of loading precision tracked, but there was no nested tuning step, and rank was not cross-validated
+jointly with them. Training cross-validation did not flag a problem (held-out concordance 0.641 against
+0.644 for two-step EBMF), yet the external cohorts, which only scored the frozen fits, showed lower
+concordance (0.583 against 0.631) and calibration slopes below one. One possibility is
+overfitting to the training cohorts, and we have not isolated the cause. The planned work cross-validates
+the weight, the number of directions and the rank together and tracks recovery, false activity and
+calibration in simulation. Earlier fixed weights showed the failure mode: a few genes' noise variances
+shrank toward zero and the fit used them to separate training survival.
 
 ### Q-24. Why did survival have so little influence on the PDAC loadings at unit weight?
 
@@ -307,3 +330,63 @@ weakly prognostic, and survival's pull on a loading grows with the squared coeff
 carry about 4 to 11 percent of the expression variance as well. Together these keep the loadings
 close to EBMF, with survival supplying only a small fraction of the loading precision. The
 small coefficients also reflect the data, since the current programs are weakly prognostic.
+
+The restricted fit changes this at the loading level. Along Program 5's loading direction survival
+supplied 94.1% of the working precision, up from 0.0153% at unit weight (see Q-28), and the matched
+loading correlation with EBMF fell to 0.155.
+
+### Q-25. External concordance was lower for the restricted fit. What happened and what does it mean?
+
+**Suggested answer.** Mean external concordance was 0.583 for the restricted SSBMF fit against 0.631 for
+two-step EBMF, with a donor-paired difference of $-0.047$ (95% CI $-0.082$ to $-0.013$). Training
+cross-validation was close (0.641 against 0.644). We have not isolated a cause. The restricted score was
+more dispersed than the unit-weight and EBMF scores in every cohort, and all five calibration slopes were
+between 0.12 and 0.32 (Q-29). The largest drop was in PACA-AU RNA-seq ($-0.108$); without it the difference
+was $-0.032$ (95% CI $-0.065$ to $0.001$). The loading change itself showed no clear external benefit:
+the matched Program 5 had pooled hazard ratio 0.95 (95% CI 0.78 to 1.15), with all five cohort intervals
+including one, while Programs 2 and 4 kept their external associations. The result is reported as it
+came out, and diagnosing it is the first item of ongoing work (backup “B: Restricted fit external
+performance”).
+
+### Q-26. How were 50 directions and ω = 0.15 chosen?
+
+**Suggested answer.** It was a judgment call made after the training screen and before any external cohort
+was loaded, and the setting was frozen on December 6. We used 50 directions because that setting let
+survival change Program 5's gene loadings substantially. At $\omega=0.15$, Program 5's matched loading
+correlation with EBMF was 0.155 with 50 directions and 0.80 with 25. At 50 directions, 0.15 was the lowest
+tested weight at which most of that change had occurred, since $\omega=0.10$ gave 0.92 and $\omega=0.20$
+gave 0.149. Held-out training concordance at $K=5$ was 0.6405 against 0.6444 for two-step EBMF. The
+comparisons used settings screened on the full training data with no nested tuning step, and no external
+result informed the choice.
+
+### Q-27. What are the leading expression directions, and could the restriction hide a prognostic program?
+
+**Suggested answer.** An expression direction is a weighted combination of genes, with positive weight on
+one set and negative weight on another, and each patient has a score on it. The leading directions are the
+patterns that account for the most variation across patients. They are the leading right singular vectors
+of the training expression matrix, computed within each training fold and applied to its held-out data.
+The Cox model sees only the 50 leading directions, while the expression model uses all genes. The
+directions carry the most expression variance, not necessarily the most prognostic signal, so a faint
+program outside them would be invisible to survival. The number of directions is therefore a tuning choice
+that the simulation check has to test. The idea is the one behind supervised principal components.
+
+### Q-28. Why is Program 5's survival share 0.0153% here and under three parts per million earlier?
+
+**Suggested answer.** They are different measures of the same fit. The earlier slide reports the median
+across individual genes of survival's share of each gene's loading precision, about $10^{-6}$. The later
+slide reports the share along each program's loading direction, which asks what fraction of the working
+precision along that direction comes from the Cox term. For Program 5 at unit weight that share was 0.0153%,
+and with weighting, scaling and the restriction it was 94.1%. The directional measure is the one that
+matters for how far survival can move a program's loadings, which is why the restricted-fit slide uses it
+for both fits.
+
+### Q-29. The external calibration slopes were all below one. What does that mean?
+
+**Suggested answer.** A slope below one means the risk scores implied larger differences in log hazard than
+were observed in the external cohorts. For the restricted fit the five slopes ranged from 0.12 to 0.32.
+At unit weight they ranged from 0.35 to 1.85. Ranking is measured by concordance and scale by the
+calibration slope, so a fit can rank patients reasonably while overstating the spread. The restricted score
+was more dispersed than the other scores in every cohort, which fits the observation. We have not isolated a
+cause. The planned work checks calibration alongside recovery and false activity when the weight, the
+number of directions and the rank are cross-validated together (see Q-25 and the Limitations and
+future work slide).
