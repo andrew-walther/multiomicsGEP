@@ -285,6 +285,18 @@ criteria. LB with fold-in was compared on 2026-11-12 and YFB stays.
 Multimodal development is deferred until supervision has a direction. The single-modality
 R package can start once the model meets its acceptance criteria.
 
+**Future goal: a nonnegative, additive model (Andrew, 2026-12-07; not started).** Return to
+a setup with a nonnegative per-patient rank transform of expression in place of signed
+within-cohort z-scoring, a nonnegative prior on L (patient weights) and a nonnegative prior
+on F (program loadings). Programs would then add together rather than contrast signed
+directions, which makes them easier to interpret. This waits behind the supervision work.
+The November 12 prior comparison is the evidence to address when it is reimplemented:
+point-exponential L and F lost to point-Laplace on training CV (0.573 on X/sd input and
+0.615 with the rank transform, against 0.658), marked too many programs survival-active,
+and produced programs that tracked TCGA versus CPTAC (see the 2026-11-12 entry in
+[PROJECT_STATUS.qmd](PROJECT_STATUS.qmd)). The cohort tracking and the false activity need a
+fix before the nonnegative setup can replace the current one.
+
 The single-modality fitters were renamed on 2026-11-04: `fit_ssbmf_yfb()` (η = (YF)β, formerly
 `fit_cox_on_yf()`) and `fit_ssbmf_lb()` (η = Lβ, formerly `fit_supervised_mf_modular()`). Dated
 entries below use the old names. See the 2026-11-04 entry in [DECISIONS.md](DECISIONS.md).
