@@ -285,6 +285,19 @@ criteria. LB with fold-in was compared on 2026-11-12 and YFB stays.
 Multimodal development is deferred until supervision has a direction. The single-modality
 R package can start once the model meets its acceptance criteria.
 
+**Priority for the week of 2026-12-07 (Andrew): write the derivation for the weighted
+objective. Not started.** Write up the updated YFB model's objective with the weighting and
+normalization that raise the survival term's contribution. This is the weighted, normalized
+ELBO with ω ∈ [0, 1): expression weighted by (1 − ω) and divided by NP, survival weighted
+by ω and divided by d, with the KL terms scaled by 1/NP (c = NP, decided 2026-12-06). It is
+the power-posterior ELBO, under the existing quadratic Cox surrogate, and is equal to EBMF
+at ω = 0. Carry it through to the
+L, F, β and τ updates, and show what changes from the current w_S form (the opt-in
+expression-weight argument) and what stays the same (the τ̂ update for ω < 1). Section 3.2
+of the [lab-meeting issues plan](docs/plans/2026-12-04-lab-meeting-issues-plan.md) holds the
+specification and the independent review's caveats. The write-up belongs in `derivations/`,
+next to the YFB derivation.
+
 **Future goal: a nonnegative, additive model (Andrew, 2026-12-07; not started).** Return to
 a setup with a nonnegative per-patient rank transform of expression in place of signed
 within-cohort z-scoring, a nonnegative prior on L (patient weights) and a nonnegative prior
