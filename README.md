@@ -146,7 +146,8 @@ Rscript presentation/prelim-slides/tools/make_fig_program_hr_boxed.R --omega
 
 Use the slide 52 correlation matrix with the standalone precision PNG. The
 labels identify the historical Cox weight and the normalized weighting with
-50 leading expression directions. These
+50 leading expression directions. The [slide handoff](docs/notes/2026-12-06-omega-slide-handoff-notes.md)
+maps the figures to the current deck. These
 commands use saved training loadings and aggregate external hazard ratios.
 
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)

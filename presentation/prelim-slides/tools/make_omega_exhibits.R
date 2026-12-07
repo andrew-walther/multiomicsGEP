@@ -130,11 +130,11 @@ cliff <- min(weight_full$omega[!is.na(weight_full$train_C) & weight_full$train_C
 stopifnot(cliff == 0.10, all(!weight_full$converged[weight_full$omega >= cliff]),
           !anyDuplicated(weight_programs$omega), nrow(weight_programs) == 13L)
 path_cols <- c("omega", "abs_r", "directional_share")
-path <- rbind(transform(weight_programs[path_cols], fit = "Weighting alone"),
+path <- rbind(transform(weight_programs[path_cols], fit = "Full expression scores"),
               transform(subset(restricted_programs, match == 5)[c(path_cols, "survival_rank")],
                         fit = paste(survival_rank, "directions"))[c(path_cols, "fit")])
-path$separated <- path$fit == "Weighting alone" & path$omega >= cliff
-path_colours <- c("Weighting alone" = "#555555", "10 directions" = purple,
+path$separated <- path$fit == "Full expression scores" & path$omega >= cliff
+path_colours <- c("Full expression scores" = "#555555", "10 directions" = purple,
                   "25 directions" = "#007D78", "50 directions" = blue)
 path$fit <- factor(path$fit, levels = names(path_colours))
 metrics <- rbind(data.frame(path, metric = "Matched |r|", value = path$abs_r),
@@ -148,14 +148,14 @@ movement_plot <- ggplot(metrics, aes(omega, value, colour = fit, shape = fit,
   facet_wrap(vars(metric), ncol = 1, scales = "free_y") + path_x +
   scale_colour_manual(values = path_colours) +
   labs(x = "Survival weight ω", y = NULL, colour = NULL, shape = NULL,
-       subtitle = "Program 5, estimated precision. Shading marks separation for weighting alone.") +
+       subtitle = "Program 5. Shading marks separation with full scores.") +
   theme(strip.text = element_text(face = "bold"), plot.subtitle = element_text(size = 12))
 
 weight_cv <- rbind(read.csv(file.path(weight, "b3_summary.csv")),
                    read.csv(file.path(weight, "b3_refinement_summary.csv")))
 weight_cv <- subset(weight_cv, arm == "estimated" & K == 5 & is.finite(mean_C))
 cv_cols <- c("omega", "mean_C", "se_C")
-cv_path <- rbind(transform(weight_cv[cv_cols], fit = "Weighting alone"),
+cv_path <- rbind(transform(weight_cv[cv_cols], fit = "Full expression scores"),
                  transform(subset(cv, K == 5)[c(cv_cols, "survival_rank")],
                            fit = paste(survival_rank, "directions"))[c(cv_cols, "fit")])
 cv_path$fit <- factor(cv_path$fit, levels = names(path_colours))

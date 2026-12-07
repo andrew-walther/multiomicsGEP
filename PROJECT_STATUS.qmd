@@ -109,6 +109,8 @@ directions. Program 5 moved in training and had weak external associations.
 The slide figures include standalone loading precision and signed correlation
 panels and a boxed external hazard-ratio exhibit. The correlation heatmap
 uses the original slide 52 format, and comparison labels show the model settings.
+The [slide handoff](docs/notes/2026-12-06-omega-slide-handoff-notes.md) maps the
+updated real-data figures to the current backup slides.
 [External findings and backup exhibits](docs/findings/2026-12-07-omega-exhibits-findings.md)
 
 ## Survival-weight studies (2026-11-13 to 14)

@@ -22,6 +22,9 @@ cohorts <- c(Dijk = "Dijk", Moffitt_GEO_array = "Moffitt",
              Puleo_array = "Puleo")
 programs <- c(2L, 4L, 5L)
 scope <- "Preliminary: training cohorts only, simulation gate pending"
+external_scope <- paste("Preliminary. Model selection used training cohorts only.",
+                        "Results shown are external. Simulation gate pending.", sep = "\n")
+model_labels <- c(SSBMF = "SSBMF (ω = 0.15, 50 directions)", EBMF = "Two-step EBMF")
 model_colors <- c(SSBMF = "#17365B", EBMF = "#9D5500")
 model_shapes <- c(SSBMF = 16, EBMF = 17)
 direction_colors <- c(Protective = "#006878", Adverse = "#B34226")
@@ -82,9 +85,9 @@ external_plot <- ggplot(external_display, aes(estimate, series, colour = fit, sh
                 position = dodge, orientation = "y") +
   geom_point(size = 3.8, position = dodge) +
   facet_wrap(vars(panel), scales = "free_x") +
-  scale_colour_manual(values = model_colors) +
-  scale_shape_manual(values = model_shapes) +
-  labs(x = NULL, y = NULL, colour = NULL, shape = NULL, caption = scope) +
+  scale_colour_manual(values = model_colors, breaks = names(model_labels), labels = model_labels) +
+  scale_shape_manual(values = model_shapes, breaks = names(model_labels), labels = model_labels) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL, caption = external_scope) +
   theme_minimal(base_size = 26) +
   theme(text = element_text(colour = model_colors[["SSBMF"]]), panel.grid.minor = element_blank(),
         legend.position = "bottom", strip.text = element_text(face = "bold"))
@@ -117,7 +120,7 @@ write.csv(km_monthly, file.path(out, "pooled_km_monthly_omega.csv"), row.names =
 km_plot <- wrap_plots(km, nrow = 1, guides = "collect") &
   theme(legend.position = "bottom", axis.title = element_text(size = 21),
         plot.subtitle = element_text(size = 20), plot.margin = margin(8, 10, 8, 21))
-km_plot <- km_plot + plot_annotation(caption = scope, theme = theme(plot.caption = element_text(size = 18)))
+km_plot <- km_plot + plot_annotation(caption = external_scope, theme = theme(plot.caption = element_text(size = 18)))
 save_omega("rashid_pooled_program_km", km_plot, 18.4, 8.4)
 
 # External program associations ----
@@ -164,11 +167,11 @@ hr_plot <- ggplot(hr_display, aes(hr, series, colour = model, shape = model)) +
                 position = dodge, orientation = "y") +
   geom_point(size = 4.2, position = dodge) +
   facet_wrap(vars(program)) +
-  scale_colour_manual(values = model_colors) +
-  scale_shape_manual(values = model_shapes) +
+  scale_colour_manual(values = model_colors, breaks = names(model_labels), labels = model_labels) +
+  scale_shape_manual(values = model_shapes, breaks = names(model_labels), labels = model_labels) +
   scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2.5)) +
   labs(x = "Unadjusted hazard ratio per cohort SD (95% CI)", y = NULL, colour = NULL,
-       shape = NULL, caption = scope) +
+       shape = NULL, caption = external_scope) +
   theme_minimal(base_size = 22) +
   theme(panel.grid.minor = element_blank(), legend.position = "bottom",
         strip.text = element_text(face = "bold"))

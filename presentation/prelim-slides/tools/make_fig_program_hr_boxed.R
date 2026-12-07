@@ -46,6 +46,8 @@ plot_data$program_label <- factor(panel_labels[as.character(plot_data$program)],
 boxes <- data.frame(program_label = factor(panel_labels[c("2", "4")], levels = panel_labels),
                     colour = c("#006878", "#B34226"),
                     xmin = c(0.4, 1), xmax = c(1, 2.75))  # Program 2: hazard ratio 1 or below; Program 4: 1 or above
+legend_keys <- c("SSBMF", "EBMF")
+legend_labels <- if (omega) c("SSBMF (ω = 0.15, 50 directions)", "Two-step EBMF") else legend_keys
 hr_plot <- ggplot(plot_data, aes(hr, y, colour = fit, shape = fit)) +
   geom_rect(data = boxes, aes(xmin = xmin, xmax = xmax, ymin = 0.45, ymax = 5.55, fill = colour),
             inherit.aes = FALSE, alpha = 0.06, colour = NA) +
@@ -56,9 +58,9 @@ hr_plot <- ggplot(plot_data, aes(hr, y, colour = fit, shape = fit)) +
   geom_point(size = 4.2) +
   facet_wrap(vars(program_label)) +
   scale_colour_manual(values = c(SSBMF = "#17365B", EBMF = "#9D5500", `#006878` = "#006878", `#B34226` = "#B34226"),
-                      breaks = c("SSBMF", "EBMF")) +
+                      breaks = legend_keys, labels = legend_labels) +
   scale_fill_identity() +
-  scale_shape_manual(values = c(SSBMF = 16, EBMF = 17), breaks = c("SSBMF", "EBMF")) +
+  scale_shape_manual(values = c(SSBMF = 16, EBMF = 17), breaks = legend_keys, labels = legend_labels) +
   scale_x_log10(breaks = c(0.5, 0.75, 1, 1.5, 2.5)) +
   scale_y_continuous(breaks = 1:5, labels = levels(plot_data$series)) +
   coord_cartesian(xlim = c(0.4, 2.75), ylim = c(0.45, 5.55), expand = FALSE) +
@@ -67,7 +69,8 @@ hr_plot <- ggplot(plot_data, aes(hr, y, colour = fit, shape = fit)) +
   theme(panel.grid.minor = element_blank(), legend.position = "bottom",
         strip.text = element_text(face = "bold"), panel.spacing.x = grid::unit(14, "pt"))
 if (omega) {
-  hr_plot <- hr_plot + labs(caption = "Preliminary: training cohorts only, simulation gate pending")
+  hr_plot <- hr_plot + labs(caption = paste("Preliminary. Model selection used training cohorts only.",
+                                         "Results shown are external. Simulation gate pending.", sep = "\n"))
 }
 filename <- if (omega) "rashid_external_program_hr_boxed_omega.png" else "rashid_external_program_hr_boxed.png"
 ggsave(file.path(out, filename), hr_plot, width = 13, height = 5.8, dpi = 150)

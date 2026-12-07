@@ -56,7 +56,7 @@ event count. [Frozen configuration](config.yml)
 
 | Panel | CSVs | Rows and displayed fields |
 |---|---|---|
-| Program 5 matched absolute loading correlation and directional share, weighting alone | [B2 programs](../omega_weight_screen_2026-12-06/b2_programs.csv), [B2 refinement programs](../omega_weight_screen_2026-12-06/b2_refinement_programs.csv) | `form = primary`, `arm = estimated`, `match = 5`, `omega <= 0.30`. Plot `abs_r` and `100 * directional_share`. For ω = 0.20 and 0.30 the one-to-one match to reference Program 5 uses raw columns 4 and 2. |
+| Program 5 matched absolute loading correlation and directional share, weighting alone | [B2 programs](../omega_weight_screen_2026-12-06/b2_programs.csv), [B2 refinement programs](../omega_weight_screen_2026-12-06/b2_refinement_programs.csv) | `form = primary`, `arm = estimated`, `match = 5`, `omega <= 0.30`. Plot `abs_r` and `100 * directional_share`. The legend calls this series “Full expression scores.” For ω = 0.20 and 0.30 the one-to-one match to reference Program 5 uses raw columns 4 and 2. |
 | Program 5 matched absolute loading correlation and directional share, survival restricted to the leading expression directions | [B2 programs](../omega_topr_screen_2026-12-07/b2_programs.csv) | `match = 5` at 10, 25 and 50 directions. Plot the same fields. |
 | Shading | [Weighting B2 fits](../omega_weight_screen_2026-12-06/b2_fits.csv) | Estimated-precision primary arm. Shading starts at the first tested weight with training `train_C = 1`, ω = 0.10. The separated weighting-alone points are drawn as a separate segment. |
 | Held-out concordance at K = 5 | [Weighting B3 summary](../omega_weight_screen_2026-12-06/b3_summary.csv), [B3 refinement summary](../omega_weight_screen_2026-12-06/b3_refinement_summary.csv), [restricted-survival B3 summary](../omega_topr_screen_2026-12-07/b3_summary.csv) | K = 5, estimated precision, finite `mean_C`. Bars are `mean_C ± se_C`. Means include finite scores from nonconverged folds. Points mark settings that were scored. The restricted-survival screen sent only eligible full fits to CV. |
@@ -73,7 +73,7 @@ event count. [Frozen configuration](config.yml)
 
 ## Brief F external backup exhibits
 
-The [frozen configuration](config.yml) was committed before the five external cohorts were opened. The scorer reuses the B2 checkpoint and applies the training basis. The external exhibits draw on the saved score cache. The training precision and rank figures above remain separate from the external comparison. The [findings](../../../../docs/findings/2026-12-07-omega-exhibits-findings.md) give the matched labels, estimates, and draft slide text.
+The [frozen configuration](config.yml) was committed before the five external cohorts were opened. The scorer reuses the B2 checkpoint and applies the training basis. The external exhibits draw on the saved score cache. In the external comparison legends, SSBMF denotes the frozen fit at ω = 0.15 with 50 directions. The captions distinguish training-only model selection from evaluation on external cohorts. The [findings](../../../../docs/findings/2026-12-07-omega-exhibits-findings.md) give the matched labels, estimates, and draft slide text.
 
 | Figure | Aggregate source and displayed quantities |
 |---|---|

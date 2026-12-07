@@ -7,6 +7,7 @@ repository's `derivations/` folder.
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
+| 2026-12-06 | [Prelim slide handoff](2026-12-06-omega-slide-handoff-notes.md) | Maps the updated survival supervision figures and aggregate sources to the current main and backup slides | ready for slide assembly |
 | 2026-05-08 | [yfb-derivation-notes](2026-05-08-yfb-derivation-notes.qmd) | Derives YFB (η = YFβ̃) from LB and how each variational update changes | complete (describes the May code, whose F update is genomics-only) |
 | 2026-05-08 | [yfb-mathematical-consistency-audit-notes](2026-05-08-yfb-mathematical-consistency-audit-notes.qmd) | Checks nine theoretical YFB claims against the implemented algorithm | complete (May snapshot) |
 | 2026-05-08 | [yfb-supplemental-proofs-notes](2026-05-08-yfb-supplemental-proofs-notes.qmd) | Proofs for YFB: train/test consistency, decoupling of L, the dual-source F update, sign invariance | complete |
