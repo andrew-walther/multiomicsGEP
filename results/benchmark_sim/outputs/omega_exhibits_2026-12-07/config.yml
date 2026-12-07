@@ -1,0 +1,25 @@
+# Andrew Walther. Frozen before external scoring.
+label: "Preliminary: training cohorts only, simulation gate pending"
+K: 5
+survival_rank: 50
+omega: 0.15
+tau_fixed: false
+objective: "c = NP"
+expr_weight: 0.85
+survival_weight_rule: "omega * N * P / d"
+training_cohorts: [TCGA, CPTAC]
+training_n: 273
+training_p: 2218
+training_events: 139
+training_matrix: D4_Z
+seed: 42
+max_iter: 300
+tol: 1.0e-5
+canonicalize: true
+prior_LF: point_laplace
+prior_beta: normal
+prune: false
+survival_block_weight: false
+checkpoint: data/omega_topr_screen_2026-12-07/full_primary_top50_K5_f0_omega150.rds
+checkpoint_sha256: b50c01990b8c78feec91ee7be927df0fab8e8b39c85d029829f569b1f6388086
+selection: "Smallest screened weight on the program 5 movement plateau with 50 leading expression directions."
