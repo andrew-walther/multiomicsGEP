@@ -283,3 +283,96 @@ Motivation: docs/findings/2026-12-07-omega-separation-screen-findings.md shows t
 4. Joint CV over K ∈ {3,…,7}, seed-2026 folds, two-step reference, for fits that converge with training C < 1 and min |r| < 0.95. Recompute V_r on each fold's training rows. Non-converged folds stay in the denominators.
 5. Findings note docs/findings/2026-12-07-omega-topr-screen-findings.md with a literal layered verdict. Commit and push the branch.
 ```
+
+---
+
+## Shared settings for Briefs E and F (decided 2026-12-07)
+
+- **Configuration, fixed before any external scoring:** K = 5, estimated τ, the c = NP
+  objective (expr_weight = 1 − ω, w_S = ω · NP/d), `survival_rank` r = 50, ω = 0.15,
+  and otherwise the B2 settings. This is the plateau rule: the smallest ω at r = 50
+  where program 5's movement levels off (matched |r| 0.155, directional share 94%,
+  RMSE +3%, held-out C 0.641 vs 0.644). K stays 5 (the 11/12 training CV and EBMF both
+  choose it). The top-r CV over K = 3–7 was flat within one fold SE. A full joint
+  (K, r, ω) CV is post-prelim work.
+- **Wording on slides and in notes:** "survival restricted to the leading expression
+  directions", never "top-r". Plain words a committee reads cold.
+- **Label every new result** "Preliminary: training cohorts only, simulation gate
+  pending". The code on `ssbmf/omega-*` has not had its independent review yet.
+- **Work in the worktree** `../multiomicsGEP-omega-weight` on a new branch
+  `ssbmf/omega-exhibits` cut from `ssbmf/omega-topr`. Keep the main checkout on `main`.
+  Patient-level inputs, scores and fits stay under ignored `data/`. Commit only
+  aggregate outputs. Do not merge. Do not edit `bios-dissertation` (deck edits run in a
+  separate session with previews). Write finished PNGs to
+  `results/benchmark_sim/outputs/omega_exhibits_2026-12-07/` and copy them to
+  `bios-dissertation/slides/prelim/draft/figures/part3/` with an `_omega` suffix.
+- **Match the existing figure style** in
+  `presentation/prelim-slides/tools/make_rashid_survival_exhibits.R` (fonts, colors,
+  sizes for 1920×1080 slides).
+
+## Brief E: main-deck figures from existing aggregates (no new fits)
+
+Read the three omega findings notes (`docs/findings/2026-12-06-omega-weight-screen-findings.md`,
+`2026-12-07-omega-separation-screen-findings.md`, `2026-12-07-omega-topr-screen-findings.md`)
+and their aggregate CSVs. Write one script,
+`presentation/prelim-slides/tools/make_omega_exhibits.R`, that builds:
+
+1. **`rashid_omega_rank_omega.png`**, the counterpart of slide 51's `rashid_rank.png`:
+   held-out within-cohort C by K = 3–7 for the fixed configuration (r = 50, ω = 0.15),
+   with fold SE bars, beside the two-step EBMF reference by K. Same layout as the
+   original.
+2. **`rashid_pdac_precision_omega.png`**, the counterpart of slide 52's
+   `rashid_pdac_precision.png`: survival's directional share of loading precision per
+   program, unit weight (old fit) vs the fixed configuration.
+3. **`rashid_program_correspondence_omega.png`**, the counterpart of
+   `rashid_program_correspondence.png`: matched |r| between each program's loadings and
+   EBMF, unit weight vs the fixed configuration.
+4. **`rashid_omega_path_omega.png`**, for backup: x = ω. Left panel: program 5's
+   matched |r| with EBMF and its directional share, for weighting alone and for survival
+   restricted to the leading directions (r = 10, 25, 50), with the separated region of
+   weighting alone shaded. Right panel: held-out C at K = 5 with the two-step reference
+   band.
+5. A one-page table, `omega_steps_table.md`, for a "what we tried" slide: four rows
+   (weighting alone; restraining the coefficients; survival restricted to the leading
+   directions; cost to reconstruction and concordance). Each row gives the change, the
+   reason for it, and the observed result with its numbers, sourced from the findings.
+
+Check every number on each figure against the CSVs. Write a source ledger,
+`results/benchmark_sim/outputs/omega_exhibits_2026-12-07/NUMBER-SOURCES.md`. Commit,
+push the branch, and report the PNG paths and the ledger.
+
+## Brief F: backup real-data replication with the fixed configuration
+
+Run after Brief E, on the same branch.
+
+1. **Freeze first.** Commit `results/benchmark_sim/outputs/omega_exhibits_2026-12-07/config.yml`
+   with the shared settings above **before** loading any external cohort. Reuse the
+   saved B2 full-data fit for r = 50, ω = 0.15 if its checkpoint matches the
+   configuration exactly. Otherwise refit on the 273 training patients.
+2. **Program labels.** Match the new fit's programs to the K = 5 working fit's
+   programs by loading correlation (as `results/benchmark_sim/k5_program_correspondence.R`
+   does), and use the matched labels everywhere, so "Program 2" and "Program 4" mean
+   the same programs as in the existing backup slides. Report the mapping.
+3. **Score the five external cohorts once,** with η_test = Y_test V_r V_rᵀ F β (the
+   training V_r stored in the fit), following
+   `results/benchmark_sim/score_yfb_supervised_external.R` and its preprocessing,
+   `frozen_reverse_cindex()` and the S-12 donor rules for PACA-AU. Patient-level
+   scores go under `data/` only.
+4. **Rebuild the five backup exhibits** with the new fit, using the existing builders
+   (`paper/prelim/make_figures_supervised_external_km.R`,
+   `paper/prelim/make_figures_supervised_programs.R`,
+   `presentation/prelim-slides/tools/make_rashid_survival_exhibits.R`,
+   `code/pathway_enrichment.R`) with `_omega` outputs:
+   - external concordance in all five cohorts, SSBMF vs EBMF
+   - pooled external KM curves by program
+   - per-cohort hazard ratios by program
+   - gene-set enrichment of the program loadings
+   - the signed-pole gene sets for programs 2, 4 and 5
+   Also build a top-gene heatmap for program 5 (training expression, top genes by
+   |loading| at each pole).
+5. **Findings note** `docs/findings/2026-12-07-omega-exhibits-findings.md`: the frozen
+   configuration, the program mapping, every exhibit with its numbers, and how each
+   compares with the unit-weight version, stated literally. Then a draft title and fig-note
+   for each backup slide, in the deck's style. A result that looks wrong is reported as
+   wrong, not smoothed over.
+6. Commit aggregate outputs, push the branch, and report.

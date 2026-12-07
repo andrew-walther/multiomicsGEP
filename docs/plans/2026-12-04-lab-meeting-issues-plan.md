@@ -381,6 +381,18 @@ It is labeled preliminary (training data only, simulation gate not yet run).
   - `ssbmf/omega-weight` (Brief B): the weight works through ω = 0.09. Survival's directional share rises from 0.44% to 28%, matched |r| with EBMF falls to 0.87, and reconstruction RMSE rises 0.753 → 0.759. All fits separate (training C = 1) at ω ≥ 0.10. Best held-out C is 0.658 at K = 5, ω = 0.05, against 0.644 for the two-step reference (+0.014, SE 0.008). No weight met the results-slide criteria.
   - `ssbmf/omega-separation`: survival-block weighting and a tighter β slab did not move the cliff. At ω = 0.08, survival-block weighting reached |r| 0.68 but lost held-out C, with only 1/5 folds converged.
 - 2026-12-07 morning: Andrew runs the top-r survival screen (`ssbmf/omega-topr`, Brief D in `docs/prompts/2026-12-05-prelim-codex-briefs.md`) to test whether limiting the Cox term to the leading expression directions removes the cliff. Then a preliminary-results slide goes after the proposal slide, previewed first and labeled preliminary and training-only. Advisors encouraged showing preliminary results that move in the right direction.
+- 2026-12-07, top-r screen (`ssbmf/omega-topr`): restricting survival to the leading 10–50 expression directions removed separation. All 18 full fits and 225 fold fits converged. Program 5's matched |r| with EBMF fell as low as 0.14, reconstruction RMSE rose at most 3%, and held-out C stayed within noise of the two-step reference. Programs 1–4 barely moved.
+- 2026-12-07, prelim decisions (Andrew):
+  - Configuration fixed by the plateau rule: K = 5, r = 50, ω = 0.15. K stays at 5 for the prelim. A full joint (K, r, ω) CV comes after it.
+  - Tier 1 for the main deck (Brief E figures). Tier 2 (Brief F) is the backup real-data replication, with external cohorts scored once after the configuration is frozen. Every new result is labeled preliminary.
+  - Deck restructure: move slides 51 and 52 (unit-weight fit) to backup without deleting anything, and move the proposal up. Then the new slides: what was tried, rank selection, and survival share with EBMF correlation. The new results focus on survival's precision share, loading correlation with EBMF, and stable concordance.
+  - Wording: "survival restricted to the leading expression directions". DeSurv one-liner: DeSurv prevents overfitting through nonnegative loadings, while SSBMF keeps signed loadings and restricts survival to the leading expression directions (the supervised-PCA idea).
+  - Notes caveat: the leading directions carry the most expression variance, not necessarily the most prognostic signal. A faint program outside the top r is invisible to survival, so r is a tuning choice and the simulation gate must check it.
+- Post-prelim additions:
+  - Independent review of `ssbmf/omega-weight`, `-separation`, `-topr` and `-exhibits` before any merge.
+  - The simulation gate with `survival_rank`, including a faint program outside the top r.
+  - Full joint (K, r, ω) CV.
+  - Reopen nonnegative factorization as one registered study: rank-transformed input, point-exponential priors on L and F, the ω objective with and without the restriction, re-run K selection, and a nonnegative planted-program simulation. The earlier rejection ran with negligible supervision on z-scored input, so it is not valid evidence.
 
 ## 6. Issue index
 
