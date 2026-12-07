@@ -1,0 +1,5 @@
+frozen configuration commit d9f32d1deba6f7750c1b5b8096e7cfb23d9c3fe4
+training fit source verified B2 checkpoint
+cohorts Dijk, Moffitt_GEO_array, PACA_AU_array, PACA_AU_seq, Puleo_array
+Frozen risk direction. S-12 preprocessing and donor clusters.
+Preliminary: training cohorts only, simulation gate pending

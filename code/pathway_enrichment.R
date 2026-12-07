@@ -128,18 +128,19 @@ load_d4_weights <- function(beta_thresh = 0.001) {
 #' @param collection optional label identifying which gene-set collection this came from
 #' @param scoreType  fgsea scoreType; default "pos" matches the non-negative
 #'                    point-exponential weight vector (one-sided ranking, no "depletion")
+#' @param ...        additional named arguments passed to fgsea
 #'
 #' @return data.frame with columns: collection, set, size, NES, pval, padj, leading_edge
 #'   (leading_edge genes joined by ";"), sorted by padj ascending.
 run_fgsea_program <- function(weights_k, genesets, seed = 1, minSize = 10, maxSize = 500,
-                               collection = NA_character_, scoreType = "pos") {
+                               collection = NA_character_, scoreType = "pos", ...) {
   if (is.null(names(weights_k)) || any(names(weights_k) == "")) {
     stop("run_fgsea_program: weights_k must be a named numeric vector (names = gene symbols)")
   }
 
   set.seed(seed)
   res <- fgsea::fgsea(pathways = genesets, stats = weights_k, minSize = minSize, maxSize = maxSize,
-                       scoreType = scoreType)
+                       scoreType = scoreType, ...)
 
   if (nrow(res) == 0 || all(is.na(res$pval))) {
     stop("run_fgsea_program: fgsea returned zero results or all-NA p-values -- ",

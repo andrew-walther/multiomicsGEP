@@ -121,6 +121,21 @@ Rebuild the prelim training exhibits from the aggregate CSVs with
 The [figure ledger](results/benchmark_sim/outputs/omega_exhibits_2026-12-07/NUMBER-SOURCES.md)
 identifies the rows, statistics, and references used in the figures and backup table.
 
+The [prelim external exhibits](docs/findings/2026-12-07-omega-exhibits-findings.md)
+use the single frozen configuration in the figure output directory. With
+the private training and external inputs available, run these from the
+repository root.
+
+```sh
+Rscript results/benchmark_sim/score_omega_external.R
+Rscript presentation/prelim-slides/tools/make_omega_external_exhibits.R
+```
+
+The scorer checks the committed configuration before loading cohorts. It
+reuses the scored cache on later invocations. Keep the fit, score bundle, and
+logs under ignored `data/`. The exhibit script draws from that bundle and
+writes the PNGs and aggregate CSVs to the figure output directory.
+
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)
 compares eight ways of changing the YFB loadings using synthetic survival
 outcomes. From the repository root, run calibration, paired evaluation, and the

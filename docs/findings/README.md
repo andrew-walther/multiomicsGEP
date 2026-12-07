@@ -7,6 +7,7 @@ status updates are in [`../progress_report/`](../progress_report/README.md).
 
 | Date | Document | Purpose | Status |
 |---|---|---|---|
+| 2026-12-06 | [omega-exhibits-findings](2026-12-07-omega-exhibits-findings.md) | Frozen external comparison and prelim backup exhibits for survival restricted to the leading expression directions | complete, lower external concordance |
 | 2026-12-07 | [omega-topr-screen-findings](2026-12-07-omega-topr-screen-findings.md) | Training separation, gene-loading movement and paired CV under rank-restricted Cox designs | complete, eight settings met the K = 5 criteria |
 | 2026-12-06 | [omega-weight-screen-findings](2026-12-06-omega-weight-screen-findings.md) | Normalized YFB weighting at rank 5, conditional training CV, and post-registration refinement | complete, no weight qualified for a results slide |
 | 2026-11-28 | [survival-supervision-evaluation-report](2026-11-28-survival-supervision-evaluation-report.qmd) · [HTML](2026-11-28-survival-supervision-evaluation-report.html) · [PDF](2026-11-28-survival-supervision-evaluation-report.pdf) | Candidate results, DeSurv comparison, recovery threshold sensitivity, and locked exploratory PDAC evaluation | follow-up to the registered screen |

@@ -23,6 +23,7 @@ fits and low false activity.
 | Done | Eight candidate supervision changes | Seven candidates fit successfully and each recovered 0 of 30 weak programs in the realistic-signal condition at the study cutoff. Share targeting had no usable pilot |
 | Done | Recovery sensitivity and exploratory PDAC comparison | Unit-weight YFB shifted slightly toward the planted program. The Cox screen shifted more than twice as far on the Fisher z scale. PDAC ridge stability was compatible with its permutation benchmark |
 | Done | Rank-restricted Cox design training screen | All 18 full fits converged without separation. Eight settings showed loading movement and held-out retention at K = 5. See the [findings](../findings/2026-12-07-omega-topr-screen-findings.md) |
+| Done | Frozen external comparison with survival restricted to the leading expression directions | Equal-cohort mean C was 0.583 versus 0.631 for two-step EBMF and 0.630 for unit-weight SSBMF. The simulation gate remains pending. [Findings](../findings/2026-12-07-omega-exhibits-findings.md) |
 | Done | Normalized survival-weight training screen | The estimated-τ refinement reached 28.05% directional survival precision with matched gene-loading correlation 0.869. No weight met the preliminary results-slide criteria. See the [findings](../findings/2026-12-06-omega-weight-screen-findings.md) |
 | Next | Stronger loading supervision (first priority) | Review the draft paired simulation with prespecified loading and gene-precision effects. Keep coefficient activity, direction and convergence as separate outcomes |
 | Paused | Multimodal modality balance (after supervision) | Next ideas in [balance-ideas notes](https://github.com/andrew-walther/multiomicsGEP/blob/main/docs/notes/2026-11-13-multimodal-balance-ideas-notes.md), starting with weighting methylation only in the score update |
@@ -245,9 +246,9 @@ Read the October 30 chapter for the normalization and the replay conditions.
 
 ## Completed Results
 
-<progress value="18" max="29" aria-label="Evidence items completed">18 of 29</progress>
+<progress value="19" max="30" aria-label="Evidence items completed">19 of 30</progress>
 
-**18 of 29 evidence items documented.** Each line of this checklist counts once.
+**19 of 30 evidence items documented.** Each line of this checklist counts once.
 Checked historical or diagnostic items have a saved result, even when it was
 negative. Open items describe evidence still needed for the survival-supervised
 method. Publication readiness depends on recovery, false activity, convergence and the final
@@ -281,6 +282,7 @@ for the final method.
 
 - [x] Report historical PDAC external discrimination with five held-out series and saved cohort results. The mean C-index was 0.627.
 - [x] Establish the historical comparisons with the unsupervised Cox pipeline and quantify external concordance uncertainty. See the [September 4 chapter](chapters/2026-09-04.qmd).
+- [x] Score the frozen prelim configuration in the five external PDAC cohorts. External concordance was lower than for two-step EBMF. See the [findings](../findings/2026-12-07-omega-exhibits-findings.md).
 - [ ] Freeze the final training and validation protocol. Refit the accepted method and compare held-out C-index and uncertainty across cohorts against matched unsupervised, DeSurv, and applicable clinical baselines.
 - [ ] Report cohort-specific hazard ratios and uncertainty for final programs, donor-aware pooled inference where applicable, and risk-group curves using a training-selected threshold. Assess calibration if reporting absolute risk.
 

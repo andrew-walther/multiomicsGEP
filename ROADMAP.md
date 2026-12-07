@@ -17,6 +17,10 @@ complete 2026-11-15). Priorities in order (DECISIONS.md, 2026-11-19):
 - [x] Audit recovery threshold sensitivity and run an exploratory fixed-arm PDAC
   comparison through training cross-validation and external scoring. See the
   [rendered candidate report](docs/findings/2026-11-28-survival-supervision-evaluation-report.html).
+- [x] Score the prelim configuration with survival restricted to the leading
+  expression directions in the five external PDAC cohorts. It changed Program 5
+  in training and gave lower external concordance than two-step EBMF.
+  [Findings](docs/findings/2026-12-07-omega-exhibits-findings.md)
 - [ ] **Survival supervision strong enough to change the loadings.** A revised
   method must recover weak prognostic loadings at realistic survival signal
   and meet the false-activity and convergence criteria before training CV.
