@@ -54,3 +54,8 @@ results/benchmark_sim/outputs/yfb_supervision_2026-10-30/training_only.rds
 # Local synthetic results-rebuild pilot dependencies, cache and generated runs.
 /results/pilot/library/
 /results/pilot/local/
+
+# Rendered output from the 2026-12-03 lab-meeting deck (regenerated, not tracked)
+presentation/2026-12-03-walther-lab-meeting/notes/notes_view.html
+presentation/2026-12-03-walther-lab-meeting/notes/thumbs/
+presentation/2026-12-03-walther-lab-meeting/prelim/part3_ssbmf.html
