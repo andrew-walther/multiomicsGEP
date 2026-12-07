@@ -301,7 +301,7 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {style="max-width: 1620px; margin: 0 auto;"}
 <img src="figures/rashid_cohorts.png" alt="Simulation design, PDAC training cohorts and external validation cohorts" style="display:block;width:100%!important;height:auto!important">
 
-::: {.card style="margin: 0.4em 0 0 44.5%; width: 54.5%; font-size: 0.8em;"}
+::: {.card style="margin: 0.4em 0 0 0; width: 100%; font-size: 0.8em;"}
 **Shared donors:** the five external cohorts have 616 records from 568 donors. The two PACA-AU cohorts share 47 donors, and PACA-AU RNA-seq contains one repeated donor. Bootstrap intervals resample donors together.
 :::
 :::

@@ -315,8 +315,7 @@ number of directions were screened on the training cohorts, with held-out concor
 share of loading precision tracked, but there was no nested tuning step, and rank was not cross-validated
 jointly with them. Training cross-validation did not flag a problem (held-out concordance 0.641 against
 0.644 for two-step EBMF), yet the external cohorts, which only scored the frozen fits, showed lower
-concordance (0.583 against 0.631) and calibration slopes below one. One possibility is
-overfitting to the training cohorts, and we have not isolated the cause. The planned work cross-validates
+concordance (0.583 against 0.631) and calibration slopes below one. We have not isolated the cause. The planned work cross-validates
 the weight, the number of directions and the rank together and tracks recovery, false activity and
 calibration in simulation. Earlier fixed weights showed the failure mode: a few genes' noise variances
 shrank toward zero and the fit used them to separate training survival.
