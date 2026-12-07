@@ -1,9 +1,9 @@
 # Prelim Part III
 
 This folder holds the final Part III deck for December 7, 2026. As of
-2026-12-06 `ssbmf_talk.qmd` is the Part III region of the presented prelim
+2026-12-07 `ssbmf_talk.qmd` is the Part III region of the presented prelim
 deck (`bios-dissertation/slides/prelim/draft/prelim_deck.qmd`) after the Brief A
-edits, with the same content as the standalone
+edits and the restricted-survival (omega) slides, with the same content as the standalone
 `2026-12-03-walther-lab-meeting/prelim/part3_ssbmf.qmd` (the two differ only in
 figure and theme paths). The earlier working deck, theme and outline are in
 `archive/` (`*_2026-12-06_pre-brief-a.*`). Build scripts and shared figures live
