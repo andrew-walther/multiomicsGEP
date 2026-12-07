@@ -32,6 +32,19 @@ Brief E uses only saved aggregate CSVs. Rebuild the PNGs and backup table from t
 | 4 | 0.007593 | 26.686342 | 0.9999936 | 0.9966266 |
 | 5 | 0.015306 | 94.104885 | 0.9999948 | 0.1547276 |
 
+### Standalone full correlation heatmap for slide 52
+
+`rashid_loading_correlations_omega.png` shows all 25 signed Pearson correlations
+for the restricted fit against the historical K = 5 EBMF fit. It pairs with
+`rashid_pdac_precision_omega.png` on the slide. The builder aligns the saved
+B2 and EBMF loading matrices on 2,218 training genes and uses the labels and
+orientation in [program_mapping_omega.csv](program_mapping_omega.csv).
+[loading_correlations_omega.csv](loading_correlations_omega.csv) contains the
+25 restricted-fit correlations and the 25 historical unit-weight comparisons.
+Outlined cells mark the one-to-one matches. Restricted-fit correlations with
+their EBMF matches are 0.999736, 0.998276, 0.998775, 0.996627 and 0.154728.
+The axis labels use the working program numbers.
+
 ## Weight paths
 
 | Panel | CSVs | Rows and displayed fields |
@@ -63,3 +76,9 @@ The [frozen configuration](config.yml) was committed before the five external co
 | `rashid_enrichment_nes_omega.png` | [programs_enrichment_omega.csv](programs_enrichment_omega.csv), nine prespecified sets for each program. Tiles show `NES` to two decimals and a star for `padj < 0.05`. [enrichment_poles_omega.csv](enrichment_poles_omega.csv) lists the first two sets per signed pole by adjusted p-value, with the unit-weight estimates from the [working-fit enrichment](../k5_working_2026-11-12/prelim_ch4/programs_enrichment.csv). |
 | `rashid_program_loadings_p2_p4_p5_omega.png` | [gene_poles_omega.csv](gene_poles_omega.csv), SSBMF rows ranked 1 to 10 by absolute loading within each signed pole. The plotted length is `scaled`; `effect` follows the training coefficient. Unit-weight rows provide the same-pole overlap counts. |
 | `rashid_program5_expression_heatmap_omega.png` | [program5_expression_deciles_omega.csv](program5_expression_deciles_omega.csv), SSBMF rows. Each cell is `mean_z` for a top Program 5 pole gene and a training score decile. The unit-weight comparison uses its own top genes and deciles. `n` is 27 or 28 in both sets of deciles. |
+
+`rashid_external_program_hr_boxed_omega.png` reads the same SSBMF and EBMF
+rows in [external_program_hr_omega.csv](external_program_hr_omega.csv).
+The boxes mark the side of 1 that contains every point estimate for both
+methods in Program 2 and Program 4. The intervals may cross the boundary.
+Program 5 is unboxed.

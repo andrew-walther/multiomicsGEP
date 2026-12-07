@@ -12,23 +12,34 @@
 # does not recompute any estimate.
 
 suppressPackageStartupMessages(library(ggplot2))
-out <- "presentation/prelim-slides/figures"
+args <- commandArgs(trailingOnly = TRUE)
+stopifnot(length(args) == 0L || identical(args, "--omega"))
+omega <- identical(args, "--omega")
+out <- if (omega) "results/benchmark_sim/outputs/omega_exhibits_2026-12-07" else
+  "presentation/prelim-slides/figures"
 cohorts <- c(Dijk = "Dijk", Moffitt_GEO_array = "Moffitt", PACA_AU_array = "PACA-AU array",
              PACA_AU_seq = "PACA-AU RNA-seq", Puleo_array = "Puleo")
-d <- read.csv(file.path(out, "rashid_program_hr_comparison.csv"))
-stopifnot(setequal(d$cohort, names(cohorts)), setequal(d$program, c(2, 4, 5)), nrow(d) == 15L,
-          all(d$lo < d$hr & d$hr < d$hi))
-# The boxes claim that all five Program 2 estimates are below 1 and all five Program 4 estimates are above 1
-# (SSBMF and EBMF); the script stops if either claim fails.
-stopifnot(all(d$hr[d$program == 2] < 1), all(d$hr[d$program == 4] > 1),
-          all(d$ebmf_hr[d$program == 2] < 1), all(d$ebmf_hr[d$program == 4] > 1))
+if (omega) {
+  d <- read.csv(file.path(out, "external_program_hr_omega.csv"))
+  plot_data <- transform(subset(d, model %in% c("SSBMF", "EBMF")), fit = model)
+} else {
+  d <- read.csv(file.path(out, "rashid_program_hr_comparison.csv"))
+  plot_data <- rbind(transform(d, fit = "SSBMF"),
+                     transform(d, fit = "EBMF", hr = ebmf_hr, lo = ebmf_lo, hi = ebmf_hi))
+}
+stopifnot(setequal(plot_data$cohort, names(cohorts)), setequal(plot_data$program, c(2, 4, 5)),
+          setequal(plot_data$fit, c("SSBMF", "EBMF")), nrow(plot_data) == 30L,
+          !anyDuplicated(plot_data[c("cohort", "program", "fit")]),
+          all(plot_data$lo < plot_data$hr & plot_data$hr < plot_data$hi))
+# The boxes describe point estimates for both methods, not their interval bounds.
+stopifnot(all(plot_data$hr[plot_data$program == 2] < 1),
+          all(plot_data$hr[plot_data$program == 4] > 1))
 
-plot_data <- rbind(transform(d, fit = "SSBMF"),
-                   transform(d, fit = "EBMF", hr = ebmf_hr, lo = ebmf_lo, hi = ebmf_hi))
 plot_data$series <- factor(cohorts[plot_data$cohort], levels = rev(cohorts))
 # Numeric rows (with a small offset per fit) let the highlight boxes share the y scale.
 plot_data$y <- as.numeric(plot_data$series) + ifelse(plot_data$fit == "SSBMF", 0.13, -0.13)
 panel_labels <- c(`2` = "Program 2 (protective)", `4` = "Program 4 (adverse)", `5` = "Program 5 (adverse)")
+if (omega) panel_labels["5"] <- "Program 5"
 plot_data$program_label <- factor(panel_labels[as.character(plot_data$program)], levels = panel_labels)
 
 # One box per highlighted panel, covering the side of 1 that its program is claimed to fall on; teal marks lower hazard and red higher hazard, as in the survival curves.
@@ -55,5 +66,9 @@ hr_plot <- ggplot(plot_data, aes(hr, y, colour = fit, shape = fit)) +
   theme_minimal(base_size = 19) +
   theme(panel.grid.minor = element_blank(), legend.position = "bottom",
         strip.text = element_text(face = "bold"), panel.spacing.x = grid::unit(14, "pt"))
-ggsave(file.path(out, "rashid_external_program_hr_boxed.png"), hr_plot, width = 13, height = 5.8, dpi = 150)
-cat("Wrote", normalizePath(file.path(out, "rashid_external_program_hr_boxed.png")), "\n")
+if (omega) {
+  hr_plot <- hr_plot + labs(caption = "Preliminary: training cohorts only, simulation gate pending")
+}
+filename <- if (omega) "rashid_external_program_hr_boxed_omega.png" else "rashid_external_program_hr_boxed.png"
+ggsave(file.path(out, filename), hr_plot, width = 13, height = 5.8, dpi = 150)
+cat("Wrote", normalizePath(file.path(out, filename)), "\n")

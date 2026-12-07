@@ -33,7 +33,7 @@ The scoring pass used the S-12 preprocessing, filling absent training genes with
 | Puleo | 288 | 181 | 0.592 | 0.651 | 0.645 | −0.059 (−0.095, −0.022) |
 | Equal-cohort mean | 616 | 414 | 0.583 | 0.631 | 0.630 | −0.047 (−0.082, −0.013) |
 
-Unit-weight SSBMF and EBMF had similar external concordance. Their equal-cohort difference was −0.001 (donor-bootstrap 95% CI −0.010 to 0.008). For the restricted fit, excluding PACA-AU RNA-seq gave a difference of −0.032 (95% CI −0.065 to 0.001) under the S-12 within-cohort bootstrap. The largest difference was in PACA-AU RNA-seq. The restricted score was more dispersed than the unit-weight and EBMF scores in every cohort. Its calibration slopes were below 1 in all five cohorts, and below both comparison slopes in each cohort. [C and calibration](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/external_cindex_omega.csv) · [Paired intervals](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/external_paired_diff_omega.csv) · [Donor bootstrap](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/external_paired_diff_donor_omega.csv)
+Unit-weight SSBMF and EBMF had similar external concordance. Their equal-cohort difference was −0.001 (donor-bootstrap 95% CI −0.010 to 0.008). For the restricted fit, excluding PACA-AU RNA-seq gave a difference of −0.032 (95% CI −0.065 to 0.001) under the S-12 within-cohort bootstrap. The largest difference was in PACA-AU RNA-seq. The restricted score was more dispersed than the unit-weight and EBMF scores in every cohort. The restricted-fit calibration slopes ranged from 0.116 to 0.320. All five slope estimates and their nominal 95% intervals were below 1, consistent with log-hazard contrasts that were too large for these cohorts. The Dijk and Moffitt intervals also included zero. [C and calibration](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/external_cindex_omega.csv) · [Paired intervals](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/external_paired_diff_omega.csv) · [Donor bootstrap](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/external_paired_diff_donor_omega.csv)
 
 | Calibration slope | Dijk | Moffitt | PACA-AU array | PACA-AU RNA-seq | Puleo |
 |---|---:|---:|---:|---:|---:|
@@ -93,13 +93,23 @@ The signed loading exhibit shows the ten largest absolute loadings on each pole.
 
 The heatmap averages standardized training expression in score deciles, with 27 or 28 records per decile. Each fit defines its own deciles and top-pole genes. In the restricted fit, mean RHOF expression rose from −0.41 in the lowest decile to 0.48 in the highest. Mean COL22A1 fell from 0.63 to −0.51. At unit weight, top positive gene UHMK1 rose from −1.34 to 1.13, and top negative gene RCN3 fell from 1.07 to −1.07. Across all displayed gene and decile cells, mean z-scores ranged from −0.93 to 0.81 in the restricted fit and −1.53 to 1.31 at unit weight. [Expression decile means](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/program5_expression_deciles_omega.csv)
 
+## Slide 52 figure pair
+
+Use the [standalone precision plot](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/rashid_pdac_precision_omega.png)
+and the [standalone signed loading-correlation matrix](../../results/benchmark_sim/outputs/omega_exhibits_2026-12-07/rashid_loading_correlations_omega.png).
+Survival supplies 94.1% of directional loading precision for Program 5,
+compared with 0.0153% at unit weight. Its matched loading correlation with EBMF
+is 0.155, while the matches for Programs 1–4 range from 0.997 to 1.000 to
+three decimals. The figure shows loading movement in training. The external
+concordance results show the cost of this setting.
+
 ## Draft backup slide titles and fig-notes
 
 | PNG | Draft title | Draft fig-note |
 |---|---|---|
 | `rashid_external_performance_omega.png` | External concordance is lower with survival restricted to the leading expression directions | Five external cohorts. Concordance uses the frozen training risk direction. The equal-cohort mean is 0.583 for SSBMF and 0.631 for two-step EBMF. The donor-paired difference is −0.047 (95% CI −0.082 to −0.013). A calibration slope of 1 indicates the expected risk scale. |
 | `rashid_pooled_program_km_omega.png` | Programs 2 and 4 separate pooled external survival | 616 records, 568 donors, 414 deaths. Each cohort is split at its own median in the direction of the training coefficient. Hazard ratios are stratified by cohort with donor-clustered 95% intervals. Program 5 has HR 0.95 (0.78 to 1.15). |
-| `rashid_external_program_hr_omega.png` | Programs 2 and 4 retain their association directions in all five cohorts | Each line shows a 95% interval for an unadjusted hazard ratio per cohort SD of the program score. Program 2 estimates are below 1 and Program 4 estimates are above 1. All five Program 5 intervals for SSBMF include 1. |
+| `rashid_external_program_hr_boxed_omega.png` | Programs 2 and 4 retain their association directions in all five cohorts | Each line shows a 95% interval for an unadjusted hazard ratio per cohort SD of the program score. The teal box marks hazard ratios below 1 for Program 2, and the red box marks ratios above 1 for Program 4. All five point estimates for both methods fall within the respective box. All five SSBMF intervals for Program 5 include 1. |
 | `rashid_enrichment_nes_omega.png` | Programs 2 and 4 retain their enrichment patterns while Program 5 changes | Tiles show normalized enrichment scores from the signed gene loadings. Stars mark adjusted p < 0.05 within a program. The new Program 5 has NES −2.89 for DeSurv D1 classical and 1.90 for DeSurv D2 stromal/immune. |
 | `rashid_program_loadings_p2_p4_p5_omega.png` | Program 5 has different genes at both loading poles | Bars show the ten largest absolute gene loadings at each pole, scaled by the largest absolute loading in the program. Colors follow the training coefficient. Program 5 shares zero of ten genes at either pole with the unit-weight fit. |
 | `rashid_program5_expression_heatmap_omega.png` | Training expression across Program 5 score deciles | Columns show mean standardized expression by training score decile, with 27 or 28 records in each. Rows are the ten genes with the largest absolute loadings at each pole. |

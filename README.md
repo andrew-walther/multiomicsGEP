@@ -136,6 +136,17 @@ reuses the scored cache on later invocations. Keep the fit, score bundle, and
 logs under ignored `data/`. The exhibit script draws from that bundle and
 writes the PNGs and aggregate CSVs to the figure output directory.
 
+To build the standalone full signed loading correlation matrix and the boxed
+external hazard-ratio figure for the prelim slides, run:
+
+```sh
+Rscript presentation/prelim-slides/tools/make_omega_loading_correlations.R
+Rscript presentation/prelim-slides/tools/make_fig_program_hr_boxed.R --omega
+```
+
+Use the correlation matrix with the existing standalone precision PNG. These
+commands use saved training loadings and aggregate external hazard ratios.
+
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)
 compares eight ways of changing the YFB loadings using synthetic survival
 outcomes. From the repository root, run calibration, paired evaluation, and the
