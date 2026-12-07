@@ -805,6 +805,8 @@ $$
 <p class="fig-note">The KL term keeps its form and carries the same $1/NP$ as the expression term. Without it, the priors would effectively be raised to the power $NP$ relative to the weighted likelihoods. $\hat\tau_j=N/\sum_i\bar R_{ij}^2$ is unchanged by the weight for $\omega<1$.</p>
 
 ::: {.notes}
+- Use when asked how the weighted objective follows from the likelihoods, or whether it is an ELBO.
+
 - This slide goes from the likelihood to the objective on the proposal slide. The likelihood has N times P Gaussian terms for expression and one Cox term per death, and taking logs turns the products into sums.
 
 - Weighting the two log likelihoods by one minus omega and by omega N P over d defines a power posterior. Its evidence lower bound, divided by N times P, turns each sum into an average and gives the proposed objective.
@@ -930,6 +932,8 @@ $$
 <!-- omega_steps_table.md:7-10 (four rows and displayed values); NUMBER-SOURCES.md:69-72 (underlying data rows). -->
 
 ::: {.notes}
+- Use when asked what else was tried to give survival more influence.
+
 - Raising the weight first gave the survival term more influence. Once the fit separated, tightening the coefficient prior still left the training pairs perfectly ranked. Restricting the expression directions available to the Cox term removed separation over the settings we tested.
 
 - The last row compares reconstruction error with expression-only EBMF and held-out concordance with two-step EBMF. Reconstruction error increased and held-out training concordance was similar.
@@ -943,6 +947,8 @@ $$
 <!-- NUMBER-SOURCES.md:59-63 (all plotted settings, Program 5, full-score separation threshold and held-out CV). -->
 
 ::: {.notes}
+- Use when asked how restricting survival changed the training fits at larger weights.
+
 - Read the first panels together. The loading correlation falls as survival’s share of directional loading precision rises. With the full expression scores, the shaded region starts at the first tested weight at which training concordance reached one. The curves for restricted survival show the corresponding results as the number of allowed directions varies.
 
 - The right panel shows held-out concordance only where it was evaluated. The band is one fold standard error on either side of the two-step EBMF mean. Some full-score means include finite scores from folds that reached the sweep limit.
@@ -1172,6 +1178,8 @@ Real PDAC data - Scaled Supervision
 <!-- NUMBER-SOURCES.md:76,81 (configuration and pooled curve sources); 2026-12-07-omega-exhibits-findings.md:46,50-52 (groups, HRs, intervals and rounded Schoenfeld p-values); pooled_km_tests_omega.csv:2,4,6 (restricted-fit log-rank and Schoenfeld p-values). -->
 
 ::: {.notes}
+- Use when asked whether the restricted fit's programs separate external survival when the cohorts are pooled.
+
 - Within each external cohort, we split the program scores at their median. Higher risk means below the median for Program 2 and above the median for Programs 4 and 5, based on the training coefficients. The curves pool those groups for display. The hazard ratios come from a Cox model stratified by cohort, with intervals that account for repeated donors.
 
 - The hazard ratios were 1.52 for Program 2 and 1.45 for Program 4. Program 5 had a hazard ratio near one, with an interval that included one. Its distinct gene loadings in training did not yield a clear pooled external survival association.
@@ -1189,6 +1197,8 @@ Real PDAC data - Scaled Supervision
 <!-- NUMBER-SOURCES.md:76,82,87-91 (methods, figure source and boxes); 2026-12-07-omega-exhibits-findings.md:56,58-74 (HRs and intervals). -->
 
 ::: {.notes}
+- Use when asked whether the restricted fit kept the Program 2 and 4 associations in each cohort.
+
 - This comparison uses the continuous score within each cohort. The teal box marks hazard ratios below one for Program 2, and the red box marks ratios above one for Program 4. All five point estimates per method fall within the corresponding boxes. Individual intervals can cross one.
 
 - For the restricted fit, every Program 5 interval includes one. The Program 5 loading change in training did not produce a consistent association across these cohorts.
@@ -1205,6 +1215,8 @@ Real PDAC data - Scaled Supervision
 <!-- NUMBER-SOURCES.md:76,83 (configuration and exhibit source); 2026-12-07-omega-exhibits-findings.md:78-82,115 (program comparisons and score values). -->
 
 ::: {.notes}
+- Use when asked how the restricted fit changed gene-set enrichment.
+
 - Signed enrichment indicates which end of a gene loading vector contains genes from a set. Programs 2 and 4 largely retained their enrichment patterns at the restricted setting. Program 5 had a normalized enrichment score of minus 2.89 for the DeSurv classical signature and 1.90 for the DeSurv D2 signature.
 
 - In the new fit, adjusted p-values for the mitotic spindle and epithelial to mesenchymal transition sets exceeded 0.05 for Program 5. The enrichment describes the training gene loadings.
@@ -1221,6 +1233,8 @@ Real PDAC data - Scaled Supervision
 <!-- NUMBER-SOURCES.md:76,84 (configuration and ranking); gene_poles_omega.csv:2,12,42,52,82,92 (leading genes); 2026-12-07-omega-exhibits-findings.md:84-90,116 (genes and overlaps). -->
 
 ::: {.notes}
+- Use when asked which genes define Program 5 at each loading pole in the restricted fit.
+
 - Each program has a positive and a negative pole. We rank the gene loadings within each pole by absolute size. Bar lengths are relative to the largest absolute loading within the program.
 
 - Programs 2 and 4 retain most of their top genes from the unit-weight fit. For Program 5, zero of the ten genes at either pole appear in the corresponding unit-weight list. That comparison helps explain why the gene-set enrichment changed most for Program 5.
@@ -1237,6 +1251,8 @@ Real PDAC data - Scaled Supervision
 <!-- NUMBER-SOURCES.md:76,85 (configuration and cells); 2026-12-07-omega-exhibits-findings.md:52,90,94,117 (pooled external HR and interval, genes, decile sizes and direction of expression). -->
 
 ::: {.notes}
+- Use when asked what Program 5 means in the training expression data.
+
 - The columns sort the training records by Program 5 score. The rows are genes at the two loading poles. In the restricted fit, average RHOF expression rises from the lowest to the highest score decile, while average COL22A1 expression falls.
 
 - The heatmap describes expression conditional on the training score. The external survival comparisons use separate cohorts and are on the preceding backups.
@@ -1296,6 +1312,8 @@ Use when asked how the number of programs was chosen in the unit-weight PDAC fit
 <p class="fig-note"><strong>Concordance:</strong> probability higher-risk patient dies first in a comparable pair<br><strong>Calibration slope:</strong> external Cox coefficient $\gamma$ on the risk score, $h(t) = h_0(t)\exp(\gamma \times \text{risk score})$</p>
 
 ::: {.notes}
+- Use when asked about external concordance and calibration for the unit-weight fits.
+
 - Now we turn to the external validation. For the unit-weight fits, all settings of the final model were selected by cross-validation in the training cohorts, and the external cohorts were used only to score the frozen fits. In the left panel, concordance for SSBMF, in blue, and EBMF, in orange, is almost identical in every cohort. Averaged with equal weight over the five cohorts, concordance was 0.630 for SSBMF and 0.631 for EBMF. This agrees with the previous slide: nearly identical loadings give similar rankings.
 
 - The right panel shows calibration slopes. Concordance measures how well a score ranks patients, and the calibration slope measures whether the size of the score differences matches the observed hazard differences, with a slope of 1 being nominal. Both fits overstated the hazard differences in Moffitt, with slopes of 0.35 and 0.33, and understated them in PACA-AU RNA-seq, with slopes of 1.85 and 1.60.
@@ -1320,6 +1338,8 @@ Use when asked how the number of programs was chosen in the unit-weight PDAC fit
 <p class="fig-note">616 records from 568 donors and 414 deaths from five cohorts. Each cohort is split at its own median of the program score, signed so that higher risk follows the training coefficient. Log-rank tests and hazard ratios are stratified by cohort and unadjusted.</p>
 
 ::: {.notes}
+- Use when asked whether individual programs separate survival in the pooled external cohorts at unit weight.
+
 - Next, we pool the external cohorts together to consider whether individual programs separate survival. Each panel shows a survival-active program with the protective Program 2 on the left and the adverse Program 4 on the right. Within each cohort, the patients are split at the cohort median program score. Of note, Program 2 has a negative survival coefficient, which means the higher-risk group is below the median. The reverse is the case for Program 4.
 
 - For both programs, the high-risk group has shorter survival. This higher-risk group had a hazard ratio of 1.49 for Program 2 and 1.40 for Program 4. The log-rank test results for both programs were statistically significant. These hazard ratios are unadjusted, meaning the models contain only the program split and cohort strata, with no clinical covariates.
@@ -1349,6 +1369,8 @@ Use when asked how the number of programs was chosen in the unit-weight PDAC fit
 <!-- Saved rank-five loading comparison: rashid_program_hr_comparison.csv. -->
 
 ::: {.notes}
+- Use when asked about cohort-level hazard ratios for Programs 2 and 4 at unit weight.
+
 - This figure shows the unadjusted hazard ratios for each program, estimated separately in each cohort. The hazard ratios for the supervised method (SSBMF) are in blue and unsupervised method (EBMF) is in orange.
 
 - Note in the left panel that the Program 2 hazard ratios are below one in all five cohorts with three out of five intervals excluding one. In the middle panel, the Program 4 estimates are above one in all five cohorts where three out of five intervals exclude one. Again, the results for the two models are nearly identical for each cohort.
@@ -1378,6 +1400,8 @@ Use when asked how the number of programs was chosen in the unit-weight PDAC fit
 <p class="src">ADEX is aberrantly differentiated endocrine exocrine. Preranked gene set enrichment: Subramanian 2005, fgsea (Korotkevich 2016). Gene sets: Liberzon 2015 (Hallmark), Bailey 2016, Young 2026 (DeSurv).</p>
 
 ::: {.notes}
+- Use when asked whether the programs align with known pancreatic cancer biology at unit weight.
+
 - Next, we consider whether the programs align with known pancreatic cancer biology. Each cell in the heatmap is a normalized enrichment score from preranked gene set enrichment using the signed loadings. The gene sets are sourced from Bailey, DeSurv, and the MSigDB Hallmark collection. Red marks a gene set among a program's largest positive loadings, blue marks one among the largest negative loadings, and an asterisk marks an adjusted p-value below 0.05.
 
 - Program 2, the protective program, has the aberrantly differentiated endocrine exocrine signature, or ADEX, and the classical signature at its positive pole, and epithelial–mesenchymal transition, or EMT, and the basal-like signature at its negative pole. Classical-like genes mark the protective pole, and basal-like and EMT genes mark the adverse pole.
@@ -1413,6 +1437,8 @@ Use when asked how the number of programs was chosen in the unit-weight PDAC fit
 </div>
 
 ::: {.notes}
+- Use when asked which genes define the poles of Programs 2 and 4 at unit weight.
+
 - Here, each block of columns holds the largest positive and largest negative loadings of one program, and the rows show every program's loading on those genes. Color gives the scaled loading.
 
 - Program 2 contrasts classical-like genes at its protective positive pole with basal-like and glycolytic genes at its adverse pole. Program 4 has pancreatic digestive-enzyme genes at its adverse positive pole and B-cell and other immune genes at its protective negative pole.
