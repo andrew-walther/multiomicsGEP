@@ -116,9 +116,9 @@ format:
 ::: {.notes}
 [1.5 min | running 41.5]
 
-- To see why survival might need to influence the factorization, I'll start with empirical Bayes matrix factorization, or EBMF. Looking at the top diagram, EBMF approximates the expression matrix Y as the patient weights L times the loadings F transposed. It estimates a separate prior from the data for each program's weights and loadings, which lets shrinkage and sparsity adapt to each program. Its only input is expression.
+- To see why survival might need to influence the factorization, I'll start with empirical Bayes matrix factorization, or EBMF. Looking at the top diagram, EBMF approximates the expression matrix "Y" as the patient weights L times the loadings F transposed. It estimates a separate prior from the data for each program's weights and loadings, which lets shrinkage and sparsity adapt to each program. Its only input is expression.
 
-- The usual way to add survival is a second step, which is what the top diagram shows. After EBMF estimates the weights L and the loadings F, a Cox fit uses the projection YF, with F held fixed, together with survival time and event to estimate the Cox coefficients, beta. I'll call this the two-step fit, and throughout the talk I'll use "EBMF" to mean this two-step pipeline.
+- The usual way to add survival is a second step, which is what the top diagram shows. After EBMF estimates the weights L and the loadings F, a Cox fit uses the projection "YF", with F held fixed, together with survival time and event to estimate Beta (the Cox coefficients). I'll call this the two-step fit, and throughout the talk I'll use "EBMF" to mean this two-step pipeline.
 
 - In the two-step fit, survival plays no part in choosing the programs. A program that predicts survival but explains little of the expression variance can be missed, or merged into another factor.
 
@@ -170,11 +170,11 @@ $$
 
 - Now the model. In the equation, we write the expression matrix Y as the patient weights L times the gene loadings F transposed, plus noise E. Y has one row per patient and one column per gene, standardized within each cohort. Each column of L and F belongs to one program: the loadings in F say which genes make up the program, and the weights in L say how strongly each patient expresses it.
 
-- Survival enters through a Cox model, the equation on the top right of the slide. For patient i, the hazard is the baseline hazard times the exponential of the log-risk score, eta i, which is the projection Y F times the Cox coefficients beta. The patient weights L serve only to reconstruct expression, and it is the score from earlier, the projection Y F, that enters the Cox model.
+- Survival enters through a Cox model, the equation on the top right of the slide. For patient i, the hazard is the baseline hazard times the exponential of the log-risk score, eta i, which is the projection "YF" times the Cox coefficients beta. The patient weights L serve only to reconstruct expression, and it is the score from earlier, the projection "YF", that enters the Cox model.
 
-- The box on the right gives the prior on each entry of L and F: a point mass at zero plus a Laplace component, with the mixing proportion and the Laplace rate estimated from the data by empirical Bayes for each program. A point mass allows exact zeros, and the Laplace component allows loadings of either sign.
+- Note that on the current model we place a point-Laplace prior on both L and F. [SKIP: The box on the right gives the prior on each entry of L and F: a point mass at zero plus a Laplace component, with the mixing proportion and the Laplace rate estimated from the data by empirical Bayes for each program. A point mass allows exact zeros, and the Laplace component allows loadings of either sign.]
 
-- Signed priors suit expression that is standardized within each cohort and so takes positive and negative values, and a nonnegative prior gave lower training concordance. The cost is that each program contrasts two sets of genes.
+- [SKIP: Signed priors suit expression that is standardized within each cohort and so takes positive and negative values, and a nonnegative prior gave lower training concordance. The cost is that each program contrasts two sets of genes.]
 
 -----
 
@@ -225,7 +225,7 @@ Larger $\eta_i$ (patient log-risk score) $\Rightarrow$ greater hazard of an even
 ::: {.notes}
 [1.25 min | running 44.5]
 
-- On the previous slide, the log-risk score eta was the projection Y F times the Cox coefficients beta, and the equation here shows that again on the left. Each coefficient, beta k, has a Normal prior with mean zero and an estimated variance, sigma k squared. This is the prior in the middle of the equation.
+- On the previous slide, the log-risk score eta was the projection "YF" times Beta (the Cox coefficients), and the equation here shows that again on the left. Each coefficient, "beta k", has a Normal prior with mean zero and an estimated variance, sigma k squared. This is the prior in the middle of the equation.
 
 - The term on the right is the Cox partial log-likelihood. Each patient who had an event contributes the difference between their own risk score and the log of the summed exponentiated risk scores of everyone still at risk at that patient's time. Put simply, the likelihood compares the patient who died with the patients who were still being followed at that time, and it rewards higher risk scores for the patient who died. A larger risk score eta i means a greater hazard of an event.
 
@@ -273,11 +273,11 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 ::: {.notes}
 [1.75 min | running 46.25]
 
-- Now, let's consider how the model is fit. We maximize the evidence lower bound, or ELBO. It combines the expected log-likelihood of the expression, the Cox partial log-likelihood multiplied by the survival weight w S, and a penalty for how far each posterior factor moves from its prior.
+- The model is fit by maximizing the evidence lower bound, or ELBO. It combines the expected log-likelihood of the expression, the Cox partial log-likelihood multiplied by the survival weight "w S", and a penalty for how far each posterior factor moves from its prior.
 
-- In the box on the left, we approximate the posterior with a simpler distribution, q, that treats each program as independent and, within a program, each gene's loading as independent. We choose q to maximize the ELBO by coordinate ascent. In each sweep we update the Cox coefficients, patient weights, and gene loadings one block at a time, then the noise precision, stopping when the ELBO change is small or after 300 sweeps.
+- [LEFT BOX] We approximate the posterior with a simpler distribution, q, that treats each program as independent and, within a program, each gene's loading as independent. We choose q to maximize the ELBO by coordinate ascent. In each sweep we update the Cox coefficients, patient weights, and gene loadings one block at a time, then the noise precision, stopping when the ELBO change is small or after 300 sweeps.
 
-- The survival weight, in the box on the right, sets how much the Cox term counts relative to expression. At zero, survival drops out of every update and we recover expression-only EBMF. Cross-validation selected a weight of one for the PDAC fits I'll show, and in simulation large fixed weights hit the sweep limit. Choosing the weight from the data is part of our ongoing work.
+- [RIGHT BOX] The survival weight, in the box on the right, sets how much the Cox term counts relative to expression. At zero, survival drops out of every update and we recover expression-only EBMF. Cross-validation selected a weight of one for the PDAC fits I'll show, and in simulation large fixed weights hit the sweep limit. Choosing the weight from the data is part of our ongoing work.
 
 - Survival can influence the factorization only through the loading update, where the Cox term adds to the precision of each gene's loading. Survival's share of that precision grows with the weight, the squared coefficient and the event rate, and it falls with the number of genes and the program's variance share. That gives survival the most influence on low-variance programs, which are the ones supervision is meant to find.
 
@@ -311,11 +311,15 @@ $w_S$ tunes the influence of survival on the factorization relative to expressio
 
 - We evaluate SSBMF in simulated data and in real PDAC cohorts. In the left panel, each simulated dataset has three programs with one of them being prognostic. Gene loadings and patient weights are simulated from an exponential distribution and survival times are drawn from a Weibull distribution.
 
-- The middle panel shows the real data. We train on two PDAC cohorts, TCGA-PAAD and CPTAC, choose the number of programs and the supervision weight by five-fold cross-validation, and then freeze the fits.
+- In real data settings, we train on two PDAC cohorts, TCGA and CPTAC, where we choose model hyperparameters via cross-validation. We then consider 5 additional PDAC cohorts for scoring in external validation.
 
-- The right panel lists the five external cohorts. For the unit-weight fits, all settings of the final model were selected by cross-validation in the training cohorts, and the external cohorts were used only to score the frozen fits.
+- For the methylation extension later in the talk, we trained on matched expression and methylation from TCGA and will use the PACA-AU cohort (ICGC) as the validation set.
 
-- For the methylation extension later in the talk, we trained on matched expression and methylation from TCGA-PAAD. PACA-AU, from ICGC, also has matched methylation and is planned as the validation set.
+- [SKIP: The middle panel shows the real data. We train on two PDAC cohorts, TCGA-PAAD and CPTAC, choose the number of programs and the supervision weight by five-fold cross-validation, and then freeze the fits.]
+
+- [SKIP: The right panel lists the five external cohorts. For the unit-weight fits, all settings of the final model were selected by cross-validation in the training cohorts, and the external cohorts were used only to score the frozen fits.]
+
+
 
 -----
 
@@ -502,15 +506,15 @@ $$
 ::: {.notes}
 [2 min | running 53.25]
 
-- So far the simulations showed that supervision can recover a weak prognostic program when the survival signal is strong. On the real PDAC data, the findings are different. Without any weighting of the survival term or scaling for samples and features, survival supplied only a small fraction of the loading precision, and the loadings matched the unsupervised EBMF fit.
+- So far the simulations showed that supervision can recover a weak prognostic program when the survival signal is strong. On the real PDAC data, Without any weighting of the survival term or scaling for samples and features, survival supplied only a small fraction of the loading precision, and the loadings matched the unsupervised EBMF fit.
 
-- We attribute this mostly to a technical issue. The expression part of the objective sums over more than 600,000 entries, while the survival term sums over only 139 events. The fitted Cox coefficients are also small, because programs close to EBMF are only weakly prognostic, and survival's pull on the loadings grows with the squared coefficient. The programs carry only about 4 to 11 percent of the expression variance as well. Together these keep the loadings close to EBMF.
+- We attribute this mostly to a technical issue. The expression part of the objective sums over more than 600,000 entries, while the survival term sums over only 139 events. The fitted Cox coefficients are also small, because programs close to EBMF are only weakly prognostic, and survival's pull on the loadings grows with the squared coefficient. [SKIP: The programs carry only about 4 to 11 percent of the expression variance as well. Together these keep the loadings close to EBMF.]
 
-- Our proposal revises the objective from slide 46 in the three places shown in orange. The expression term is weighted by one minus omega and averaged over its N times P entries. The survival term is weighted by omega and averaged over the deaths. The prior term is scaled like the expression term. At omega equal to zero the objective is exactly EBMF.
+- Our proposal revises the objective that we considered before in the three places shown in orange. The expression term is weighted by "one minus omega" and averaged over its "N times P" entries. The survival term is weighted by "omega" and averaged over the "deaths". The prior term is scaled like the expression term. At "omega equal to zero" the objective is exactly EBMF.
 
-- Omega is the mixing weight between the two terms, and it maps to the current survival weight w S by omega over one minus omega, times N P over d. It balances the two terms. Survival should move the loadings without the programs ceasing to describe expression. We will track survival's share of the loading precision and how far the loadings move from EBMF, along with expression reconstruction and held-out concordance.
+- Omega is the mixing weight between the two terms, and it maps to the current survival weight "w S" by "omega" over "one minus omega", times "NP over d". With this balancing, survival should move the loadings without the programs ceasing to describe expression. We will track survival's share of the loading precision and how far the loadings move from EBMF, along with expression reconstruction and held-out concordance.
 
-- Larger weights were unstable: with the full expression scores, every fit at omega of 0.10 and above separated the training survival times. We add two safeguards. First, we restrict survival to the leading expression directions, the idea behind supervised principal components. Second, an update is kept only if it raises the objective, because earlier updates that lowered it never converged.
+- [SKIP: Larger weights were unstable: with the full expression scores, every fit at omega of 0.10 and above separated the training survival times. We add two safeguards. First, we restrict survival to the leading expression directions, the idea behind supervised principal components. Second, an update is kept only if it raises the objective, because earlier updates that lowered it never converged.]
 
 -----
 
@@ -686,9 +690,9 @@ $$
 
 - Beyond expression alone, we are extending the model to additional data types, and this slide describes the structure of that proposed extension, which is still in progress. Each data type has its own loadings and its own point-Laplace prior, the patient weights are shared across data types, and the risk score uses the projection from both.
 
-- The data types differ in size, with 10,000 CpG sites against 2,218 genes, and methylation supplied 29% to 97% of the shared patient-weight precision across the five programs.
+- The data types differ in size, with 10,000 CpG sites against 2,218 genes, and methylation supplied the vast majority (29% to 97%) of the shared patient-weight precision across the five programs.
 
-- The extension also considers the information added by methylation. In fits of methylation alone on 144 matched TCGA patients, one program recurred across site counts and the five expression programs explained very little of it. Its top gene sets were allograft rejection and TNF-α signaling, which suggests an immune component.
+- The extension also considers the information added by methylation. In fits of methylation alone on 144 matched TCGA patients, one program recurred across site counts and the five expression programs explained very little of it. [SKIP: Its top gene sets were allograft rejection and TNF-α signaling, which suggests an immune component.]
 
 -----
 
