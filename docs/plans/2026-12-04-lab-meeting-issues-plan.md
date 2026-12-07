@@ -385,13 +385,13 @@ It is labeled preliminary (training data only, simulation gate not yet run).
 - 2026-12-07, prelim decisions (Andrew):
   - Configuration fixed by the plateau rule: K = 5, r = 50, ω = 0.15. K stays at 5 for the prelim. A full joint (K, r, ω) CV comes after it.
   - Tier 1 for the main deck (Brief E figures). Tier 2 (Brief F) is the backup real-data replication, with external cohorts scored once after the configuration is frozen. Every new result is labeled preliminary.
-  - Deck restructure: move slides 51 and 52 (unit-weight fit) to backup without deleting anything, and move the proposal up. Then the new slides: what was tried, rank selection, and survival share with EBMF correlation. The new results focus on survival's precision share, loading correlation with EBMF, and stable concordance.
+  - Deck restructure (revised by Andrew): move only slide 51 (unit-weight rank) to backup. Slide 52, the negative precision-share and correlation result, stays and leads into the proposal. Main order: simulation recovery → unit-weight precision share and correlation → proposal → new rank selection → new precision share and correlation. The "what we tried" table goes to backup, and its content is carried in the script of the new results slides. The ω-path figure and the Tier 2 slides start in backup, and Andrew decides main or backup after reviewing them. Nothing is deleted. The new results focus on survival's precision share, loading correlation with EBMF, and stable concordance.
   - Wording: "survival restricted to the leading expression directions". DeSurv one-liner: DeSurv prevents overfitting through nonnegative loadings, while SSBMF keeps signed loadings and restricts survival to the leading expression directions (the supervised-PCA idea).
   - Notes caveat: the leading directions carry the most expression variance, not necessarily the most prognostic signal. A faint program outside the top r is invisible to survival, so r is a tuning choice and the simulation gate must check it.
 - Post-prelim additions:
   - Independent review of `ssbmf/omega-weight`, `-separation`, `-topr` and `-exhibits` before any merge.
   - The simulation gate with `survival_rank`, including a faint program outside the top r.
-  - Full joint (K, r, ω) CV.
+  - Full joint (K, r, ω) CV, or priors on K and ω so the data select them instead of a grid (for K, the empirical-Bayes priors already shrink unused programs, so start from a larger K and prune).
   - Reopen nonnegative factorization as one registered study: rank-transformed input, point-exponential priors on L and F, the ω objective with and without the restriction, re-run K selection, and a nonnegative planted-program simulation. The earlier rejection ran with negligible supervision on z-scored input, so it is not valid evidence.
 
 ## 6. Issue index

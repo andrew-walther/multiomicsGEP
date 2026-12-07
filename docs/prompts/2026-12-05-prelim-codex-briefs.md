@@ -332,7 +332,7 @@ and their aggregate CSVs. Write one script,
    restricted to the leading directions (r = 10, 25, 50), with the separated region of
    weighting alone shaded. Right panel: held-out C at K = 5 with the two-step reference
    band.
-5. A one-page table, `omega_steps_table.md`, for a "what we tried" slide: four rows
+5. A one-page table, `omega_steps_table.md`, for a "what we tried" backup slide (its content also goes into the script of the new main-deck results slides): four rows
    (weighting alone; restraining the coefficients; survival restricted to the leading
    directions; cost to reconstruction and concordance). Each row gives the change, the
    reason for it, and the observed result with its numbers, sourced from the findings.
