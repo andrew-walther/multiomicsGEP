@@ -1,0 +1,52 @@
+# Number sources for the omega exhibits
+
+Andrew Walther • December 6, 2026
+
+Preliminary: training cohorts only, simulation gate pending
+
+Brief E uses only saved aggregate CSVs. Rebuild the PNGs and backup table from the repository root with `Rscript presentation/prelim-slides/tools/make_omega_exhibits.R`. All paths in the source tables below are relative to `results/benchmark_sim/outputs/` unless otherwise stated. The [weighting](../../../../docs/findings/2026-12-06-omega-weight-screen-findings.md), [coefficient-control](https://github.com/andrew-walther/multiomicsGEP/blob/55f280b25dee3737961794d4955175cb463b5ad6/docs/findings/2026-12-07-omega-separation-screen-findings.md) and [restricted-survival](../../../../docs/findings/2026-12-07-omega-topr-screen-findings.md) findings record the study designs and denominators.
+
+## Rank and concordance
+
+`rashid_omega_rank_omega.png` uses the five rows with `survival_rank = 50` and `omega = 0.15` in [b3_summary.csv](../omega_topr_screen_2026-12-07/b3_summary.csv). The restricted-survival series uses `mean_C` and `se_C`. Two-step EBMF uses the matching `ref_C` values in [b3_folds.csv](../omega_topr_screen_2026-12-07/b3_folds.csv). The script verifies both means and the restricted-survival SE against the summary. Each SE is the sample SD of the five fold values divided by √5. Bars are mean ± 1 fold SE. The K = 5 marker identifies the working rank established before this comparison.
+
+| K | Restricted C | Fold SE | Two-step C | Fold SE |
+|---:|---:|---:|---:|---:|
+| 3 | 0.631119 | 0.015878 | 0.621381 | 0.013553 |
+| 4 | 0.628549 | 0.020588 | 0.620647 | 0.025780 |
+| 5 | 0.640541 | 0.022621 | 0.644419 | 0.026816 |
+| 6 | 0.638439 | 0.024876 | 0.645082 | 0.022403 |
+| 7 | 0.642463 | 0.024111 | 0.645729 | 0.026317 |
+
+## Loading precision and correspondence
+
+`rashid_pdac_precision_omega.png` uses `100 * directional_share`. The unit-weight series comes from the last iteration, 52, of the [unit-weight pilot trace](../share_targeted_ws_2026-11-13/real_pilot_w1_trace.csv). That pilot reproduced the saved K = 5 working fit and retained the second moments needed for exact directional shares. The old slide used a median gene-wise share. The revised exhibit uses the directional share for both series. The restricted-survival series comes from [b2_programs.csv](../omega_topr_screen_2026-12-07/b2_programs.csv) at 50 directions and ω = 0.15.
+
+`rashid_program_correspondence_omega.png` uses `abs_r` from the five diagonal rows for `w_S=1 vs w_S=0` in the [working-fit correspondence](../k5_working_2026-11-12/prelim_ch4/programs_correspondence.csv). These five matches agree with `best_r_unsupervised` in the [working-fit program summary](../k5_working_2026-11-12/s15/programs_full_fit.csv). The restricted-survival series uses `abs_r` and `match` from the same five restricted rows as the precision plot. Its B2 reference is the expression-only estimated-precision fit at ω = 0. The original correspondence table uses the historical expression-only fit. Both references use the same training matrix and both exhibit series match programs 1 through 5 in order.
+
+| Program | Unit directional share (%) | Restricted share (%) | Unit matched absolute r | Restricted matched absolute r |
+|---:|---:|---:|---:|---:|
+| 1 | 5.86213 × 10⁻¹¹ | 0.152215 | 0.9999997 | 0.9997363 |
+| 2 | 0.012205 | 20.660158 | 0.9999991 | 0.9982759 |
+| 3 | 0.002449 | 5.757309 | 0.9999940 | 0.9987751 |
+| 4 | 0.007593 | 26.686342 | 0.9999936 | 0.9966266 |
+| 5 | 0.015306 | 94.104885 | 0.9999948 | 0.1547276 |
+
+## Weight paths
+
+| Panel | CSVs | Rows and displayed fields |
+|---|---|---|
+| Program 5 matched absolute loading correlation and directional share, weighting alone | [B2 programs](../omega_weight_screen_2026-12-06/b2_programs.csv), [B2 refinement programs](../omega_weight_screen_2026-12-06/b2_refinement_programs.csv) | `form = primary`, `arm = estimated`, `match = 5`, `omega <= 0.30`. Plot `abs_r` and `100 * directional_share`. For ω = 0.20 and 0.30 the one-to-one match to reference Program 5 uses raw columns 4 and 2. |
+| Program 5 matched absolute loading correlation and directional share, survival restricted to the leading expression directions | [B2 programs](../omega_topr_screen_2026-12-07/b2_programs.csv) | `match = 5` at 10, 25 and 50 directions. Plot the same fields. |
+| Shading | [Weighting B2 fits](../omega_weight_screen_2026-12-06/b2_fits.csv) | Estimated-precision primary arm. Shading starts at the first tested weight with training `train_C = 1`, ω = 0.10. The separated weighting-alone points are drawn as a separate segment. |
+| Held-out concordance at K = 5 | [Weighting B3 summary](../omega_weight_screen_2026-12-06/b3_summary.csv), [B3 refinement summary](../omega_weight_screen_2026-12-06/b3_refinement_summary.csv), [restricted-survival B3 summary](../omega_topr_screen_2026-12-07/b3_summary.csv) | K = 5, estimated precision, finite `mean_C`. Bars are `mean_C ± se_C`. Means include finite scores from nonconverged folds. Points mark settings that were scored. The restricted-survival screen sent only eligible full fits to CV. |
+| Two-step band | [Restricted-survival B3 folds](../omega_topr_screen_2026-12-07/b3_folds.csv) | At K = 5, `ref_C` at 50 directions and ω = 0.15. Mean 0.644419, SE 0.026816, band 0.617602 to 0.671235. |
+
+## What we tried
+
+| Row | Numerical source |
+|---|---|
+| Raise the survival weight | The estimated-precision primary rows in [weighting B2 fits](../omega_weight_screen_2026-12-06/b2_fits.csv) report training C = 1 and 300 sweeps at every tested ω ≥ 0.10. |
+| Restrain the survival coefficients | [Separation B2 fits](https://github.com/andrew-walther/multiomicsGEP/blob/55f280b25dee3737961794d4955175cb463b5ad6/results/benchmark_sim/outputs/omega_separation_screen_2026-12-07/b2_fits.csv) give the 12 separated fits at ω ≥ 0.10 across all three controls. [Separation B3 summary](https://github.com/andrew-walther/multiomicsGEP/blob/55f280b25dee3737961794d4955175cb463b5ad6/results/benchmark_sim/outputs/omega_separation_screen_2026-12-07/b3_summary.csv) gives the highest K = 5 mean C of 0.626124 for `B_slab025` and its paired reference of 0.644419. |
+| Restrict survival to the leading expression directions | All 18 [restricted-survival B2 fits](../omega_topr_screen_2026-12-07/b2_fits.csv) converged with training C below 1. Program 5's matched correlation and directional share are from the fixed-configuration row in [B2 programs](../omega_topr_screen_2026-12-07/b2_programs.csv). |
+| Measure reconstruction and concordance | RMSE is 0.753093923 at the estimated-precision ω = 0 row of [weighting B2 fits](../omega_weight_screen_2026-12-06/b2_fits.csv) and 0.775797109 at the fixed row of [restricted-survival B2 fits](../omega_topr_screen_2026-12-07/b2_fits.csv), an increase of 3.0147%. K = 5 concordances are the two means in the rank figure. |

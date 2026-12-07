@@ -116,6 +116,11 @@ Rscript results/benchmark_sim/run_omega_topr_screen.R full 5
 Rscript results/benchmark_sim/run_omega_topr_screen.R cv 5
 ```
 
+Rebuild the prelim training exhibits from the aggregate CSVs with
+`Rscript presentation/prelim-slides/tools/make_omega_exhibits.R`.
+The [figure ledger](results/benchmark_sim/outputs/omega_exhibits_2026-12-07/NUMBER-SOURCES.md)
+identifies the rows, statistics, and references used in the figures and backup table.
+
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)
 compares eight ways of changing the YFB loadings using synthetic survival
 outcomes. From the repository root, run calibration, paired evaluation, and the

@@ -92,6 +92,15 @@ controls support this screen. The working specification stays at w_S = 1,
 and the simulation recovery, false-active, and convergence gate still governs
 adoption. See the [training-data findings](docs/findings/2026-12-06-omega-weight-screen-findings.md).
 
+## Prelim survival-weight exhibits
+
+The prelim training exhibits use K = 5, 50 leading expression directions in
+the survival term, and ω = 0.15. At K = 5 the mean held-out C is 0.641 versus
+0.644 for two-step EBMF. Program 5 has matched absolute loading correlation
+0.155 and directional survival precision share 94.1%. The
+[figure ledger](results/benchmark_sim/outputs/omega_exhibits_2026-12-07/NUMBER-SOURCES.md)
+records the numerical sources. The simulation gate remains pending.
+
 ## Survival-weight studies (2026-11-13 to 14)
 
 Two registered studies tried to raise the influence of survival on the loadings. Neither
