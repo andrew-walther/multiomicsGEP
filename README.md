@@ -144,7 +144,9 @@ Rscript presentation/prelim-slides/tools/make_omega_loading_correlations.R
 Rscript presentation/prelim-slides/tools/make_fig_program_hr_boxed.R --omega
 ```
 
-Use the correlation matrix with the existing standalone precision PNG. These
+Use the slide 52 correlation matrix with the standalone precision PNG. The
+labels identify the historical Cox weight and the normalized weighting with
+50 leading expression directions. These
 commands use saved training loadings and aggregate external hazard ratios.
 
 The [survival supervision screen](docs/plans/2026-11-28-survival-supervision-screen-plan.md)

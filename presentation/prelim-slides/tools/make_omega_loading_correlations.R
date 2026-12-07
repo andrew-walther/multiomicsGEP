@@ -49,23 +49,20 @@ fit_names <- c("Unit weight", "Restricted survival")
 pairs <- rbind(loading_pairs(unit_r, fit_names[1]), loading_pairs(restricted_r, fit_names[2]))
 write.csv(pairs, file.path(out, "loading_correlations_omega.csv"), row.names = FALSE)
 
-navy <- "#13294B"
+# Match the original slide 52 panel: signed values, two decimals, same color scale.
 plot_data <- subset(pairs, fit == "Restricted survival")
+plot_data$program <- factor(plot_data$program, levels = 5:1)
+plot_data$ebmf_program <- factor(plot_data$ebmf_program, levels = 1:5)
+fit_label <- sprintf("SSBMF (ω = %.2f, %d directions)", config$omega, config$survival_rank)
 loading_plot <- ggplot(plot_data, aes(ebmf_program, program, fill = r)) +
   geom_tile(colour = "white", linewidth = 0.8) +
-  geom_tile(data = subset(plot_data, program == ebmf_program), fill = NA,
-            colour = navy, linewidth = 0.7) +
-  geom_text(aes(label = sprintf("%.3f", r), colour = abs(r) > 0.65), size = 5.9) +
-  scale_x_continuous(breaks = 1:5, expand = c(0, 0)) +
-  scale_y_reverse(breaks = 1:5, expand = c(0, 0)) +
-  scale_colour_manual(values = c("FALSE" = navy, "TRUE" = "white"), guide = "none") +
-  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B34226",
-                       limits = c(-1, 1), breaks = c(-1, 0, 1), name = "Pearson r") +
+  geom_text(aes(label = sprintf("%.2f", r)), size = 7) +
+  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#D6604D",
+                       limits = c(-1, 1), name = "Loading correlation") +
   labs(x = "EBMF program", y = "SSBMF program",
-       subtitle = "Survival restricted to the leading expression directions",
-       caption = "Preliminary: training cohorts only, simulation gate pending") +
+       caption = paste(fit_label, "Preliminary: training cohorts only, simulation gate pending",
+                       sep = "\n")) +
   theme_minimal(base_size = 20) +
-  theme(text = element_text(colour = navy), panel.grid = element_blank(),
-        plot.subtitle = element_text(size = 17), plot.caption = element_text(size = 12, hjust = 0))
+  theme(panel.grid = element_blank(), plot.caption = element_text(size = 12, hjust = 0))
 ggsave(file.path(out, "rashid_loading_correlations_omega.png"), loading_plot,
-       device = ragg::agg_png, width = 1600, height = 780, units = "px", dpi = 150, bg = "white")
+       device = ragg::agg_png, width = 12, height = 5.8, dpi = 150, bg = "white")

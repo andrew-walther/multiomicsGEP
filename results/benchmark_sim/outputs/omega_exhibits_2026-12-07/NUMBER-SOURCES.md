@@ -41,9 +41,16 @@ B2 and EBMF loading matrices on 2,218 training genes and uses the labels and
 orientation in [program_mapping_omega.csv](program_mapping_omega.csv).
 [loading_correlations_omega.csv](loading_correlations_omega.csv) contains the
 25 restricted-fit correlations and the 25 historical unit-weight comparisons.
-Outlined cells mark the one-to-one matches. Restricted-fit correlations with
-their EBMF matches are 0.999736, 0.998276, 0.998775, 0.996627 and 0.154728.
+The slide uses the original signed color scale and displays two decimal places.
+Restricted-fit correlations with their EBMF matches are 0.999736, 0.998276, 0.998775, 0.996627 and 0.154728.
 The axis labels use the working program numbers.
+
+The plot labels use **SSBMF (w = 1)** for the historical fit with Cox weight
+one and full expression scores. **SSBMF (ω = 0.15, 50 directions)** uses
+expression weight 0.85, Cox weight ωNP/d (about 653.4 in the full training
+fit), and survival restricted to the 50 leading training expression
+directions. The Cox weight changes with training-fold dimensions and the
+event count. [Frozen configuration](config.yml)
 
 ## Weight paths
 

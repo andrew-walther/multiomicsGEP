@@ -56,8 +56,10 @@ stopifnot(isTRUE(all.equal(reference_cv$mean_C, fixed_cv$mean_reference_C)),
           isTRUE(all.equal(as.numeric(tapply(fixed_folds$C, fixed_folds$K, sd)[as.character(fixed_cv$K)]) /
                              sqrt(5), fixed_cv$se_C)))
 
-fit_colours <- c("Unit weight" = gold, "Restricted survival" = blue, "Two-step EBMF" = gold)
-rank_data <- rbind(transform(fixed_cv[c("K", "mean_C", "se_C")], fit = "Restricted survival"),
+unit_label <- "SSBMF (w = 1)"
+omega_label <- "SSBMF (ω = 0.15, 50 directions)"
+fit_colours <- setNames(c(gold, blue, gold), c(unit_label, omega_label, "Two-step EBMF"))
+rank_data <- rbind(transform(fixed_cv[c("K", "mean_C", "se_C")], fit = omega_label),
                    transform(reference_cv, fit = "Two-step EBMF"))
 rank_plot <- ggplot(rank_data, aes(K, mean_C, colour = fit, shape = fit)) +
   geom_errorbar(aes(ymin = mean_C - se_C, ymax = mean_C + se_C), width = 0.13,
@@ -69,7 +71,7 @@ rank_plot <- ggplot(rank_data, aes(K, mean_C, colour = fit, shape = fit)) +
   scale_x_continuous(breaks = 3:7) +
   scale_colour_manual(values = fit_colours) +
   labs(x = "Rank K", y = "Mean held-out within-cohort C", colour = NULL, shape = NULL,
-       subtitle = paste0(design_note, " (50 directions, ω = 0.15). Bars show ±1 fold SE."),
+       subtitle = paste0(design_note, ". Bars show ±1 fold SE."),
        caption = notice)
 save_slide("rashid_omega_rank", rank_plot)
 
@@ -84,8 +86,8 @@ stopifnot(nrow(unit_programs) == 5L, all(unit_programs$weight == 1),
           isTRUE(all.equal(unique(unit_programs$beta_max), max(abs(unit_beta$beta)))),
           nrow(fixed_programs) == 5L, all(fixed_programs$match == fixed_programs$program))
 shares <- rbind(
-  transform(unit_programs[c("program", "directional_share")], fit = "Unit weight"),
-  transform(fixed_programs[c("program", "directional_share")], fit = "Restricted survival"))
+  transform(unit_programs[c("program", "directional_share")], fit = unit_label),
+  transform(fixed_programs[c("program", "directional_share")], fit = omega_label))
 precision_plot <- ggplot(shares, aes(100 * directional_share, factor(program), colour = fit, shape = fit)) +
   geom_point(size = 4.5) +
   scale_x_log10(breaks = 10^c(-10, -7, -4, -1, 2), labels = scales::label_log()) +
@@ -104,9 +106,9 @@ unit_corr <- subset(unit_corr, new_program == other_program)
 stopifnot(identical(unit_corr$new_program, 1:5),
           isTRUE(all.equal(unit_corr$abs_r, unit_beta$best_r_unsupervised)))
 corr <- rbind(
-  data.frame(program = unit_corr$new_program, abs_r = unit_corr$abs_r, fit = "Unit weight"),
-  data.frame(program = fixed_programs$match, abs_r = fixed_programs$abs_r, fit = "Restricted survival"))
-corr$fit <- factor(corr$fit, levels = c("Unit weight", "Restricted survival"))
+  data.frame(program = unit_corr$new_program, abs_r = unit_corr$abs_r, fit = unit_label),
+  data.frame(program = fixed_programs$match, abs_r = fixed_programs$abs_r, fit = omega_label))
+corr$fit <- factor(corr$fit, levels = c(unit_label, omega_label))
 corr_plot <- ggplot(corr, aes(fit, factor(program, levels = 5:1), fill = abs_r)) +
   geom_tile(colour = "white", linewidth = 0.8) +
   geom_text(aes(label = sprintf("%.3f", abs_r), colour = abs_r > 0.7), size = 7) +

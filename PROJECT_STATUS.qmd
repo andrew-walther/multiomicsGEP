@@ -107,7 +107,8 @@ The paired donor-bootstrap difference versus EBMF was −0.047 (95% CI
 −0.082 to −0.013). Programs 2 and 4 kept their external association
 directions. Program 5 moved in training and had weak external associations.
 The slide figures include standalone loading precision and signed correlation
-panels and a boxed external hazard-ratio exhibit.
+panels and a boxed external hazard-ratio exhibit. The correlation heatmap
+uses the original slide 52 format, and comparison labels show the model settings.
 [External findings and backup exhibits](docs/findings/2026-12-07-omega-exhibits-findings.md)
 
 ## Survival-weight studies (2026-11-13 to 14)
